@@ -41,7 +41,7 @@ h2{font-size:20px;font-weight:800;margin:24px 0 10px}
 .muted{color:var(--muted);font-weight:500}
 .field{height:52px;border:2.5px solid var(--ink);border-radius:12px;padding:0 14px;font-size:16px;font-weight:600;width:100%;background:#fff;outline:none}
 .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(440px,calc(100% - 40px));height:66px;display:flex;justify-content:space-around;align-items:center;z-index:20}
-.nav button{width:68px;height:52px;border:none;background:none;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:800}
+.nav button{width:62px;height:52px;border:none;background:none;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:800}
 .nav button.on{background:var(--blue);border:2.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
 .folders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin-top:10px}
 .folder{position:relative;padding-top:14px;border:none;background:none;text-align:left;padding-left:0;padding-right:0}
@@ -96,7 +96,7 @@ const ICON = {
   sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5',
   cloud:'M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z', rain:'M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 15zM8 18l-1 3M12 18l-1 3M16 18l-1 3'
 };
-const ICON2 = {"blusa": {"o": "M8 4 L5 5.4 L2.5 9 L5 11.2 L6.6 9.8 V20 H17.4 V9.8 L19 11.2 L21.5 9 L19 5.4 L16 4 C15 6 13.6 7 12 7 C10.4 7 9 6 8 4 Z", "d": "M8 4 L10.4 9 L12 7 L13.6 9 L16 4 M12 11 V11.01 M12 14 V14.01 M12 17 V17.01"}, "sueter": {"o": "M8.5 3.5 L4.6 5.4 L2.5 18 L5.6 18.7 L7 10.2 V20.5 H17 V10.2 L18.4 18.7 L21.5 18 L19.4 5.4 L15.5 3.5 C14.8 5 13.5 5.9 12 5.9 C10.5 5.9 9.2 5 8.5 3.5 Z", "d": "M7 18 H17 M2.9 15.6 L6 16.2 M21.1 15.6 L18 16.2 M9 3.4 C10 4.6 14 4.6 15 3.4"}, "vestido": {"o": "M9 2.8 V6.4 L7.6 9.8 L9.6 11 L5 21 H19 L14.4 11 L16.4 9.8 L15 6.4 V2.8 C14 4.6 10 4.6 9 2.8 Z", "d": "M9.6 11 H14.4 M10 15 L8.8 21 M14 15 L15.2 21"}, "abrigo": {"o": "M9 3 L5 4.8 L3.6 13 V21 H20.4 V13 L19 4.8 L15 3 L12 7 Z", "d": "M9 3 L10.4 9.4 L12 7 L13.6 9.4 L15 3 M12 7 V21 M3.6 13.6 H20.4 M10.2 16 V16.01 M10.2 18.6 V18.01"}, "pantalon": {"o": "M6.5 3 H17.5 L18.6 21 H13.6 L12 9.6 L10.4 21 H5.4 Z", "d": "M6.4 5.6 H17.6 M8.2 5.6 Q8.6 8.2 10.4 8.4 M15.8 5.6 Q15.4 8.2 13.6 8.4"}, "falda": {"o": "M7 4 H17 L20.4 20 H3.6 Z", "d": "M6.5 6.8 H17.5 M10 6.8 L8.8 20 M14 6.8 L15.2 20 M12 6.8 V20"}, "zapato": {"o": "M3.4 8.6 C4.4 10.6 6 12 8.4 12.6 C11 13.2 13.6 13 16 14 C18.4 15 20.6 15.8 21.5 17 C21.9 17.7 21.4 18.4 20.5 18.4 H10 C8.9 18.4 8.1 17.8 7.4 16.9 L6.6 15.9 L5.8 20.8 H4.4 L3.4 8.6 Z", "d": "M3.6 10.4 C5 13 6.4 15 7.4 16.9 M10.4 13 C11.4 14.4 13.4 14.8 15 14.2"}, "bolsa": {"o": "M4 9 H20 L18.8 20.6 H5.2 Z", "d": "M8.4 9 V7 A3.6 3.6 0 0 1 15.6 7 V9 M4.4 9.2 L12 14 L19.6 9.2 M12 14 V15.6"}, "inicio": {"o": "M3.5 11 L12 3.8 L20.5 11 V20.4 H14.4 V14.6 H9.6 V20.4 H3.5 Z", "d": ""}, "armar": {"o": "M12 9.2 L2.8 15.6 C2 16.2 2.4 17.4 3.4 17.4 H20.6 C21.6 17.4 22 16.2 21.2 15.6 Z", "d": "M10 5.6 A2 2 0 1 1 12 7.6 V9.2 M18.5 2.5 V5.5 M17 4 H20"}, "closet": {"o": "M4.5 3 H19.5 V19.6 H4.5 Z", "d": "M12 3 V19.6 M9.6 10 V12.4 M14.4 10 V12.4 M6 19.6 V21.4 M18 19.6 V21.4"}, "looks": {"o": "M11 21 C11 21 2.6 16 2.6 10.2 A4.3 4.3 0 0 1 11 8 A4.3 4.3 0 0 1 19.4 10.2 C19.4 16 11 21 11 21 Z", "d": "M21 0.8 L21.4 2.2 L22.8 2.6 L21.4 3 L21 4.4 L20.6 3 L19.2 2.6 L20.6 2.2 Z"}};
+const ICON2 = {"chat": {"o": "M4 7 L5 3.2 L8.2 5.6 H15.8 L19 3.2 L20 7 V15.4 C20 16.5 19.1 17.4 18 17.4 H10 L5.6 21 V17.4 H6 C4.9 17.4 4 16.5 4 15.4 Z", "d": "M9 11.6 V11.61 M12 11.6 V11.61 M15 11.6 V11.61"}, "blusa": {"o": "M8 4 L5 5.4 L2.5 9 L5 11.2 L6.6 9.8 V20 H17.4 V9.8 L19 11.2 L21.5 9 L19 5.4 L16 4 C15 6 13.6 7 12 7 C10.4 7 9 6 8 4 Z", "d": "M8 4 L10.4 9 L12 7 L13.6 9 L16 4 M12 11 V11.01 M12 14 V14.01 M12 17 V17.01"}, "sueter": {"o": "M8.5 3.5 L4.6 5.4 L2.5 18 L5.6 18.7 L7 10.2 V20.5 H17 V10.2 L18.4 18.7 L21.5 18 L19.4 5.4 L15.5 3.5 C14.8 5 13.5 5.9 12 5.9 C10.5 5.9 9.2 5 8.5 3.5 Z", "d": "M7 18 H17 M2.9 15.6 L6 16.2 M21.1 15.6 L18 16.2 M9 3.4 C10 4.6 14 4.6 15 3.4"}, "vestido": {"o": "M9 2.8 V6.4 L7.6 9.8 L9.6 11 L5 21 H19 L14.4 11 L16.4 9.8 L15 6.4 V2.8 C14 4.6 10 4.6 9 2.8 Z", "d": "M9.6 11 H14.4 M10 15 L8.8 21 M14 15 L15.2 21"}, "abrigo": {"o": "M9 3 L5 4.8 L3.6 13 V21 H20.4 V13 L19 4.8 L15 3 L12 7 Z", "d": "M9 3 L10.4 9.4 L12 7 L13.6 9.4 L15 3 M12 7 V21 M3.6 13.6 H20.4 M10.2 16 V16.01 M10.2 18.6 V18.01"}, "pantalon": {"o": "M6.5 3 H17.5 L18.6 21 H13.6 L12 9.6 L10.4 21 H5.4 Z", "d": "M6.4 5.6 H17.6 M8.2 5.6 Q8.6 8.2 10.4 8.4 M15.8 5.6 Q15.4 8.2 13.6 8.4"}, "falda": {"o": "M7 4 H17 L20.4 20 H3.6 Z", "d": "M6.5 6.8 H17.5 M10 6.8 L8.8 20 M14 6.8 L15.2 20 M12 6.8 V20"}, "zapato": {"o": "M3.4 8.6 C4.4 10.6 6 12 8.4 12.6 C11 13.2 13.6 13 16 14 C18.4 15 20.6 15.8 21.5 17 C21.9 17.7 21.4 18.4 20.5 18.4 H10 C8.9 18.4 8.1 17.8 7.4 16.9 L6.6 15.9 L5.8 20.8 H4.4 L3.4 8.6 Z", "d": "M3.6 10.4 C5 13 6.4 15 7.4 16.9 M10.4 13 C11.4 14.4 13.4 14.8 15 14.2"}, "bolsa": {"o": "M4 9 H20 L18.8 20.6 H5.2 Z", "d": "M8.4 9 V7 A3.6 3.6 0 0 1 15.6 7 V9 M4.4 9.2 L12 14 L19.6 9.2 M12 14 V15.6"}, "inicio": {"o": "M3.5 11 L12 3.8 L20.5 11 V20.4 H14.4 V14.6 H9.6 V20.4 H3.5 Z", "d": ""}, "armar": {"o": "M12 9.2 L2.8 15.6 C2 16.2 2.4 17.4 3.4 17.4 H20.6 C21.6 17.4 22 16.2 21.2 15.6 Z", "d": "M10 5.6 A2 2 0 1 1 12 7.6 V9.2 M18.5 2.5 V5.5 M17 4 H20"}, "closet": {"o": "M4.5 3 H19.5 V19.6 H4.5 Z", "d": "M12 3 V19.6 M9.6 10 V12.4 M14.4 10 V12.4 M6 19.6 V21.4 M18 19.6 V21.4"}, "looks": {"o": "M11 21 C11 21 2.6 16 2.6 10.2 A4.3 4.3 0 0 1 11 8 A4.3 4.3 0 0 1 19.4 10.2 C19.4 16 11 21 11 21 Z", "d": "M21 0.8 L21.4 2.2 L22.8 2.6 L21.4 3 L21 4.4 L20.6 3 L19.2 2.6 L20.6 2.2 Z"}};
 const ic = (k, s = 22, w = 2.2, c = '#111', fill = 'none') => {
   const n = ICON2[k], body = n ? `<path d="${n.o}" fill="${fill}"/>${n.d ? `<path d="${n.d}"/>` : ''}` : `<path d="${ICON[k]}"/>`;
   return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
@@ -291,7 +291,7 @@ function ask(msg, ok = 'Sí, borrar', exp = 'triste') {
 let toastT;
 function toast(msg) { document.querySelector('.toast')?.remove(); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2400); }
 const thumb = (it, size = 42) => it ? `<img src="${imgUrl(it)}" alt="" style="max-width:${size - 4}px;max-height:${size - 4}px">` : '';
-const nav = () => `<nav class="nav box">${[['inicio', 'inicio', 'Inicio'], ['armar', 'armar', 'Armar'], ['closet', 'closet', 'Closet'], ['looks', 'looks', 'Looks']].map(([v, i, t]) => { const on = S.view === v || (v === 'closet' && S.view === 'cat'); return `<button data-a="go" data-v="${v}" class="${on ? 'on' : ''}" aria-label="${t}">${ic(i, 24, 2, '#111', on ? '#fff' : 'none')}<span>${t}</span></button>`; }).join('')}</nav>`;
+const nav = () => `<nav class="nav box">${[['inicio', 'inicio', 'Inicio'], ['armar', 'armar', 'Armar'], ['chat', 'chat', 'Petunia'], ['closet', 'closet', 'Closet'], ['looks', 'looks', 'Looks']].map(([v, i, t]) => { const on = S.view === v || (v === 'closet' && S.view === 'cat'); return `<button data-a="go" data-v="${v}" class="${on ? 'on' : ''}" aria-label="${t}">${ic(i, 24, 2, '#111', on ? '#fff' : 'none')}<span>${t}</span></button>`; }).join('')}</nav>`;
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'; };
 const wIcon = () => { const w = S.weather; if (!w) return 'sun'; return rainy() ? 'rain' : w.code === 0 ? 'sun' : 'cloud'; };
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -321,7 +321,7 @@ function vInicio() {
   <div class="box" style="margin-top:16px;padding:14px;background:var(--blue)">
     <div class="row" style="align-items:flex-start;gap:12px">
       ${petunia(t.exp, 72)}
-      <div style="flex:1"><p style="margin:0;font-size:12px;font-weight:800;letter-spacing:.5px">PETUNIA DICE</p><p style="margin:4px 0 0;font-size:14px;line-height:1.38;font-weight:600">${esc(t.text)}</p></div>
+      <div style="flex:1"><p style="margin:0;font-size:12px;font-weight:800;letter-spacing:.5px">PETUNIA DICE</p><p style="margin:4px 0 0;font-size:14px;line-height:1.38;font-weight:600">${esc(t.text)}</p><button class="chip" data-a="go" data-v="chat" style="margin-top:10px;height:34px;font-size:13px">Platicar con Petunia</button></div>
     </div>
     ${has ? `<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">${['top', 'bottom', 'coat', 'shoes', 'bag'].filter(k => l[k]).map(k => `<div class="box" style="width:56px;height:56px;box-shadow:none;display:flex;align-items:center;justify-content:center;border-radius:10px">${thumb(l[k], 54)}</div>`).join('')}</div>
     <div class="row" style="margin-top:12px"><button class="btn" data-a="otra" style="flex:1;height:46px">Otra idea</button><button class="btn y" data-a="verArmar" style="flex:1;height:46px">Verme así</button></div>` : ''}
@@ -467,11 +467,173 @@ function sheetItem(it) {
   </div></div>`;
 }
 
-const VIEWS = { inicio: vInicio, closet: vCloset, cat: vCat, armar: vArmar, looks: vLooks, ajustes: vAjustes, add: vAdd };
+/* ====== Chat con Petunia (programado, sin internet) ====== */
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const itemName = it => `${cap(CAT[it.cat].one)} ${colorAdj(it.color, CAT[it.cat].g, CAT[it.cat].pl)}`;
+const CAT_WORDS = {
+  blusas: ['blusa', 'camisa', 'top', 'playera', 'camiseta', 'crop'], sueteres: ['sueter', 'sudadera', 'cardigan', 'jersey', 'hoodie'],
+  vestidos: ['vestido'], abrigos: ['abrigo', 'chamarra', 'saco', 'trench', 'blazer', 'chaqueta', 'gabardina', 'chaleco'],
+  pantalones: ['pantalon', 'jeans', 'jean', 'mezclilla', 'leggings', 'short'], faldas: ['falda', 'minifalda'],
+  zapatos: ['zapato', 'tenis', 'tacon', 'tacones', 'bota', 'botas', 'botines', 'sandalia', 'flats', 'mocasin', 'ballerina'],
+  bolsas: ['bolsa', 'bolso', 'cartera', 'clutch', 'mochila']
+};
+const COLOR_WORDS = {
+  'Blanco': ['blanc'], 'Crema': ['crema', 'hueso', 'marfil'], 'Beige': ['beige', 'nude'], 'Camel': ['camel', 'tabaco'], 'Café': ['cafe', 'marron', 'chocolate'],
+  'Negro': ['negr'], 'Gris': ['gris'], 'Marino': ['marino'], 'Mezclilla': ['mezclilla', 'jeans', 'denim'], 'Azul': ['azul'], 'Azul cielo': ['azul cielo', 'celeste', 'azul claro', 'baby blue'],
+  'Verde': ['verde'], 'Verde olivo': ['olivo', 'militar'], 'Rosa': ['rosa', 'rosita', 'rosad'], 'Rojo': ['roj'], 'Vino': ['vino', 'guinda', 'borgona', 'tinto'],
+  'Lila': ['lila', 'morad', 'lavanda', 'violeta'], 'Amarillo': ['amarill', 'mostaza'], 'Naranja': ['naranja', 'coral']
+};
+const OCC_WORDS = {
+  cita: ['cita', 'cena', 'date', 'novio', 'aniversario', 'romant', 'mario'],
+  trabajo: ['trabajo', 'oficina', 'junta', 'escuela', 'uni', 'clase', 'entrevista', 'chamba', 'examen', 'exposicion'],
+  evento: ['fiesta', 'boda', 'evento', 'xv', 'graduacion', 'antro', 'cumple', 'posada', 'bautizo', 'concierto', 'gala', 'brunch'],
+  casual: ['casual', 'salir', 'cafe', 'plaza', 'cine', 'paseo', 'comida', 'super', 'amigas', 'domingo', 'comoda']
+};
+const hasAny = (t, ws) => ws.some(w => t.includes(w));
+const occOf = t => (Object.entries(OCC_WORDS).find(([, ws]) => hasAny(t, ws)) || ['casual'])[0];
+function findItem(t) {
+  let best = null, bs = 0;
+  for (const it of S.items) {
+    let s = 0;
+    if (hasAny(t, CAT_WORDS[it.cat])) s += 2;
+    const cw = COLOR_WORDS[it.color] || [];
+    if (hasAny(t, cw)) s += it.color === 'Azul cielo' ? 3 : 2;
+    if (it.brand && t.includes(norm(it.brand))) s += 1.5;
+    if (s > bs) { bs = s; best = it; }
+  }
+  return bs >= 2 ? best : null;
+}
+function lookWith(it) {
+  const b = band(), pool = s => S.items.filter(i => slotOf(i) === s && i.id !== it.id && compat(i, b));
+  const l = { top: null, bottom: null, coat: null, shoes: null, bag: null };
+  l[slotOf(it)] = it;
+  const top = l.top, ref = it;
+  if (!l.top) l.top = pick(pool('top').filter(i => i.cat !== 'vestidos'), ref, true) || pick(pool('top'), ref, true);
+  if (l.top && l.top.cat !== 'vestidos' && !l.bottom) l.bottom = pick(pool('bottom'), ref, true);
+  if (!l.shoes) l.shoes = pick(pool('shoes'), ref, true);
+  if (!l.coat && b === 'frio') l.coat = pick(pool('coat'), ref, true);
+  if (!l.bag && Math.random() < 0.6) l.bag = pick(pool('bag'), ref, true);
+  if (l.top && l.top.cat === 'vestidos') l.bottom = null;
+  return ids(l);
+}
+const wearCount = id => S.wears.filter(w => w.ids.includes(id)).length;
+const lastWorn = id => Math.max(0, ...S.wears.filter(w => w.ids.includes(id)).map(w => w.at));
+const lookText = (l, skip) => { const r = resolve(l); const a = [r.top, r.bottom, r.coat, r.shoes, r.bag].filter(i => i && i.id !== skip).map(i => itemName(i).toLowerCase()); return a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a.join(''); };
+const tuItem = it => (CAT[it.cat].pl ? 'tus ' : 'tu ') + itemName(it).toLowerCase();
+const seVe = (it, f, m) => { const c = CAT[it.cat]; return c.pl ? `se ven ${m}s` : `se ve ${c.g === 'f' ? f : m}`; };
+const combineText = (it, l) => rnd([`${cap(tuItem(it))} ${seVe(it, 'divina', 'divino')} con ${lookText(l, it.id)}.`, `Con ${tuItem(it)} yo me pondría ${lookText(l, it.id)}.`, `Para ${tuItem(it)}: ${lookText(l, it.id)}. ¡Combinación ganadora!`]);
+
+function petReply(raw) {
+  const t = norm(raw), n = esc(S.settings.name), empty = !S.items.length;
+  const noClothes = { exp: 'pensando', text: 'Miau, todavía no conozco tu ropa. Toma foto de tus prendas y te ayudo con todo.', actions: [['add', 'Agregar prenda']] };
+  if (/^(hola|holi|hey|buen(os|as)|que onda|ola)/.test(t)) return { exp: 'saludo', text: rnd([`¡Hola, ${n}! ¿Qué nos ponemos hoy?`, `¡Miau, ${n}! Lista para ayudarte a verte preciosa.`, `¡Holi! ¿Tienes algún plan hoy?`]) };
+  if (hasAny(t, ['gracias', 'thank', 'te pasaste', 'eres la mejor'])) return { exp: 'enamorada', text: rnd(['De nada, para eso estoy. Miau.', '¡Ay, me sonrojo! Cuando quieras.', 'Prrr… siempre a tus órdenes.']) };
+  if (hasAny(t, ['te quiero', 'te amo', 'linda', 'bonita', 'hermosa'])) return { exp: 'enamorada', text: 'Yo también te quiero mucho. Y Mario más: me hizo para ti.' };
+  if (hasAny(t, ['quien te hizo', 'quien te creo', 'quien te programo', 'quien eres', 'como te llamas'])) return { exp: 'guino', text: 'Soy Petunia, tu gatita estilista. Me programó Mario con mucho amor para que siempre sepas qué ponerte.' };
+  if (hasAny(t, ['triste', 'mal dia', 'cansada', 'estres', 'no tengo nada que ponerme'])) {
+    if (empty) return noClothes;
+    const l = suggest();
+    return { exp: 'triste', text: `Ven, te consiento. Algo cómodo y bonito: ${lookText(l)}. Vas a sentirte mejor.`, look: l };
+  }
+  if (hasAny(t, ['clima', 'temperatura', 'llover', 'lluvia', 'frio hace', 'calor hace', 'que tiempo'])) {
+    const w = S.weather, b = band();
+    const base = w ? `Ahorita hay ${w.t}°${rainy() ? ' y puede llover' : ''}.` : `No pude ver el clima, pero es ${season()}.`;
+    const adv = b === 'frio' ? 'Abrígate: suéter o abrigo, y zapato cerrado.' : b === 'calor' ? 'Ropa ligera y colores claros.' : 'Perfecto para capas ligeras.';
+    return { exp: rainy() ? 'nerviosa' : b === 'frio' ? 'tarareando' : 'feliz', text: `${base} ${adv}${rainy() ? ' Y paraguas, ¡no se te olvide!' : ''}` };
+  }
+  if (hasAny(t, ['maleta', 'viaje', 'vacacion', 'empacar', 'llevar a'])) {
+    if (empty) return noClothes;
+    const m = t.match(/(\d+)\s*(dia|noche)/), days = m ? Math.min(14, Math.max(1, +m[1])) : hasAny(t, ['fin de semana', 'finde']) ? 3 : 4;
+    const b = hasAny(t, ['playa', 'calor', 'cancun', 'vallarta', 'mar']) ? 'calor' : hasAny(t, ['frio', 'nieve', 'montana', 'bosque', 'mazamitla']) ? 'frio' : band();
+    const by = (s, k) => { const a = S.items.filter(i => slotOf(i) === s && compat(i, b)).sort(() => Math.random() - 0.5); return a.slice(0, k); };
+    const sel = [...by('top', Math.ceil(days * 0.8)), ...by('bottom', Math.ceil(days / 2)), ...(b === 'frio' ? by('coat', 1) : []), ...by('shoes', 2), ...by('bag', 1)];
+    return { exp: 'emocionada', text: `¡Viaje! Para ${days} ${days === 1 ? 'día' : 'días'}${b === 'calor' ? ' con calor' : b === 'frio' ? ' con frío' : ''} te empaco esto (${sel.length} prendas que se combinan entre sí):`, items: sel.map(i => i.id) };
+  }
+  if (hasAny(t, ['no uso', 'no me pongo', 'olvid', 'menos uso', 'nunca uso', 'no he usado', 'abandon'])) {
+    if (empty) return noClothes;
+    const list = [...S.items].sort((a, b) => wearCount(a.id) - wearCount(b.id) || lastWorn(a.id) - lastWorn(b.id)).slice(0, 6);
+    return { exp: 'picara', text: 'Estas prendas te extrañan, miau. ¿Les damos una oportunidad esta semana? Toca una y armo un look con ella.', items: list.map(i => i.id), pickable: true };
+  }
+  if (hasAny(t, ['mas uso', 'favorit', 'mas me pongo', 'mas usada'])) {
+    if (!S.wears.length) return { exp: 'pensando', text: 'Aún no sé cuáles usas más. Cada vez que toques "Me lo pongo" lo voy anotando.' };
+    const list = [...S.items].filter(i => wearCount(i.id)).sort((a, b) => wearCount(b.id) - wearCount(a.id)).slice(0, 6);
+    return { exp: 'enamorada', text: 'Tus consentidas:', items: list.map(i => i.id) };
+  }
+  if (hasAny(t, ['cuantas', 'que tengo', 'mi closet', 'cuanta ropa', 'resumen'])) {
+    if (empty) return noClothes;
+    const by = CATS.map(c => [c, S.items.filter(i => i.cat === c.id).length]).filter(x => x[1]);
+    const cols = Object.entries(S.items.reduce((a, i) => (a[i.color] = (a[i.color] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0].toLowerCase());
+    return { exp: 'feliz', text: `Tienes ${S.items.length} prendas: ${by.map(([c, k]) => c.id === 'zapatos' ? `${k} ${k === 1 ? 'par de zapatos' : 'pares de zapatos'}` : `${k} ${k === 1 ? c.one : c.name.toLowerCase()}`).join(', ')}. Tus colores más comunes: ${cols.join(', ')}.` };
+  }
+  if (hasAny(t, ['combina', 'va con', 'con que', 'pongo con', 'queda con', 'junto con'])) {
+    if (empty) return noClothes;
+    const it = findItem(t);
+    if (!it) return { exp: 'confundida', text: '¿Con cuál prenda? Elígela y te digo qué le va.', actions: [['pickCombine', 'Elegir prenda']] };
+    const l = lookWith(it);
+    return { exp: 'enamorada', text: combineText(it, l), look: l, againItem: it.id };
+  }
+  if (hasAny(t, ['pongo', 'poner', 'outfit', 'look', 'vestir', 'visto', 'ropa', 'hoy', 'manana', 'atuendo', 'combinacion', 'sugier', 'recomiend'])) {
+    if (empty) return noClothes;
+    const occ = occOf(t), l = suggest(), tp = tip(l, occ);
+    const intro = { cita: rnd(['¡Uy, una cita! ', '¿Cita con Mario? ']), trabajo: 'Para verte profesional: ', evento: '¡A brillar! ', casual: '' }[occ];
+    return { exp: tp.exp === 'dormida' ? 'feliz' : tp.exp, text: intro + tp.text.replace(/^Miau\. /, ''), look: l, occ, again: raw };
+  }
+  if (empty) return noClothes;
+  return { exp: 'confundida', text: rnd(['Mmm, eso todavía no lo sé, miau. Prueba con una de estas:', 'Aún estoy aprendiendo. Pregúntame algo así:']), quick: true };
+}
+
+const QUICK = [['¿Qué me pongo hoy?'], ['Outfit para una cita'], ['Para el trabajo'], ['¿Qué combina con…?', 'pickCombine'], ['Lo que no uso'], ['Armar maleta para 3 días'], ['¿Cómo está el clima?'], ['¿Cuánta ropa tengo?']];
+S.chat = LS.get('chat', []);
+const saveChat = () => LS.set('chat', S.chat.slice(-40));
+function sendChat(text) {
+  if (!text.trim()) return;
+  S.chat.push({ from: 'me', text: text.trim() }); S.typing = true; saveChat(); renderChat();
+  setTimeout(() => { const r = petReply(text); S.chat.push({ from: 'pet', ...r }); S.typing = false; saveChat(); renderChat(); }, 450 + Math.random() * 500);
+}
+function bubble(m, i) {
+  if (m.from === 'me') return `<div style="align-self:flex-end;max-width:78%" class="box" ><div style="background:var(--yellow);border-radius:12px;padding:10px 12px;font-size:15px;font-weight:600;line-height:1.38">${esc(m.text)}</div></div>`;
+  const l = m.look ? resolve(m.look) : null, items = (m.items || []).map(byId).filter(Boolean);
+  return `<div class="row" style="align-items:flex-end;gap:8px;max-width:94%">${petunia(m.exp || 'feliz', 44)}<div class="box" style="padding:10px 12px;border-radius:4px 14px 14px 14px;flex:1;min-width:0">
+    <p style="margin:0;font-size:15px;line-height:1.4;font-weight:500">${esc(m.text)}</p>
+    ${l && l.top ? `<div class="row" style="margin-top:10px;gap:10px;align-items:stretch"><div style="background:var(--blue);border:2px solid #111;border-radius:10px;display:flex;align-items:flex-end;justify-content:center;padding:4px 6px 0">${avatar(l, 0, 150)}</div><div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:0"><div class="row" style="gap:6px;flex-wrap:wrap">${Object.values(l).filter(Boolean).map(it => `<span class="checker" style="width:40px;height:40px;border:2px solid #111;border-radius:7px;display:flex;align-items:center;justify-content:center;overflow:hidden">${thumb(it, 40)}</span>`).join('')}</div><button class="btn y" style="height:40px;font-size:13px" data-a="chatLook" data-i="${i}">Verme así</button>${m.again || m.againItem ? `<button class="btn" style="height:40px;font-size:13px" data-a="chatAgain" data-i="${i}">Otra opción</button>` : ''}</div></div>` : ''}
+    ${items.length ? `<div style="margin-top:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${items.map(it => `<button ${m.pickable ? `data-a="chatUse" data-id="${it.id}"` : `data-a="item" data-id="${it.id}"`} style="border:2px solid #111;border-radius:10px;background:#fff;padding:4px;text-align:center"><span class="checker" style="height:58px;display:flex;align-items:center;justify-content:center;border-radius:6px;overflow:hidden">${thumb(it, 58)}</span><span style="display:block;font-size:11px;font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(itemName(it))}</span></button>`).join('')}</div>` : ''}
+    ${(m.actions || []).map(([a, label]) => `<button class="btn y" style="height:40px;font-size:13px;margin-top:10px" data-a="${a}">${label}</button>`).join('')}
+    ${m.quick ? `<div class="chips" style="margin-top:10px">${QUICK.slice(0, 4).map(([q, a]) => `<button class="chip" style="height:34px;font-size:12px" data-a="${a || 'quick'}" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}
+  </div></div>`;
+}
+function chatBody() {
+  const msgs = S.chat.length ? S.chat : [{ from: 'pet', exp: 'saludo', text: `¡Hola, ${S.settings.name}! Soy Petunia. Pregúntame qué ponerte, qué combina con alguna prenda o arma tu maleta conmigo.` }];
+  return msgs.map(bubble).join('') + (S.typing ? `<div class="row" style="gap:8px">${petunia('pensando', 40)}<span class="muted" style="font-weight:700">Petunia está escribiendo…</span></div>` : '');
+}
+function vChat() {
+  return `<div class="screen" style="padding-bottom:calc(env(safe-area-inset-bottom) + 200px)">
+  <div class="row between"><div class="row" style="gap:10px">${petunia('saludo', 54)}<div><h1 style="margin:0;font-size:28px;font-weight:900;line-height:1">Petunia</h1><p class="muted" style="margin:3px 0 0;font-size:13px">Tu gatita estilista</p></div></div>
+  <button class="ibtn" data-a="chatClear" aria-label="Borrar conversación">${ic('trash', 20, 2)}</button></div>
+  <div id="chatlog" style="display:flex;flex-direction:column;gap:14px;margin-top:18px">${chatBody()}</div>
+  </div>
+  <div style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 88px);width:min(440px,calc(100% - 40px));z-index:19">
+    <div class="scrollx" style="margin-bottom:8px">${QUICK.map(([q, a]) => `<button class="chip" style="height:34px;font-size:13px;flex-shrink:0" data-a="${a || 'quick'}" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+    <form id="chatform" class="row" style="gap:10px" onsubmit="return false"><label class="sr" for="msg">Escríbele a Petunia</label><input id="msg" class="field" placeholder="Escríbele a Petunia…" autocomplete="off" style="box-shadow:4px 4px 0 #111"><button class="ibtn" data-a="chatSend" type="submit" style="width:52px;height:52px;background:var(--yellow);box-shadow:4px 4px 0 #111" aria-label="Enviar">${ic('next', 22, 2.6)}</button></form>
+  </div>`;
+}
+function renderChat() {
+  const log = document.getElementById('chatlog');
+  if (!log || S.view !== 'chat') return;
+  log.innerHTML = chatBody();
+  requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight));
+}
+function sheetPick() {
+  return `<div class="sheet" data-a="closePick"><div class="in" data-stop="1"><div class="row between"><b style="font-size:20px">¿Con cuál prenda?</b><button class="ibtn" data-a="closePick" aria-label="Cerrar">${ic('x', 18, 2.6)}</button></div>
+  <div style="margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${S.items.map(it => `<button data-a="pickItem" data-id="${it.id}" style="border:2px solid #111;border-radius:10px;background:#fff;padding:4px"><span class="checker" style="height:70px;display:flex;align-items:center;justify-content:center;border-radius:6px;overflow:hidden">${thumb(it, 70)}</span><span style="display:block;font-size:11px;font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(itemName(it))}</span></button>`).join('')}</div></div></div>`;
+}
+
+const VIEWS = { inicio: vInicio, closet: vCloset, cat: vCat, armar: vArmar, looks: vLooks, ajustes: vAjustes, add: vAdd, chat: vChat };
 function render() {
   const y = S.keepScroll ? window.scrollY : 0;
-  app.innerHTML = VIEWS[S.view]() + (S.view === 'add' ? '' : nav()) + (S.sheet ? sheetItem(byId(S.sheet)) : '');
-  window.scrollTo(0, y); S.keepScroll = false;
+  app.innerHTML = VIEWS[S.view]() + (S.view === 'add' ? '' : nav()) + (S.sheet ? sheetItem(byId(S.sheet)) : '') + (S.pick ? sheetPick() : '');
+  window.scrollTo(0, S.view === 'chat' ? document.body.scrollHeight : y); S.keepScroll = false;
 }
 function go(v) { S.view = v; S.sheet = null; render(); }
 
@@ -577,10 +739,25 @@ async function importAll(file) {
 const ORDER = ['top', 'bottom', 'coat', 'shoes', 'bag'];
 document.addEventListener('click', async e => {
   const el = e.target.closest('[data-a]'); if (!el) return;
-  if (el.dataset.a === 'closeSheet' && e.target.closest('[data-stop]') && !e.target.closest('button[data-a="closeSheet"]')) return;
+  if ((el.dataset.a === 'closeSheet' || el.dataset.a === 'closePick') && e.target.closest('[data-stop]') && !e.target.closest('button[data-a]')) return;
   const a = el.dataset.a, d = el.dataset;
   switch (a) {
     case 'go': S.q = ''; go(d.v); if (d.focus) setTimeout(() => document.getElementById('q')?.focus(), 50); break;
+    case 'quick': sendChat(d.q); break;
+    case 'chatSend': { const i = document.getElementById('msg'); const v = i.value; i.value = ''; sendChat(v); i.focus(); break; }
+    case 'pickCombine': if (!S.items.length) { toast('Primero agrega prendas'); break; } S.pick = true; S.keepScroll = true; render(); break;
+    case 'closePick': S.pick = false; S.keepScroll = true; render(); break;
+    case 'pickItem': {
+      const it = byId(d.id); S.pick = false; if (S.view !== 'chat') S.view = 'chat';
+      S.chat.push({ from: 'me', text: `¿Qué combina con ${tuItem(it).replace(/^tus? /, m => m === 'tu ' ? 'mi ' : 'mis ')}?` });
+      const l = lookWith(it);
+      S.chat.push({ from: 'pet', exp: 'enamorada', text: combineText(it, l), look: l, againItem: it.id });
+      saveChat(); render(); break;
+    }
+    case 'chatLook': { const m = S.chat[+d.i]; if (m && m.look) { S.look = { ...m.look }; if (m.occ) S.occ = m.occ; go('armar'); } break; }
+    case 'chatAgain': { const m = S.chat[+d.i]; if (!m) break; const r = m.againItem && byId(m.againItem) ? (l => ({ exp: 'guino', text: `Otra idea con ${tuItem(byId(m.againItem))}: ${lookText(l, m.againItem)}.`, look: l, againItem: m.againItem }))(lookWith(byId(m.againItem))) : petReply(m.again); S.chat.push({ from: 'pet', ...r }); saveChat(); renderChat(); break; }
+    case 'chatUse': { const it = byId(d.id); if (it) { S.look = lookWith(it); go('armar'); } break; }
+    case 'chatClear': if (await ask('¿Borrar la conversación con Petunia?', 'Sí, borrar', 'triste')) { S.chat = []; saveChat(); render(); } break;
     case 'cat': S.cat = d.c; S.fColor = S.fBrand = null; go('cat'); break;
     case 'add': S.add = { cat: d.c || S.cat || 'blusas', color: 'Blanco', brand: '', clima: CAT[d.c || S.cat || 'blusas'].clima }; go('add'); break;
     case 'closeAdd': S.add = null; go(S.cat ? 'cat' : 'closet'); break;

@@ -44,6 +44,17 @@ Cada prenda guardada **sin fondo** se pone encima del sprite como recorte (estil
 - Si la prenda de arriba es de un color fuerte, prefiere neutros (blanco, negro, beige, camel, café, gris, marino, mezclilla) para lo demás.
 - Evita prendas que se puso en los últimos 3 días ("Me lo pongo" las registra).
 
+## Chat con Petunia
+
+Pestaña **Petunia** en la barra de abajo. Funciona sin internet y sin costo: entiende preguntas como
+
+- "¿Qué me pongo para una cena / el trabajo / una boda?" → arma un look según clima y ocasión
+- "¿Qué combina con mi blusa rosa?" (o el botón *¿Qué combina con…?* para elegir la prenda)
+- "Arma mi maleta para 5 días a la playa"
+- "Lo que no uso" / "Mis favoritas" / "¿Cuánta ropa tengo?" / "¿Cómo está el clima?"
+
+Cada look trae *Verme así* (lo abre en el avatar) y *Otra opción*.
+
 ## Siguiente fase
 
-Chat con Petunia usando IA (necesita un pequeño servidor para guardar la clave del servicio).
+Conectar IA real (Gemini, nivel gratuito) a través de un Cloudflare Worker gratuito; si no hay internet o se acaba el límite, Petunia sigue contestando con lo programado.
