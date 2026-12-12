@@ -41,8 +41,8 @@ h2{font-size:20px;font-weight:800;margin:24px 0 10px}
 .muted{color:var(--muted);font-weight:500}
 .field{height:52px;border:2.5px solid var(--ink);border-radius:12px;padding:0 14px;font-size:16px;font-weight:600;width:100%;background:#fff;outline:none}
 .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(440px,calc(100% - 40px));height:66px;display:flex;justify-content:space-around;align-items:center;z-index:20}
-.nav button{width:52px;height:48px;border:none;background:none;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:800}
-.nav button.on{background:var(--blue);border:2.5px solid var(--ink)}
+.nav button{width:68px;height:52px;border:none;background:none;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:800}
+.nav button.on{background:var(--blue);border:2.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
 .folders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin-top:10px}
 .folder{position:relative;padding-top:14px;border:none;background:none;text-align:left;padding-left:0;padding-right:0}
 .folder .tab{position:absolute;top:0;left:8px;width:46%;height:26px;border-radius:8px 8px 0 0;border:2.5px solid var(--ink)}
@@ -96,17 +96,21 @@ const ICON = {
   sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5',
   cloud:'M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z', rain:'M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 15zM8 18l-1 3M12 18l-1 3M16 18l-1 3'
 };
-const ic = (k, s = 22, w = 2.2, c = '#111') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
+const ICON2 = {"blusa": {"o": "M8 4 L5 5.4 L2.5 9 L5 11.2 L6.6 9.8 V20 H17.4 V9.8 L19 11.2 L21.5 9 L19 5.4 L16 4 C15 6 13.6 7 12 7 C10.4 7 9 6 8 4 Z", "d": "M8 4 L10.4 9 L12 7 L13.6 9 L16 4 M12 11 V11.01 M12 14 V14.01 M12 17 V17.01"}, "sueter": {"o": "M8.5 3.5 L4.6 5.4 L2.5 18 L5.6 18.7 L7 10.2 V20.5 H17 V10.2 L18.4 18.7 L21.5 18 L19.4 5.4 L15.5 3.5 C14.8 5 13.5 5.9 12 5.9 C10.5 5.9 9.2 5 8.5 3.5 Z", "d": "M7 18 H17 M2.9 15.6 L6 16.2 M21.1 15.6 L18 16.2 M9 3.4 C10 4.6 14 4.6 15 3.4"}, "vestido": {"o": "M9 2.8 V6.4 L7.6 9.8 L9.6 11 L5 21 H19 L14.4 11 L16.4 9.8 L15 6.4 V2.8 C14 4.6 10 4.6 9 2.8 Z", "d": "M9.6 11 H14.4 M10 15 L8.8 21 M14 15 L15.2 21"}, "abrigo": {"o": "M9 3 L5 4.8 L3.6 13 V21 H20.4 V13 L19 4.8 L15 3 L12 7 Z", "d": "M9 3 L10.4 9.4 L12 7 L13.6 9.4 L15 3 M12 7 V21 M3.6 13.6 H20.4 M10.2 16 V16.01 M10.2 18.6 V18.01"}, "pantalon": {"o": "M6.5 3 H17.5 L18.6 21 H13.6 L12 9.6 L10.4 21 H5.4 Z", "d": "M6.4 5.6 H17.6 M8.2 5.6 Q8.6 8.2 10.4 8.4 M15.8 5.6 Q15.4 8.2 13.6 8.4"}, "falda": {"o": "M7 4 H17 L20.4 20 H3.6 Z", "d": "M6.5 6.8 H17.5 M10 6.8 L8.8 20 M14 6.8 L15.2 20 M12 6.8 V20"}, "zapato": {"o": "M3.4 8.6 C4.4 10.6 6 12 8.4 12.6 C11 13.2 13.6 13 16 14 C18.4 15 20.6 15.8 21.5 17 C21.9 17.7 21.4 18.4 20.5 18.4 H10 C8.9 18.4 8.1 17.8 7.4 16.9 L6.6 15.9 L5.8 20.8 H4.4 L3.4 8.6 Z", "d": "M3.6 10.4 C5 13 6.4 15 7.4 16.9 M10.4 13 C11.4 14.4 13.4 14.8 15 14.2"}, "bolsa": {"o": "M4 9 H20 L18.8 20.6 H5.2 Z", "d": "M8.4 9 V7 A3.6 3.6 0 0 1 15.6 7 V9 M4.4 9.2 L12 14 L19.6 9.2 M12 14 V15.6"}, "inicio": {"o": "M3.5 11 L12 3.8 L20.5 11 V20.4 H14.4 V14.6 H9.6 V20.4 H3.5 Z", "d": ""}, "armar": {"o": "M12 9.2 L2.8 15.6 C2 16.2 2.4 17.4 3.4 17.4 H20.6 C21.6 17.4 22 16.2 21.2 15.6 Z", "d": "M10 5.6 A2 2 0 1 1 12 7.6 V9.2 M18.5 2.5 V5.5 M17 4 H20"}, "closet": {"o": "M4.5 3 H19.5 V19.6 H4.5 Z", "d": "M12 3 V19.6 M9.6 10 V12.4 M14.4 10 V12.4 M6 19.6 V21.4 M18 19.6 V21.4"}, "looks": {"o": "M11 21 C11 21 2.6 16 2.6 10.2 A4.3 4.3 0 0 1 11 8 A4.3 4.3 0 0 1 19.4 10.2 C19.4 16 11 21 11 21 Z", "d": "M21 0.8 L21.4 2.2 L22.8 2.6 L21.4 3 L21 4.4 L20.6 3 L19.2 2.6 L20.6 2.2 Z"}};
+const ic = (k, s = 22, w = 2.2, c = '#111', fill = 'none') => {
+  const n = ICON2[k], body = n ? `<path d="${n.o}" fill="${fill}"/>${n.d ? `<path d="${n.d}"/>` : ''}` : `<path d="${ICON[k]}"/>`;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+};
 
 const CATS = [
-  { id:'blusas', name:'Blusas', one:'blusa', g:'f', slot:'top', c:'#FF8FB1', icon:'top', clima:'todo' },
-  { id:'sueteres', name:'Suéteres', one:'suéter', g:'m', slot:'top', c:'#B8A6F2', icon:'top', clima:'frio' },
-  { id:'vestidos', name:'Vestidos', one:'vestido', g:'m', slot:'top', c:'#FFD84D', icon:'dress', clima:'todo' },
-  { id:'abrigos', name:'Abrigos', one:'abrigo', g:'m', slot:'coat', c:'#A8E6C1', icon:'coat', clima:'frio' },
-  { id:'pantalones', name:'Pantalones', one:'pantalón', g:'m', slot:'bottom', c:'#9CC3EC', icon:'pants', clima:'todo' },
-  { id:'faldas', name:'Faldas', one:'falda', g:'f', slot:'bottom', c:'#FFC2D4', icon:'skirt', clima:'todo' },
-  { id:'zapatos', name:'Zapatos', one:'zapatos', g:'m', pl:true, slot:'shoes', c:'#F3DDBF', icon:'shoe', clima:'todo' },
-  { id:'bolsas', name:'Bolsas', one:'bolsa', g:'f', slot:'bag', c:'#E2DAFA', icon:'bag', clima:'todo' }
+  { id:'blusas', name:'Blusas', one:'blusa', g:'f', slot:'top', c:'#FF8FB1', icon:'blusa', clima:'todo' },
+  { id:'sueteres', name:'Suéteres', one:'suéter', g:'m', slot:'top', c:'#B8A6F2', icon:'sueter', clima:'frio' },
+  { id:'vestidos', name:'Vestidos', one:'vestido', g:'m', slot:'top', c:'#FFD84D', icon:'vestido', clima:'todo' },
+  { id:'abrigos', name:'Abrigos', one:'abrigo', g:'m', slot:'coat', c:'#A8E6C1', icon:'abrigo', clima:'frio' },
+  { id:'pantalones', name:'Pantalones', one:'pantalón', g:'m', slot:'bottom', c:'#9CC3EC', icon:'pantalon', clima:'todo' },
+  { id:'faldas', name:'Faldas', one:'falda', g:'f', slot:'bottom', c:'#FFC2D4', icon:'falda', clima:'todo' },
+  { id:'zapatos', name:'Zapatos', one:'zapatos', g:'m', pl:true, slot:'shoes', c:'#F3DDBF', icon:'zapato', clima:'todo' },
+  { id:'bolsas', name:'Bolsas', one:'bolsa', g:'f', slot:'bag', c:'#E2DAFA', icon:'bolsa', clima:'todo' }
 ];
 const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
 const COLORS = [
@@ -287,7 +291,7 @@ function ask(msg, ok = 'Sí, borrar', exp = 'triste') {
 let toastT;
 function toast(msg) { document.querySelector('.toast')?.remove(); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2400); }
 const thumb = (it, size = 42) => it ? `<img src="${imgUrl(it)}" alt="" style="max-width:${size - 4}px;max-height:${size - 4}px">` : '';
-const nav = () => `<nav class="nav box">${[['inicio', 'home', 'Inicio'], ['armar', 'hanger', 'Armar'], ['closet', 'folder', 'Closet'], ['looks', 'heart', 'Looks']].map(([v, i, t]) => `<button data-a="go" data-v="${v}" class="${S.view === v || (v === 'closet' && S.view === 'cat') ? 'on' : ''}" aria-label="${t}">${ic(i, 20)}<span>${t}</span></button>`).join('')}</nav>`;
+const nav = () => `<nav class="nav box">${[['inicio', 'inicio', 'Inicio'], ['armar', 'armar', 'Armar'], ['closet', 'closet', 'Closet'], ['looks', 'looks', 'Looks']].map(([v, i, t]) => { const on = S.view === v || (v === 'closet' && S.view === 'cat'); return `<button data-a="go" data-v="${v}" class="${on ? 'on' : ''}" aria-label="${t}">${ic(i, 24, 2, '#111', on ? '#fff' : 'none')}<span>${t}</span></button>`; }).join('')}</nav>`;
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'; };
 const wIcon = () => { const w = S.weather; if (!w) return 'sun'; return rainy() ? 'rain' : w.code === 0 ? 'sun' : 'cloud'; };
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -326,7 +330,7 @@ function vInicio() {
   <div class="folders">${CATS.map(c => folder(c, counts(c.id))).join('')}</div>
   </div>`;
 }
-const folder = (c, n) => `<button class="folder" data-a="cat" data-c="${c.id}"><div class="tab" style="background:${c.c}"></div><div class="body"><div class="row between" style="align-items:flex-start"><span class="ico" style="background:${c.c}">${ic(c.icon, 22, 2)}</span><span style="font-size:12px;font-weight:500">${n} ${n === 1 ? 'prenda' : 'prendas'}</span></div><span style="font-size:16px;font-weight:800">${c.name}</span></div></button>`;
+const folder = (c, n) => `<button class="folder" data-a="cat" data-c="${c.id}"><div class="tab" style="background:${c.c}"></div><div class="body"><div class="row between" style="align-items:flex-start"><span class="ico" style="background:${c.c}">${ic(c.icon, 26, 1.9, '#111', '#fff')}</span><span style="font-size:12px;font-weight:500">${n} ${n === 1 ? 'prenda' : 'prendas'}</span></div><span style="font-size:16px;font-weight:800">${c.name}</span></div></button>`;
 
 function vCloset() {
   return `<div class="screen">
@@ -354,7 +358,7 @@ function vCat() {
   list.sort((a, b) => b.created - a.created);
   return `<div class="screen">
   <div class="row between"><button class="ibtn" data-a="go" data-v="closet" aria-label="Regresar">${ic('back', 20, 2.4)}</button><button class="ibtn" data-a="add" data-c="${c.id}" style="background:var(--yellow)" aria-label="Agregar">${ic('plus', 22, 2.6)}</button></div>
-  <div class="row" style="margin-top:18px;gap:12px"><span class="ibtn" style="width:54px;height:54px;background:${c.c}">${ic(c.icon, 28, 2)}</span><div><h1 class="big" style="margin:0;font-size:34px">${c.name}</h1><p class="muted" style="margin:2px 0 0">${S.items.filter(i => i.cat === c.id).length} prendas</p></div></div>
+  <div class="row" style="margin-top:18px;gap:12px"><span class="ibtn" style="width:54px;height:54px;background:${c.c}">${ic(c.icon, 32, 1.9, '#111', '#fff')}</span><div><h1 class="big" style="margin:0;font-size:34px">${c.name}</h1><p class="muted" style="margin:2px 0 0">${S.items.filter(i => i.cat === c.id).length} prendas</p></div></div>
   ${colors.length > 1 ? `<span class="label">COLOR</span><div class="scrollx"><button class="chip ${!S.fColor ? 'on' : ''}" data-a="fColor" data-v="">Todos</button>${colors.map(n => `<button class="dot ${S.fColor === n ? 'on' : ''}" data-a="fColor" data-v="${esc(n)}" style="background:${COLOR[n].hex}" aria-label="${esc(n)}"></button>`).join('')}</div>` : ''}
   ${brands.length > 1 ? `<span class="label">MARCA</span><div class="scrollx"><button class="chip ${!S.fBrand ? 'on' : ''}" data-a="fBrand" data-v="" style="--c:var(--lila)">Todas</button>${brands.map(b => `<button class="chip ${S.fBrand === b ? 'on' : ''}" data-a="fBrand" data-v="${esc(b)}" style="--c:var(--lila)">${esc(b)}</button>`).join('')}</div>` : ''}
   ${list.length ? results(list) : `<div class="empty">${petunia('pensando', 90)}<p style="font-weight:700">Aún no hay ${c.name.toLowerCase()} aquí.</p><button class="btn y" data-a="add" data-c="${c.id}" style="margin:12px auto 0">Agregar ${c.one}</button></div>`}
@@ -374,7 +378,7 @@ function vArmar() {
     return `<div class="box slot" style="box-shadow:3px 3px 0 #111;${off ? 'opacity:.55' : ''}"><button class="ibtn sm" data-a="cyc" data-k="${k}" data-d="-1" aria-label="Anterior" ${off || empty ? 'disabled' : ''}>${ic('back', 16, 2.8)}</button><span class="th checker">${thumb(it)}</span><div class="nm"><span>${lab}</span><b>${esc(name)}</b></div><button class="ibtn sm" data-a="cyc" data-k="${k}" data-d="1" aria-label="Siguiente" ${off || empty ? 'disabled' : ''}>${ic('next', 16, 2.8)}</button></div>`;
   }).join('');
   return `<div class="screen">
-  <div class="row between"><button class="ibtn" data-a="go" data-v="inicio" aria-label="Regresar">${ic('back', 20, 2.4)}</button><h1 style="margin:0;font-size:28px;font-weight:900;letter-spacing:-.5px">Arma tu look</h1><button class="ibtn" data-a="saveLook" style="background:var(--pink)" aria-label="Guardar look">${ic('heart', 20, 2.2)}</button></div>
+  <div class="row between"><button class="ibtn" data-a="go" data-v="inicio" aria-label="Regresar">${ic('back', 20, 2.4)}</button><h1 style="margin:0;font-size:28px;font-weight:900;letter-spacing:-.5px">Arma tu look</h1><button class="ibtn" data-a="saveLook" style="background:var(--pink)" aria-label="Guardar look">${ic('looks', 22, 2, '#111', '#fff')}</button></div>
   <div class="row" style="margin-top:14px;gap:8px;justify-content:center;flex-wrap:wrap">${OCCS.map(([id, n, c]) => `<button class="chip ${S.occ === id ? 'on' : ''}" style="--c:${c}" data-a="occ" data-v="${id}">${n}</button>`).join('')}</div>
   <div class="stage">${avatar(l, 132, 264)}<div style="flex:1;align-self:stretch;display:flex;flex-direction:column;gap:8px;padding-top:16px">${petunia(t.exp, 72)}<div class="bubble" style="font-size:13px">${esc(t.text)}</div></div></div>
   <div style="margin-top:14px;display:flex;flex-direction:column;gap:9px">${rows}</div>
@@ -392,7 +396,7 @@ function vLooks() {
     return `<div class="box row" style="padding:10px;gap:12px;align-items:stretch"><div style="background:${(OCCS.find(o => o[0] === lk.occ) || OCCS[0])[2]};border:2px solid #111;border-radius:10px;display:flex;align-items:flex-end;justify-content:center;width:96px">${avatar(l, 84, 168)}</div>
     <div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0"><b style="font-size:16px">${(OCCS.find(o => o[0] === lk.occ) || OCCS[0])[1]}</b><span class="muted" style="font-size:12px">${new Date(lk.created).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })}</span>
     <div class="row" style="gap:6px;flex-wrap:wrap">${Object.values(l).filter(Boolean).map(it => `<span class="th checker" style="width:36px;height:36px;border:2px solid #111;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden">${thumb(it, 36)}</span>`).join('')}</div>
-    <div class="row" style="margin-top:auto;gap:8px"><button class="btn y" style="height:40px;flex:1;font-size:13px" data-a="wearLook" data-id="${lk.id}">Me lo pongo</button><button class="ibtn" style="width:40px;height:40px;box-shadow:none" data-a="openLook" data-id="${lk.id}" aria-label="Editar">${ic('hanger', 18)}</button><button class="ibtn" style="width:40px;height:40px;box-shadow:none" data-a="delLook" data-id="${lk.id}" aria-label="Borrar">${ic('trash', 18)}</button></div></div></div>`;
+    <div class="row" style="margin-top:auto;gap:8px"><button class="btn y" style="height:40px;flex:1;font-size:13px" data-a="wearLook" data-id="${lk.id}">Me lo pongo</button><button class="ibtn" style="width:40px;height:40px;box-shadow:none" data-a="openLook" data-id="${lk.id}" aria-label="Editar">${ic('armar', 20, 2)}</button><button class="ibtn" style="width:40px;height:40px;box-shadow:none" data-a="delLook" data-id="${lk.id}" aria-label="Borrar">${ic('trash', 18)}</button></div></div></div>`;
   }).join('')}</div>` : `<div class="empty">${petunia('enamorada', 100)}<p style="font-weight:700">Cuando armes un look que te encante, guárdalo con el corazón.</p><button class="btn y" data-a="go" data-v="armar" style="margin:12px auto 0">Armar un look</button></div>`}
   </div>`;
 }
