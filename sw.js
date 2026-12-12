@@ -1,0 +1,15 @@
+const V = 'ferys-v3';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './avatar/base.png', './avatar/hair.png',
+  './petunia/confundida.png', './petunia/dormida.png', './petunia/emocionada.png', './petunia/enamorada.png', './petunia/enojada.png', './petunia/feliz.png', './petunia/guino.png', './petunia/nerviosa.png', './petunia/normal.png', './petunia/pensando.png', './petunia/picara.png', './petunia/saludo.png', './petunia/sorprendida.png', './petunia/tarareando.png', './petunia/traviesa.png', './petunia/triste.png'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); self.skipWaiting(); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k))))); self.clients.claim(); });
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  const u = new URL(e.request.url);
+  if (u.origin === location.origin) {
+    e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(V).then(c => c.put(e.request, cp)); return r; })
+      .catch(() => caches.match(e.request).then(r => r || caches.match('./index.html'))));
+  } else if (u.hostname.endsWith('googleapis.com') || u.hostname.endsWith('gstatic.com')) {
+    e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => { const cp = res.clone(); caches.open(V).then(c => c.put(e.request, cp)); return res; })));
+  }
+});
