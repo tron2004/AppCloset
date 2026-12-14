@@ -8,6 +8,8 @@ function iaPayload(mensaje) {
     mensaje, nombre: S.settings.name, fecha: new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }),
     clima: w ? `${w.t}°${rainy() ? ', puede llover' : ''} (${band()})` : `${season()} (${band()})`,
     closet: S.items.slice(0, 160).map(i => ({ id: i.id, tipo: CAT[i.cat].one, color: i.color.toLowerCase(), marca: i.brand || '', clima: i.clima, lavanderia: !!i.laundry })),
+    disfraz: { navidad: 'tu disfraz de Navidad: gorrito de Santa y capita roja con cascabel', halloween: 'tu disfraz de Halloween: sombrero de bruja y capa morada con calabacita' }[petSeason()] || '',
+    meses: typeof monthsTogether === 'function' ? monthsTogether(new Date()) : '', aniversario: new Date().getDate() === 23,
     historial: S.chat.slice(-9, -1).map(m => ({ de: m.from === 'me' ? 'yo' : 'petunia', texto: m.text }))
   };
 }
