@@ -1,6 +1,6 @@
 {
   "_instrucciones": "Edita este archivo desde GitHub para cambiar las sorpresas. 'inicio' es la fecha en que empezaron (AAAA-MM-DD) para contar los meses; déjalo en null si no quieres el conteo. 'mensajes23' rota uno distinto cada mes. En 'fechas' agrega días especiales con formato MM-DD. Para probar, abre la app con ?sorpresa=1 al final de la dirección.",
-  "inicio": null,
+  "inicio": "2025-08-23",
   "firma": "Mario",
   "mensajes23": [
     "Otro mes contigo y sigo sintiendo lo mismo que el primer día: que tengo una suerte enorme.",

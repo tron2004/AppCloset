@@ -1,0 +1,68 @@
+"""Prueba de humo de Fery's: recorre los flujos principales en un navegador con tamaño de iPhone.
+Uso: python tests/smoke.py  (requiere: pip install playwright && playwright install chromium)
+"""
+import asyncio, os, subprocess, sys, time, datetime
+from playwright.async_api import async_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FIX = os.path.join(ROOT, 'tests', 'fixtures')
+PORT = 8790
+CHROME = os.environ.get('CHROME_PATH')
+FAKE_BG = """export default async function(blob){ const bm=await createImageBitmap(blob); const c=new OffscreenCanvas(bm.width,bm.height); const x=c.getContext('2d'); x.drawImage(bm,0,0); const d=x.getImageData(0,0,c.width,c.height); for(let i=0;i<d.data.length;i+=4){ const r=d.data[i],g=d.data[i+1],b=d.data[i+2]; if(Math.abs(r-235)<14&&Math.abs(g-235)<14&&Math.abs(b-230)<14) d.data[i+3]=0; } x.putImageData(d,0,0); return await c.convertToBlob({type:'image/png'}); }"""
+SHOTS = os.environ.get('SHOTS')  # carpeta opcional para capturas
+
+async def shot(pg, name):
+    if SHOTS: await pg.screenshot(path=os.path.join(SHOTS, name + '.png'))
+
+async def main():
+    srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT), '-d', ROOT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1); errs = []; fails = []
+    def check(cond, msg):
+        print(('OK   ' if cond else 'FALLA ') + msg)
+        if not cond: fails.append(msg)
+    try:
+        async with async_playwright() as p:
+            b = await p.chromium.launch(**({'executable_path': CHROME} if CHROME else {}), args=['--no-sandbox'])
+            ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
+            pg = await ctx.new_page()
+            pg.on('pageerror', lambda e: errs.append(str(e)))
+            await pg.route('https://esm.sh/**', lambda r: r.fulfill(status=200, content_type='application/javascript', headers={'Access-Control-Allow-Origin': '*'}, body=FAKE_BG))
+            await pg.route('https://api.open-meteo.com/**', lambda r: r.fulfill(status=200, content_type='application/json', body='{"current":{"temperature_2m":14,"weather_code":3},"daily":{"time":[],"temperature_2m_max":[],"temperature_2m_min":[],"weather_code":[]}}'))
+            await pg.clock.install(time=datetime.datetime(2027, 1, 22, 9, 0, 0))
+            await pg.goto(f'http://localhost:{PORT}/'); await pg.clock.run_for(1500)
+            check(await pg.locator('h1').count() > 0, 'Inicio carga')
+            for f, cat, brand in [('blusa.jpg', 'blusas', 'Zara'), ('pantalon.jpg', 'pantalones', 'Mango'), ('zapatos.jpg', 'zapatos', 'Massimo Dutti'), ('abrigo.jpg', 'abrigos', 'Zara'), ('falda.jpg', 'faldas', 'Mango')]:
+                await pg.click('[data-a="add"] >> nth=0'); await pg.set_input_files('input[data-in="photo"]', os.path.join(FIX, f)); await pg.clock.run_for(3000); await pg.wait_for_timeout(1500)
+                await pg.click(f'[data-a="aCat"][data-v="{cat}"]'); await pg.fill('input[data-in="brand"]', brand)
+                await pg.click('[data-a="saveItem"]'); await pg.wait_for_timeout(600)
+                await pg.click('.nav [data-v="inicio"]'); await pg.wait_for_timeout(200)
+            n = await pg.evaluate("S.items.length"); check(n == 5, f'5 prendas guardadas ({n})')
+            cut = await pg.evaluate("S.items.filter(i=>i.img && i.img.type==='image/png').length"); check(cut == 5, 'fondo quitado en todas')
+            await shot(pg, '01-inicio')
+            await pg.click('.nav [data-v="armar"]'); await pg.wait_for_timeout(300)
+            check(await pg.locator('.av img').count() >= 3, 'avatar vestido en Armar')
+            await shot(pg, '02-armar')
+            await pg.click('[data-a="saveLook"]'); await pg.click('[data-a="wear"]'); await pg.wait_for_timeout(400)
+            for extra in os.environ.get('EXTRA_STEPS', '').split(';'):
+                if extra: await pg.evaluate(extra)
+            await pg.click('.nav [data-v="chat"]'); await pg.wait_for_timeout(300)
+            for q in ['hola', 'que me pongo para una cena', 'que combina con mi blusa rosa', 'arma mi maleta para 3 dias']:
+                await pg.fill('#msg', q); await pg.press('#msg', 'Enter'); await pg.clock.run_for(1500); await pg.wait_for_timeout(200)
+            pets = await pg.evaluate("S.chat.filter(m=>m.from==='pet').length"); check(pets == 4, f'Petunia contesta en el chat ({pets})')
+            await shot(pg, '03-chat')
+            await pg.click('.nav [data-v="looks"]'); await pg.wait_for_timeout(300); await shot(pg, '04-looks')
+            await pg.reload(); await pg.clock.run_for(1500); await pg.wait_for_timeout(1000)
+            check(await pg.evaluate("S.items.length") == 5, 'datos persisten al recargar')
+            pg2 = await ctx.new_page(); pg2.on('pageerror', lambda e: errs.append(str(e)))
+            await pg2.clock.install(time=datetime.datetime(2027, 1, 23, 9, 0, 0))
+            await pg2.goto(f'http://localhost:{PORT}/'); await pg2.clock.run_for(2000); await pg2.wait_for_timeout(500)
+            check(await pg2.locator('.surp').count() == 1, 'sorpresa del 23 aparece')
+            t = await pg2.locator('.surp h1').inner_text(); check('17 meses' in t, f'conteo de meses: {t}')
+            await shot(pg2, '05-sorpresa')
+            await b.close()
+    finally:
+        srv.terminate()
+    check(not errs, 'sin errores de JavaScript' + ('' if not errs else ': ' + ' | '.join(errs[:3])))
+    sys.exit(1 if fails else 0)
+
+asyncio.run(main())

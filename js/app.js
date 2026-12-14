@@ -1,0 +1,117 @@
+'use strict';
+/* ====== Eventos ====== */
+const ORDER = ['top', 'bottom', 'coat', 'shoes', 'bag'];
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  if ((el.dataset.a === 'closeSheet' || el.dataset.a === 'closePick') && e.target.closest('[data-stop]') && !e.target.closest('button[data-a]')) return;
+  const a = el.dataset.a, d = el.dataset;
+  switch (a) {
+    case 'go': S.q = ''; go(d.v); if (d.focus) setTimeout(() => document.getElementById('q')?.focus(), 50); break;
+    case 'surpOpen': S.surp = todaySurprise(); render(); break;
+    case 'surpClose': LS.set(seenKey(), true); S.surp = null; render(); toast('Mario también te quiere muchísimo'); break;
+    case 'quick': sendChat(d.q); break;
+    case 'chatSend': { const i = document.getElementById('msg'); const v = i.value; i.value = ''; sendChat(v); i.focus(); break; }
+    case 'pickCombine': if (!S.items.length) { toast('Primero agrega prendas'); break; } S.pick = true; S.keepScroll = true; render(); break;
+    case 'closePick': S.pick = false; S.keepScroll = true; render(); break;
+    case 'pickItem': {
+      const it = byId(d.id); S.pick = false; if (S.view !== 'chat') S.view = 'chat';
+      S.chat.push({ from: 'me', text: `¿Qué combina con ${tuItem(it).replace(/^tus? /, m => m === 'tu ' ? 'mi ' : 'mis ')}?` });
+      const l = lookWith(it);
+      S.chat.push({ from: 'pet', exp: 'enamorada', text: combineText(it, l), look: l, againItem: it.id });
+      saveChat(); render(); break;
+    }
+    case 'chatLook': { const m = S.chat[+d.i]; if (m && m.look) { S.look = { ...m.look }; if (m.occ) S.occ = m.occ; go('armar'); } break; }
+    case 'chatAgain': { const m = S.chat[+d.i]; if (!m) break; const r = m.againItem && byId(m.againItem) ? (l => ({ exp: 'guino', text: `Otra idea con ${tuItem(byId(m.againItem))}: ${lookText(l, m.againItem)}.`, look: l, againItem: m.againItem }))(lookWith(byId(m.againItem))) : petReply(m.again); S.chat.push({ from: 'pet', ...r }); saveChat(); renderChat(); break; }
+    case 'chatUse': { const it = byId(d.id); if (it) { S.look = lookWith(it); go('armar'); } break; }
+    case 'chatClear': if (await ask('¿Borrar la conversación con Petunia?', 'Sí, borrar', 'triste')) { S.chat = []; saveChat(); render(); } break;
+    case 'cat': S.cat = d.c; S.fColor = S.fBrand = null; go('cat'); break;
+    case 'add': S.add = { cat: d.c || S.cat || 'blusas', color: 'Blanco', brand: '', clima: CAT[d.c || S.cat || 'blusas'].clima }; go('add'); break;
+    case 'closeAdd': S.add = null; go(S.cat ? 'cat' : 'closet'); break;
+    case 'aCat': S.add.cat = d.v; S.add.clima = CAT[d.v].clima; render(); break;
+    case 'aColor': S.add.color = d.v; S.add.colorTouched = true; S.add.autoColor = false; S.keepScroll = true; render(); break;
+    case 'aClima': S.add.clima = d.v; S.keepScroll = true; render(); break;
+    case 'toggleCut': S.add.useCut = !S.add.useCut; S.keepScroll = true; render(); break;
+    case 'retryCut': startCut(); break;
+    case 'saveItem': saveItem(); break;
+    case 'hideInstall': S.settings.hideInstall = true; LS.set('settings', S.settings); render(); break;
+    case 'otra': S.today = suggest(); S.keepScroll = true; render(); break;
+    case 'verArmar': S.look = { ...S.today }; go('armar'); break;
+    case 'occ': S.occ = d.v; S.keepScroll = true; render(); break;
+    case 'cyc': {
+      const lists = slotLists(), k = d.k, list = lists[k]; if (!list.filter(Boolean).length) break;
+      const cur = list.findIndex(x => (x ? x.id : null) === (S.look[k] || null));
+      const n = list[(Math.max(cur, 0) + Number(d.d) + list.length) % list.length];
+      S.look[k] = n ? n.id : null;
+      if (k === 'top' && n && n.cat !== 'vestidos' && !S.look.bottom && lists.bottom.length) S.look.bottom = lists.bottom[0].id;
+      S.keepScroll = true; render(); break;
+    }
+    case 'shuffle': S.look = suggest(); S.keepScroll = true; render(); break;
+    case 'saveLook': {
+      const l = resolve(S.look); if (!l.top) { toast('Primero agrega prendas a tu closet'); break; }
+      const lk = { id: uid(), items: { ...S.look, bottom: l.top.cat === 'vestidos' ? null : S.look.bottom }, occ: S.occ, created: Date.now() };
+      await DB.put('looks', lk); S.looks.push(lk); toast('Look guardado en tus favoritos'); break;
+    }
+    case 'wear': case 'wearLook': {
+      const src = a === 'wear' ? S.look : (S.looks.find(x => x.id === d.id) || {}).items;
+      const l = resolve(src); if (!l.top) { toast('Primero agrega prendas a tu closet'); break; }
+      const w = { id: uid(), date: todayStr(), at: Date.now(), ids: Object.entries(src).filter(([k, v]) => v && !(k === 'bottom' && l.top.cat === 'vestidos')).map(([, v]) => v) };
+      await DB.put('wears', w); S.wears.push(w); toast('Petunia lo anotó: hoy te ves preciosa'); break;
+    }
+    case 'openLook': { const lk = S.looks.find(x => x.id === d.id); if (lk) { S.look = { ...lk.items }; S.occ = lk.occ; go('armar'); } break; }
+    case 'delLook': if (await ask('¿Borrar este look?')) { await DB.del('looks', d.id); S.looks = S.looks.filter(x => x.id !== d.id); render(); } break;
+    case 'fColor': S.fColor = d.v || null; S.keepScroll = true; render(); break;
+    case 'fBrand': S.fBrand = d.v || null; S.keepScroll = true; render(); break;
+    case 'item': S.sheet = d.id; S.keepScroll = true; render(); break;
+    case 'closeSheet': S.sheet = null; S.keepScroll = true; render(); break;
+    case 'eCat': case 'eColor': case 'eClima': {
+      const it = byId(d.id); it[{ eCat: 'cat', eColor: 'color', eClima: 'clima' }[a]] = d.v; await DB.put('items', it); S.today = null; S.keepScroll = true; render(); break;
+    }
+    case 'useItem': { const it = byId(d.id); S.look = S.look || suggest(); S.look[slotOf(it)] = it.id; if (it.cat === 'vestidos') S.look.bottom = null; go('armar'); break; }
+    case 'delItem': if (await ask('¿Borrar esta prenda de tu closet?')) {
+      await DB.del('items', d.id); S.items = S.items.filter(x => x.id !== d.id); if (urls.has(d.id)) { URL.revokeObjectURL(urls.get(d.id)); urls.delete(d.id); }
+      S.sheet = null; S.today = null; if (S.look) ORDER.forEach(k => { if (S.look[k] === d.id) S.look[k] = null; }); render();
+    } break;
+    case 'glasses': S.settings.glasses = !S.settings.glasses; LS.set('settings', S.settings); render(); break;
+    case 'export': exportAll(); break;
+    case 'wipe': if (await ask('Esto borra todas tus prendas, looks y registros de este celular. ¿Segura?', 'Sí, borrar todo', 'sorprendida')) { await Promise.all(['items', 'looks', 'wears'].map(DB.clear)); await loadAll(); go('inicio'); } break;
+  }
+});
+document.addEventListener('input', async e => {
+  const k = e.target.dataset.in; if (!k) return;
+  if (k === 'q') { S.q = e.target.value; const r = document.getElementById('res'); if (r) r.innerHTML = S.q ? results(searchItems()) : `<div class="folders" style="margin-top:20px">${CATS.map(c => folder(c, S.items.filter(i => i.cat === c.id).length)).join('')}</div>`; }
+  if (k === 'brand') S.add.brand = e.target.value;
+  if (k === 'name') { S.settings.name = e.target.value || 'Fery'; LS.set('settings', S.settings); }
+  if (k === 'eBrand') { const it = byId(e.target.dataset.id); it.brand = e.target.value.trim(); clearTimeout(it._t); it._t = setTimeout(() => { const { _t, ...clean } = it; DB.put('items', clean); }, 400); }
+});
+document.addEventListener('change', e => {
+  const k = e.target.dataset.in;
+  if (k === 'photo') onPhoto(e.target.files[0]);
+  if (k === 'import') importAll(e.target.files[0]);
+});
+
+/* ====== Aviso de nueva versión ====== */
+function showUpdate() {
+  if (document.getElementById('upd')) return;
+  const d = document.createElement('div'); d.id = 'upd'; d.className = 'box row';
+  d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 12px);width:min(440px,calc(100% - 40px));padding:10px 12px;gap:10px;z-index:80;background:var(--mint)';
+  d.innerHTML = `${petunia('emocionada', 44)}<b style="flex:1;font-size:14px">Petunia trae novedades para ti</b><button class="btn y" style="height:40px;font-size:13px" onclick="location.reload()">Actualizar</button>`;
+  document.body.appendChild(d);
+}
+
+/* ====== Inicio ====== */
+async function loadAll() {
+  try { [S.items, S.looks, S.wears] = await Promise.all(['items', 'looks', 'wears'].map(DB.all)); }
+  catch (e) { S.items = []; S.looks = []; S.wears = []; console.warn('IndexedDB', e); }
+  S.items = S.items.map(({ _t, ...i }) => i); S.today = null; S.look = null;
+}
+(async () => {
+  await loadAll(); render(); loadWeather();
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
+  try {
+    if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window.self) {
+      const had = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.register('sw.js').then(reg => document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update(); }));
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) showUpdate(); });
+    }
+  } catch {}
+})();
