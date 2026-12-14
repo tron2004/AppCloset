@@ -81,7 +81,7 @@ function layer(kind, it) {
   if (hasCut(it)) return `<img src="${imgUrl(it)}" alt="" style="position:absolute;${FIT[kind]}">`;
   return `<div style="${st}background:${hexOf(it)};clip-path:${CLIP[kind]};-webkit-clip-path:${CLIP[kind]}"></div>`;
 }
-function avatar(look, w, h = 264) {
+let avatar = function (look, w, h = 264) {
   const t = look.top, dress = t && t.cat === 'vestidos';
   let s = `<div class="av" style="width:${Math.round(h * 0.4255)}px;height:${h}px" role="img" aria-label="Avatar de Fery con el outfit"><img src="avatar/base.png" alt="" class="avb">`;
   if (!dress && look.bottom) s += layer(look.bottom.cat === 'faldas' ? 'skirt' : 'pants', look.bottom);

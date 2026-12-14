@@ -18,7 +18,7 @@ function clipFill(x, kind, it, ox, oy, W, H) {
   if (m) { x.beginPath(); m[1].split(',').forEach((p, i) => { const [px, py] = p.trim().split(/\s+/).map(v => parseFloat(v) / 100 || 0); i ? x.lineTo(bx + px * bw, by + py * bh) : x.moveTo(bx + px * bw, by + py * bh); }); x.closePath(); x.fill(); }
   else { rrect(x, 0, bx + bw * 0.1, by + bh * 0.2, bw * 0.8, bh * 0.8, 14); x.fill(); }
 }
-async function drawAvatar(x, look, ox, oy, H) {
+async function drawAvatar(x, look, ox, oy, H, acc) {
   const W = H * 0.4255, t = look.top, dress = t && t.cat === 'vestidos';
   x.drawImage(await loadImg('avatar/base.png'), ox, oy, W, H);
   const layers = [];
@@ -31,6 +31,7 @@ async function drawAvatar(x, look, ox, oy, H) {
     else clipFill(x, k, it, ox, oy, W, H);
   }
   if (t || look.coat) x.drawImage(await loadImg('avatar/hair.png'), ox, oy, W, H);
+  if (acc && acc.length && typeof accSvg === 'function') { const svg = accSvg(acc).replace('<svg class="avb"', `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(W)}" height="${Math.round(H)}"`); const u = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); try { x.drawImage(await loadImg(u), ox, oy, W, H); } catch (e) {} URL.revokeObjectURL(u); }
   if (look.bag) { if (hasCut(look.bag)) { const im = await loadImg(imgUrl(look.bag)); const [l, tp, w, h] = fitRect('bag', im.width, im.height, W, H); x.drawImage(im, ox + l, oy + tp, w, h); } else clipFill(x, 'bag', look.bag, ox, oy, W, H); }
 }
 function wrapText(x, text, maxW) { const words = text.split(' '), lines = []; let cur = ''; for (const w of words) { const t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; } if (cur) lines.push(cur); return lines; }
@@ -44,7 +45,7 @@ async function lookImage(lookIds, occ, opts = {}) {
   const d = opts.date ? new Date(opts.date + 'T12:00') : new Date(); x.fillText(`${cap(DIAS[d.getDay()])} ${d.getDate()} de ${MESES[d.getMonth()]} · ${oc[1]}`, 72, 196);
   neoBox(x, 70, 250, 470, 900, oc[2]);
   if (opts.photo) { const im = await loadImg(opts.photo); x.save(); rrect(x, 0, 73, 253, 464, 894, 24); x.clip(); const s = Math.max(464 / im.width, 894 / im.height); x.drawImage(im, 73 + (464 - im.width * s) / 2, 253 + (894 - im.height * s) / 2, im.width * s, im.height * s); x.restore(); }
-  else await drawAvatar(x, l, 305 - 0.4255 * 820 / 2, 300, 820);
+  else await drawAvatar(x, l, 305 - 0.4255 * 820 / 2, 300, 820, opts.acc);
   const its = [l.top, l.bottom, l.coat, l.shoes, l.bag].filter(Boolean); let y = 250;
   for (const it of its.slice(0, 5)) {
     neoBox(x, 590, y, 420, 150, '#fff', 20, 8);

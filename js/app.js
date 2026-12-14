@@ -32,8 +32,8 @@ document.addEventListener('click', async e => {
     case 'closeDay': S.day = null; S.keepScroll = true; render(); break;
     case 'calMove': { let m = S.cal.m + +d.v, y = S.cal.y; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } S.cal = { y, m }; render(); break; }
     case 'delWear': if (await ask('¿Borrar este registro del diario?')) { await DB.del('wears', d.id); S.wears = S.wears.filter(w => w.id !== d.id); S.day = null; render(); } break;
-    case 'shareLook': openShare(S.look, S.occ); break;
-    case 'shareFav': { const lk = S.looks.find(x => x.id === d.id); if (lk) openShare(lk.items, lk.occ, { title: 'Mi look favorito' }); break; }
+    case 'shareLook': openShare(S.look, S.occ, { acc: S.lookAcc }); break;
+    case 'shareFav': { const lk = S.looks.find(x => x.id === d.id); if (lk) openShare(lk.items, lk.occ, { title: 'Mi look favorito', acc: lk.acc }); break; }
     case 'shareWear': { const w = S.wears.find(x => x.id === d.id); if (w) { S.day = null; openShare(wearLook(w), w.occ || 'casual', { date: w.date, photo: w.photo ? wearUrl(w) : null, title: 'Mi outfit' }); } break; }
     case 'doShare': doShare(); break;
     case 'closeShare': URL.revokeObjectURL(S.shareImg.url); S.shareImg = null; S.keepScroll = true; render(); break;
@@ -45,6 +45,7 @@ document.addEventListener('click', async e => {
     case 'delExtra': if (await ask('¿Quitar esta imagen?', 'Sí, quitar')) { await DB.del('extra', d.id); S.inspo = S.inspo.filter(x => x.id !== d.id); S.wish = S.wish.filter(x => x.id !== d.id); render(); } break;
     case 'recrear': { const e = S.inspo.find(x => x.id === d.id); if (!e) break; if (!S.items.length) { toast('Primero agrega prendas'); break; } S.look = recreate(e.pal || []); toast('Así lo recrearía con tu ropa'); go('armar'); break; }
     case 'ePrice': break;
+    case 'avAcc': { const o = S.lookAcc || (S.lookAcc = []); const k = o.indexOf(d.v); k < 0 ? o.push(d.v) : o.splice(k, 1); S.keepScroll = true; render(); break; }
     case 'quick': sendChat(d.q); break;
     case 'chatSend': { const i = document.getElementById('msg'); const v = i.value; i.value = ''; sendChat(v); i.focus(); break; }
     case 'pickCombine': if (!S.items.length) { toast('Primero agrega prendas'); break; } S.pick = true; S.keepScroll = true; render(); break;
@@ -81,10 +82,10 @@ document.addEventListener('click', async e => {
       if (k === 'top' && n && n.cat !== 'vestidos' && !S.look.bottom && lists.bottom.length) S.look.bottom = lists.bottom[0].id;
       S.keepScroll = true; render(); break;
     }
-    case 'shuffle': S.look = suggest(S.occ); S.keepScroll = true; render(); break;
+    case 'shuffle': S.look = suggest(S.occ); S.lookAcc = autoAcc(); S.keepScroll = true; render(); break;
     case 'saveLook': {
       const l = resolve(S.look); if (!l.top) { toast('Primero agrega prendas a tu closet'); break; }
-      const lk = { id: uid(), items: { ...S.look, bottom: l.top.cat === 'vestidos' ? null : S.look.bottom }, occ: S.occ, created: Date.now() };
+      const lk = { id: uid(), items: { ...S.look, bottom: l.top.cat === 'vestidos' ? null : S.look.bottom }, acc: [...(S.lookAcc || [])], occ: S.occ, created: Date.now() };
       await DB.put('looks', lk); S.looks.push(lk); toast('Look guardado en tus favoritos'); addXP(5, 'look'); break;
     }
     case 'wear': case 'wearLook': {
@@ -94,7 +95,7 @@ document.addEventListener('click', async e => {
       w.occ = a === 'wear' ? S.occ : ((S.looks.find(x => x.id === d.id) || {}).occ || 'casual');
       await DB.put('wears', w); S.wears.push(w); if (typeof addXP === 'function') addXP(5, 'wear'); S.selfie = w; S.keepScroll = true; render(); break;
     }
-    case 'openLook': { const lk = S.looks.find(x => x.id === d.id); if (lk) { S.look = { ...lk.items }; S.occ = lk.occ; go('armar'); } break; }
+    case 'openLook': { const lk = S.looks.find(x => x.id === d.id); if (lk) { S.look = { ...lk.items }; S.occ = lk.occ; S.lookAcc = [...(lk.acc || [])]; go('armar'); } break; }
     case 'delLook': if (await ask('¿Borrar este look?')) { await DB.del('looks', d.id); S.looks = S.looks.filter(x => x.id !== d.id); render(); } break;
     case 'fColor': S.fColor = d.v || null; S.keepScroll = true; render(); break;
     case 'fBrand': S.fBrand = d.v || null; S.keepScroll = true; render(); break;
