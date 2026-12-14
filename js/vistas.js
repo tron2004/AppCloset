@@ -30,6 +30,7 @@ function vInicio() {
     ${has ? `<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">${['top', 'bottom', 'coat', 'shoes', 'bag'].filter(k => l[k]).map(k => `<div class="box" style="width:56px;height:56px;box-shadow:none;display:flex;align-items:center;justify-content:center;border-radius:10px">${thumb(l[k], 54)}</div>`).join('')}</div>
     <div class="row" style="margin-top:12px"><button class="btn" data-a="otra" style="flex:1;height:46px">Otra idea</button><button class="btn y" data-a="verArmar" style="flex:1;height:46px">Verme así</button></div>` : ''}
   </div>
+  ${typeof memoryCard === 'function' ? memoryCard() : ''}
   <h2>Mi closet</h2>
   <div class="folders">${CATS.map(c => folder(c, counts(c.id))).join('')}</div>
   </div>`;
@@ -88,7 +89,7 @@ function vArmar() {
   <div class="stage">${avatar(l, 132, 264)}<div style="flex:1;align-self:stretch;display:flex;flex-direction:column;gap:8px;padding-top:16px">${petunia(t.exp, 72)}<div class="bubble" style="font-size:13px">${esc(t.text)}</div></div></div>
   <div class="row" style="margin-top:12px;gap:10px"><button class="btn p" data-a="like" data-v="1" style="flex:1;height:44px;font-size:14px">${ic('looks', 18, 2, '#111', '#fff')}Me encanta</button><button class="btn" data-a="like" data-v="-1" style="flex:1;height:44px;font-size:14px">No me convence</button></div>
   <div style="margin-top:14px;display:flex;flex-direction:column;gap:9px">${rows}</div>
-  <div class="row" style="margin-top:16px;gap:12px"><button class="btn" data-a="shuffle" style="flex:1">${ic('shuffle', 18)}Sorpréndeme</button><button class="btn y" data-a="wear" style="flex:1.2">Me lo pongo</button></div>
+  <div class="row" style="margin-top:16px;gap:12px"><button class="btn" data-a="shuffle" style="flex:1">${ic('shuffle', 18)}Sorpréndeme</button><button class="btn y" data-a="wear" style="flex:1.2">Me lo pongo</button><button class="ibtn" data-a="shareLook" style="width:54px;height:54px;background:var(--blue);box-shadow:4px 4px 0 #111" aria-label="Compartir look">${ic('share', 22, 2.2)}</button></div>
   </div>`;
 }
 
@@ -103,7 +104,7 @@ function vFavs() {
     return `<div class="box row" style="padding:10px;gap:12px;align-items:stretch"><div style="background:${(OCCS.find(o => o[0] === lk.occ) || OCCS[0])[2]};border:2px solid #111;border-radius:10px;display:flex;align-items:flex-end;justify-content:center;width:96px">${avatar(l, 84, 168)}</div>
     <div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0"><b style="font-size:16px">${(OCCS.find(o => o[0] === lk.occ) || OCCS[0])[1]}</b><span class="muted" style="font-size:12px">${new Date(lk.created).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })}</span>
     <div class="row" style="gap:6px;flex-wrap:wrap">${Object.values(l).filter(Boolean).map(it => `<span class="th checker" style="width:36px;height:36px;border:2px solid #111;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden">${thumb(it, 36)}</span>`).join('')}</div>
-    <div class="row" style="margin-top:auto;gap:8px"><button class="btn y" style="height:40px;flex:1;font-size:13px" data-a="wearLook" data-id="${lk.id}">Me lo pongo</button><button class="ibtn" style="width:40px;height:40px;box-shadow:none" data-a="openLook" data-id="${lk.id}" aria-label="Editar">${ic('armar', 20, 2)}</button><button class="ibtn" style="width:40px;height:40px;box-shadow:none" data-a="delLook" data-id="${lk.id}" aria-label="Borrar">${ic('trash', 18)}</button></div></div></div>`;
+    <div class="row" style="margin-top:auto;gap:8px"><button class="btn y" style="height:40px;flex:1;font-size:13px" data-a="wearLook" data-id="${lk.id}">Me lo pongo</button><button class="ibtn" style="width:40px;height:40px;box-shadow:none" data-a="shareFav" data-id="${lk.id}" aria-label="Compartir">${ic('share', 18)}</button><button class="ibtn" style="width:40px;height:40px;box-shadow:none" data-a="openLook" data-id="${lk.id}" aria-label="Editar">${ic('armar', 20, 2)}</button><button class="ibtn" style="width:40px;height:40px;box-shadow:none" data-a="delLook" data-id="${lk.id}" aria-label="Borrar">${ic('trash', 18)}</button></div></div></div>`;
   }).join('')}</div>` : `<div class="empty">${petunia('enamorada', 100)}<p style="font-weight:700">Cuando armes un look que te encante, guárdalo con el corazón.</p><button class="btn y" data-a="go" data-v="armar" style="margin:12px auto 0">Armar un look</button></div>`}
   </div>`;
 }

@@ -81,7 +81,8 @@ const dataToBlob = async d => (await fetch(d)).blob();
 async function exportAll() {
   toast('Preparando respaldo…');
   const items = await Promise.all(S.items.map(async i => ({ ...i, img: i.img ? await blobToData(i.img) : null })));
-  const data = JSON.stringify({ app: 'ferys', v: 1, at: Date.now(), settings: S.settings, items, looks: S.looks, wears: S.wears });
+  const wears = await Promise.all(S.wears.map(async w => ({ ...w, photo: w.photo ? await blobToData(w.photo) : null })));
+  const data = JSON.stringify({ app: 'ferys', v: 2, at: Date.now(), settings: S.settings, items, looks: S.looks, wears, prefs: S.prefs, game: S.game || null, extra: { inspo: S.inspo || [], wish: S.wish || [] } });
   const name = `ferys-respaldo-${todayStr()}.json`, file = new File([data], name, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: "Respaldo de Fery's" }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
@@ -91,7 +92,9 @@ async function importAll(file) {
     const j = JSON.parse(await file.text()); if (j.app !== 'ferys') throw new Error('archivo');
     for (const i of j.items || []) { await DB.put('items', { ...i, img: i.img ? await dataToBlob(i.img) : null }); }
     for (const l of j.looks || []) await DB.put('looks', l);
-    for (const w of j.wears || []) await DB.put('wears', w);
+    for (const w of j.wears || []) await DB.put('wears', { ...w, photo: w.photo ? await dataToBlob(w.photo) : null });
+    if (j.prefs) { S.prefs = j.prefs; LS.set('prefs', j.prefs); }
+    if (j.game) { S.game = j.game; LS.set('game', j.game); }
     if (j.settings) { S.settings = { ...S.settings, ...j.settings }; LS.set('settings', S.settings); }
     await loadAll(); toast('Respaldo restaurado'); go('inicio');
   } catch (e) { toast('Ese archivo no es un respaldo de Fery\'s'); }

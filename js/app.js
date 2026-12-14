@@ -3,7 +3,7 @@
 const ORDER = ['top', 'bottom', 'coat', 'shoes', 'bag'];
 document.addEventListener('click', async e => {
   const el = e.target.closest('[data-a]'); if (!el) return;
-  if ((el.dataset.a === 'closeSheet' || el.dataset.a === 'closePick') && e.target.closest('[data-stop]') && !e.target.closest('button[data-a]')) return;
+  if (['closeSheet', 'closePick', 'closeDay', 'closeSelfie', 'closeShare'].includes(el.dataset.a) && e.target.closest('[data-stop]') && !e.target.closest('button[data-a]')) return;
   const a = el.dataset.a, d = el.dataset;
   switch (a) {
     case 'go': S.q = ''; go(d.v); if (d.focus) setTimeout(() => document.getElementById('q')?.focus(), 50); break;
@@ -25,6 +25,16 @@ document.addEventListener('click', async e => {
     case 'wAll': ensureWeek(true); render(); toast('Semana nueva lista'); break;
     case 'wOpen': { const x = S.week.days.find(y => y.date === d.d); if (x) { S.look = { ...x.look }; S.occ = x.occ; go('armar'); } break; }
     case 'voice': S.settings.voice = !S.settings.voice; LS.set('settings', S.settings); if (S.settings.voice) speak('¡Hola! Ahora puedo hablar, miau.'); S.keepScroll = true; render(); break;
+    case 'closeSelfie': S.selfie = null; S.keepScroll = true; render(); toast('Petunia lo anotó: hoy te ves preciosa'); break;
+    case 'dDay': S.day = d.d; S.keepScroll = true; render(); break;
+    case 'closeDay': S.day = null; S.keepScroll = true; render(); break;
+    case 'calMove': { let m = S.cal.m + +d.v, y = S.cal.y; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } S.cal = { y, m }; render(); break; }
+    case 'delWear': if (await ask('¿Borrar este registro del diario?')) { await DB.del('wears', d.id); S.wears = S.wears.filter(w => w.id !== d.id); S.day = null; render(); } break;
+    case 'shareLook': openShare(S.look, S.occ); break;
+    case 'shareFav': { const lk = S.looks.find(x => x.id === d.id); if (lk) openShare(lk.items, lk.occ, { title: 'Mi look favorito' }); break; }
+    case 'shareWear': { const w = S.wears.find(x => x.id === d.id); if (w) { S.day = null; openShare(wearLook(w), w.occ || 'casual', { date: w.date, photo: w.photo ? wearUrl(w) : null, title: 'Mi outfit' }); } break; }
+    case 'doShare': doShare(); break;
+    case 'closeShare': URL.revokeObjectURL(S.shareImg.url); S.shareImg = null; S.keepScroll = true; render(); break;
     case 'quick': sendChat(d.q); break;
     case 'chatSend': { const i = document.getElementById('msg'); const v = i.value; i.value = ''; sendChat(v); i.focus(); break; }
     case 'pickCombine': if (!S.items.length) { toast('Primero agrega prendas'); break; } S.pick = true; S.keepScroll = true; render(); break;
@@ -71,7 +81,8 @@ document.addEventListener('click', async e => {
       const src = a === 'wear' ? S.look : (S.looks.find(x => x.id === d.id) || {}).items;
       const l = resolve(src); if (!l.top) { toast('Primero agrega prendas a tu closet'); break; }
       const w = { id: uid(), date: todayStr(), at: Date.now(), ids: Object.entries(src).filter(([k, v]) => v && !(k === 'bottom' && l.top.cat === 'vestidos')).map(([, v]) => v) };
-      await DB.put('wears', w); S.wears.push(w); toast('Petunia lo anotó: hoy te ves preciosa'); break;
+      w.occ = a === 'wear' ? S.occ : ((S.looks.find(x => x.id === d.id) || {}).occ || 'casual');
+      await DB.put('wears', w); S.wears.push(w); if (typeof addXP === 'function') addXP(5, 'wear'); S.selfie = w; S.keepScroll = true; render(); break;
     }
     case 'openLook': { const lk = S.looks.find(x => x.id === d.id); if (lk) { S.look = { ...lk.items }; S.occ = lk.occ; go('armar'); } break; }
     case 'delLook': if (await ask('¿Borrar este look?')) { await DB.del('looks', d.id); S.looks = S.looks.filter(x => x.id !== d.id); render(); } break;
@@ -103,6 +114,7 @@ document.addEventListener('change', e => {
   const k = e.target.dataset.in;
   if (k === 'photo') onPhoto(e.target.files[0]);
   if (k === 'import') importAll(e.target.files[0]);
+  if (k === 'wearPhoto') setWearPhoto(e.target.dataset.id, e.target.files[0]);
 });
 
 /* ====== Aviso de nueva versión ====== */

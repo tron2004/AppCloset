@@ -38,7 +38,7 @@ fetch('sorpresas.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null)
 const VIEWS = { inicio: vInicio, closet: vCloset, cat: vCat, armar: vArmar, looks: vLooks, ajustes: vAjustes, add: vAdd, chat: vChat };
 function render() {
   const y = S.keepScroll ? window.scrollY : 0;
-  app.innerHTML = VIEWS[S.view]() + (S.view === 'add' ? '' : nav()) + (S.sheet ? sheetItem(byId(S.sheet)) : '') + (S.pick ? sheetPick() : '') + (S.surp ? surpriseOverlay(S.surp) : '');
+  app.innerHTML = VIEWS[S.view]() + (S.view === 'add' ? '' : nav()) + (S.sheet ? sheetItem(byId(S.sheet)) : '') + (S.pick ? sheetPick() : '') + (S.surp ? surpriseOverlay(S.surp) : '') + (S.day ? sheetDay(S.day) : '') + (S.selfie ? sheetSelfie(S.selfie) : '') + (S.shareImg ? sheetShare() : '');
   window.scrollTo(0, S.view === 'chat' ? document.body.scrollHeight : y); S.keepScroll = false;
 }
 function go(v) { S.view = v; S.sheet = null; render(); }
