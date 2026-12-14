@@ -59,7 +59,7 @@ async function lookImage(lookIds, occ, opts = {}) {
     x.font = `600 26px ${F}`; x.fillStyle = '#4A4A4A'; x.fillText(it.brand || CAT[it.cat].name, 744, y + (nm.length > 1 ? 126 : 106));
     y += 180;
   }
-  const pet = await loadImg(`petunia/${opts.exp || 'enamorada'}.png`); x.drawImage(pet, 820, 1110, 200, 200);
+  const pet = await loadImg(petSrc(opts.exp || 'enamorada')); x.drawImage(pet, 820, 1110, 200, 200);
   x.fillStyle = '#111'; x.font = `800 30px ${F}`; x.fillText("Fery's", 72, 1250); x.font = `600 26px ${F}`; x.fillStyle = '#4A4A4A'; x.fillText('armado con Petunia', 72, 1290);
   return new Promise(r => cv.toBlob(r, 'image/png'));
 }

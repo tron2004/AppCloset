@@ -46,6 +46,7 @@ document.addEventListener('click', async e => {
     case 'recrear': { const e = S.inspo.find(x => x.id === d.id); if (!e) break; if (!S.items.length) { toast('Primero agrega prendas'); break; } S.look = recreate(e.pal || []); toast('Así lo recrearía con tu ropa'); go('armar'); break; }
     case 'ePrice': break;
     case 'avAcc': { toggleAcc(S.lookAcc || (S.lookAcc = []), d.v); if (S.lookAcc.some(id => (AV_ACC.find(a => a.id === id) || {}).soloSuelto) && hairNow() !== 'suelto') { S.settings.hair = 'suelto'; LS.set('settings', S.settings); toast('Los sombreros van con el cabello suelto'); } S.keepScroll = true; render(); break; }
+    case 'disfraz': S.settings.disfraz = S.settings.disfraz === false; LS.set('settings', S.settings); S.keepScroll = true; render(); break;
     case 'hair': S.settings.hair = d.v; if (d.v !== 'suelto' && S.lookAcc) S.lookAcc = S.lookAcc.filter(id => !(AV_ACC.find(a => a.id === id) || {}).soloSuelto); LS.set('settings', S.settings); S.keepScroll = true; render(); break;
     case 'iaTest': iaTest(); break;
     case 'quick': sendChat(d.q); break;

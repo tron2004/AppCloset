@@ -23,7 +23,7 @@ function surpriseOverlay(sp) {
   const petals = Array.from({ length: 16 }, (_, i) => `<i class="petal" style="left:${(i * 6.3 + (i % 3) * 4) % 100}%;background:${cols[i % 5]};animation-duration:${6 + (i % 5)}s;animation-delay:-${(i * 0.9) % 7}s"></i>`).join('');
   return `<div class="surp" role="dialog" aria-label="Mensaje especial">${petals}
   <div class="box" style="position:relative;max-width:400px;width:100%;padding:22px 20px;text-align:center;background:#fff;animation:pop .5s ease-out">
-    <img src="petunia/aniversario.png" width="170" height="170" alt="Petunia con flores" style="display:block;margin:-90px auto 0">
+    <img src="${petSrc('aniversario')}" width="170" height="170" alt="Petunia con flores" style="display:block;margin:-90px auto 0">
     <p style="margin:6px 0 0;font-size:12px;font-weight:800;letter-spacing:1px;color:#B0305A">PETUNIA TE TRAE UN MENSAJE</p>
     <h1 style="margin:8px 0 0;font-size:32px;line-height:1.05;font-weight:900;letter-spacing:-.5px">${esc(sp.titulo)}</h1>
     <p style="margin:14px 0 0;font-size:18px;line-height:1.45;font-weight:600">${esc(sp.mensaje)}</p>

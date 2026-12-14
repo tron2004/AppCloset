@@ -14,7 +14,7 @@ const ACCS = [
 const accNow = () => { const lv = levelOf(S.game.xp), own = ACCS.filter(a => a.lvl <= lv); if (S.game.acc === 'none') return null; if (S.game.acc && S.game.acc !== 'auto') return own.find(a => a.id === S.game.acc) || null; return own.filter(a => a.id !== 'lentes').pop() || null; };
 const _petunia = petunia;
 petunia = (exp = 'feliz', s = 64) => {
-  const acc = exp === 'aniversario' ? null : accNow();
+  const acc = exp === 'aniversario' || petSeason() ? null : accNow();  /* con disfraz no se pone accesorios */
   if (!acc) return _petunia(exp, s);
   return `<span style="position:relative;display:inline-flex;flex-shrink:0;width:${s}px;height:${s}px">${_petunia(exp, s)}<img src="petunia/acc/${acc.id}.png" alt="" style="position:absolute;left:${acc.p[0] - acc.p[2] / 2}%;top:${acc.p[1]}%;width:${acc.p[2]}%;height:auto${acc.p[3] ? `;transform:rotate(${acc.p[3]}deg)` : ''};pointer-events:none"></span>`;
 };

@@ -51,7 +51,16 @@ const OCCS = [['casual','Casual','#9CC3EC'],['cita','Cita','#FF8FB1'],['trabajo'
 
 /* ====== Petunia ====== */
 const PET_FILE = { wow: 'sorprendida' };
-let petunia = (exp = 'feliz', s = 64) => `<img src="petunia/${PET_FILE[exp] || exp}.png" width="${s}" height="${s}" alt="" style="flex-shrink:0;object-fit:contain">`;
+/* Disfraz de temporada: Navidad del 1 de dic al 6 de enero (Reyes) y Halloween del 1 de oct al 2 de nov */
+function petSeason(d = new Date()) {
+  if (S.settings && S.settings.disfraz === false) return '';
+  const m = d.getMonth() + 1, day = d.getDate();
+  if (m === 12 || (m === 1 && day <= 6)) return 'navidad';
+  if (m === 10 || (m === 11 && day <= 2)) return 'halloween';
+  return '';
+}
+const petSrc = (exp = 'feliz') => { const t = petSeason(); return `petunia/${t ? t + '/' : ''}${PET_FILE[exp] || exp}.png`; };
+let petunia = (exp = 'feliz', s = 64) => `<img src="${petSrc(exp)}" width="${s}" height="${s}" alt="" style="flex-shrink:0;object-fit:contain">`;
 
 /* ====== Avatar de Fery ====== */
 const hexOf = it => (COLOR[it && it.color] || COLOR.Blanco).hex;
