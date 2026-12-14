@@ -1,6 +1,6 @@
-const V = 'ferys-v4';
+const V = 'ferys-v5';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './avatar/base.png', './avatar/hair.png',
-  './petunia/confundida.png', './petunia/dormida.png', './petunia/emocionada.png', './petunia/enamorada.png', './petunia/enojada.png', './petunia/feliz.png', './petunia/guino.png', './petunia/nerviosa.png', './petunia/normal.png', './petunia/pensando.png', './petunia/picara.png', './petunia/saludo.png', './petunia/sorprendida.png', './petunia/tarareando.png', './petunia/traviesa.png', './petunia/triste.png'];
+  './petunia/aniversario.png', './petunia/confundida.png', './petunia/dormida.png', './petunia/emocionada.png', './petunia/enamorada.png', './petunia/enojada.png', './petunia/feliz.png', './petunia/guino.png', './petunia/nerviosa.png', './petunia/normal.png', './petunia/pensando.png', './petunia/picara.png', './petunia/saludo.png', './petunia/sorprendida.png', './petunia/tarareando.png', './petunia/traviesa.png', './petunia/triste.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {

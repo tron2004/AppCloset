@@ -1,0 +1,23 @@
+{
+  "_instrucciones": "Edita este archivo desde GitHub para cambiar las sorpresas. 'inicio' es la fecha en que empezaron (AAAA-MM-DD) para contar los meses; déjalo en null si no quieres el conteo. 'mensajes23' rota uno distinto cada mes. En 'fechas' agrega días especiales con formato MM-DD. Para probar, abre la app con ?sorpresa=1 al final de la dirección.",
+  "inicio": null,
+  "firma": "Mario",
+  "mensajes23": [
+    "Otro mes contigo y sigo sintiendo lo mismo que el primer día: que tengo una suerte enorme.",
+    "Hoy es 23 y quería que lo primero que vieras fuera esto: te quiero muchísimo.",
+    "Un mes más de risas, de planes y de ti. Gracias por elegirme todos los días.",
+    "No importa qué te pongas hoy: ya eres lo más bonito de mi día.",
+    "Cada 23 me acuerdo de que lo mejor que me ha pasado tiene tu nombre.",
+    "Feliz mesiversario. Quiero muchos 23 más contigo, y todos los días que hay en medio también.",
+    "Si pudiera escoger otra vez, te escogería a ti. Una y otra vez.",
+    "Gracias por hacer que lo cotidiano se sienta especial. Te quiero, mi vida.",
+    "Hoy Petunia te trae flores de mi parte. Las de verdad te las debo… o a lo mejor ya vienen en camino.",
+    "Contigo aprendí que el amor también son detalles. Este es uno más para ti.",
+    "Eres mi lugar favorito. Feliz 23, preciosa.",
+    "Otro mes juntos y sigo enamorándome de tu forma de ver la vida."
+  ],
+  "fechas": {
+    "02-14": { "titulo": "Feliz San Valentín", "mensaje": "Hoy y todos los días, mi persona favorita eres tú. Te quiero mucho." },
+    "12-25": { "titulo": "Feliz Navidad", "mensaje": "Mi mejor regalo de este año eres tú. Feliz Navidad, mi amor." }
+  }
+}

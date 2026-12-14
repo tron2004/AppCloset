@@ -44,6 +44,19 @@ Cada prenda guardada **sin fondo** se pone encima del sprite como recorte (estil
 - Si la prenda de arriba es de un color fuerte, prefiere neutros (blanco, negro, beige, camel, café, gris, marino, mezclilla) para lo demás.
 - Evita prendas que se puso en los últimos 3 días ("Me lo pongo" las registra).
 
+## Sorpresas de Mario
+
+Cada **23 de mes** (su mesiversario), al abrir la app aparece Petunia con flores y un mensaje especial, con pétalos cayendo. El mensaje cambia cada mes, y en Inicio queda una tarjeta para volver a verlo durante el día.
+
+Todo se edita en **`sorpresas.json`**, directo desde GitHub (abre el archivo → lápiz → *Commit changes*):
+
+- `inicio`: fecha en que empezaron (`"2025-03-23"`) para que diga "Hoy cumplimos N meses". Déjalo en `null` si no quieres conteo.
+- `mensajes23`: los mensajes que van rotando cada mes.
+- `fechas`: otros días especiales con formato `"MM-DD"` (cumpleaños, San Valentín…).
+- Para probarlo cualquier día abre la app con **`?sorpresa=1`** al final de la dirección.
+
+⚠️ El repositorio es público: si Fery entra a GitHub podría leer los mensajes antes de tiempo.
+
 ## Chat con Petunia
 
 Pestaña **Petunia** en la barra de abajo. Funciona sin internet y sin costo: entiende preguntas como
