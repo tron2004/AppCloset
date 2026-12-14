@@ -122,6 +122,10 @@ function vAjustes() {
   <label class="label" for="nm">TU NOMBRE</label><input id="nm" class="field" data-in="name" value="${esc(S.settings.name)}">
   <span class="label">AVATAR</span>
   <div class="box row" style="padding:12px;gap:12px"><div style="background:var(--blue);border:2px solid #111;border-radius:10px;padding:4px 10px 0">${avatar({}, 70, 140)}</div><div style="flex:1"><b>Usar lentes</b><p class="muted" style="margin:4px 0 10px;font-size:13px">Tu avatar con tus lentes redondos.</p><button class="chip ${S.settings.glasses ? 'on' : ''}" data-a="glasses">${S.settings.glasses ? 'Con lentes' : 'Sin lentes'}</button></div></div>
+  <span class="label">PETUNIA CON IA <span class="muted" style="letter-spacing:0">· opcional y gratis</span></span>
+  <div class="box" style="padding:14px"><p style="margin:0 0 10px;font-size:14px;line-height:1.4;font-weight:500">Pega la dirección de tu Cloudflare Worker (instrucciones en <b>worker/LEEME-IA.md</b> del repositorio). Sin esto, Petunia sigue contestando sola.</p>
+  <label class="sr" for="iaUrl">Dirección del worker</label><input id="iaUrl" class="field" data-in="iaUrl" value="${esc(S.settings.iaUrl || '')}" placeholder="https://petunia-ia.….workers.dev" autocomplete="off" inputmode="url">
+  <button class="btn b" data-a="iaTest" style="width:100%;margin-top:10px;height:46px">Probar conexión</button><p id="iaState" class="muted" style="margin:8px 0 0;font-size:13px"></p></div>
   <span class="label">RESPALDO</span>
   <div class="box" style="padding:14px"><p style="margin:0 0 12px;font-size:14px;line-height:1.4;font-weight:500">Tu closet vive solo en este celular. Haz un respaldo de vez en cuando y guárdalo en Archivos o iCloud.</p>
   <div class="row" style="gap:10px"><button class="btn b" data-a="export" style="flex:1;height:48px">Hacer respaldo</button><label class="btn" style="flex:1;height:48px;position:relative">Restaurar<input type="file" accept="application/json,.json" data-in="import" style="position:absolute;inset:0;opacity:0"></label></div></div>

@@ -1,0 +1,6 @@
+name = "petunia-ia"
+main = "petunia-ia.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://tron2004.github.io"

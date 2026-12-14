@@ -2,14 +2,27 @@
 
 App web instalable para iPhone. Todo se guarda en el celular de Fery (IndexedDB); no hay servidor ni cuentas.
 
+## Qué hace
+
+| Sección | Qué incluye |
+|---|---|
+| **Inicio** | Outfit del día según clima y plan de la semana, consejo de Petunia, recuerdos ("hace un mes usaste…"), carpetas del closet, nivel de Petunia |
+| **Armar** | Avatar de Fery vestido con sus prendas, escenas según clima/hora/ocasión, accesorios (lentes, sombrero, collar, bufanda, diadema), *Me encanta / No me convence*, compartir como imagen |
+| **Petunia** | Chat programado (sin internet) + IA opcional con Gemini gratis (`worker/LEEME-IA.md`), voz, preguntas rápidas |
+| **Closet** | Carpetas, filtros, lavandería, ocasiones y precio por prenda, *Números* (paleta, marcas, costo por uso, olvidadas), *¿Me lo compro?* con lista de deseos, *Inspiración* (recrea looks con su ropa) |
+| **Looks** | Favoritos, *Mi semana* (7 días con pronóstico sin repetir prendas) y *Diario* (calendario con fotos de cada outfit) |
+| **Logros** | XP, niveles que desbloquean accesorios de Petunia, 19 stickers y 3 retos nuevos cada semana |
+| **Sorpresas** | Mensaje de Mario cada 23 de mes y en fechas especiales (`sorpresas.json`) |
+
 ## Archivos
 
-- `index.html` — toda la app (pantallas, estilos y lógica)
-- `manifest.webmanifest` — nombre e ícono al instalarla
-- `sw.js` — permite abrirla sin internet
-- `icons/` — ícono de la app
-- `petunia/` — las 16 expresiones de Petunia
-- `avatar/` — el sprite de Fery (`base.png`) y su cabello al frente (`hair.png`)
+- `index.html` — esqueleto de la app
+- `css/app.css` — estilos
+- `js/` — lógica separada por tema: `base` (datos, avatar, motor de estilo), `vistas`, `chat`, `ia`, `semana`, `diario`, `compartir`, `juego`, `consciente`, `escena`, `sorpresas`, `fotos`, `app` (eventos)
+- `sorpresas.json` — mensajes de Mario (editable desde GitHub)
+- `worker/` — Petunia con IA (Cloudflare Worker + instrucciones)
+- `tests/smoke.py` — prueba automática; corre sola en GitHub Actions con cada cambio
+- `petunia/`, `avatar/`, `icons/` — imágenes
 
 ## Publicarla gratis con GitHub Pages (≈10 min)
 

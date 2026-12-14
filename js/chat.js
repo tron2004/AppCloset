@@ -133,7 +133,8 @@ const saveChat = () => LS.set('chat', S.chat.slice(-40));
 function sendChat(text) {
   if (!text.trim()) return;
   S.chat.push({ from: 'me', text: text.trim() }); S.typing = true; saveChat(); renderChat(); bump('chat');
-  setTimeout(() => { const r = petReply(text); S.chat.push({ from: 'pet', ...r }); S.typing = false; saveChat(); renderChat(); speak(r.text); }, 450 + Math.random() * 500);
+  const t0 = Date.now();
+  (typeof petAnswer === 'function' ? petAnswer(text) : Promise.resolve(petReply(text))).then(r => setTimeout(() => { S.chat.push({ from: 'pet', ...r }); S.typing = false; saveChat(); renderChat(); speak(r.text); }, Math.max(0, 450 + Math.random() * 500 - (Date.now() - t0))));
 }
 function bubble(m, i) {
   if (m.from === 'me') return `<div style="align-self:flex-end;max-width:78%" class="box" ><div style="background:var(--yellow);border-radius:12px;padding:10px 12px;font-size:15px;font-weight:600;line-height:1.38">${esc(m.text)}</div></div>`;
@@ -152,7 +153,7 @@ function chatBody() {
 }
 function vChat() {
   return `<div class="screen" style="padding-bottom:calc(env(safe-area-inset-bottom) + 200px)">
-  <div class="row between"><div class="row" style="gap:10px">${petunia('saludo', 54)}<div><h1 style="margin:0;font-size:28px;font-weight:900;line-height:1">Petunia</h1><p class="muted" style="margin:3px 0 0;font-size:13px">Tu gatita estilista</p></div></div>
+  <div class="row between"><div class="row" style="gap:10px">${petunia('saludo', 54)}<div><h1 style="margin:0;font-size:28px;font-weight:900;line-height:1">Petunia</h1><p class="muted" style="margin:3px 0 0;font-size:13px">Tu gatita estilista${S.settings.iaUrl ? ' · <b style="color:#111">con IA</b>' : ''}</p></div></div>
   <div class="row" style="gap:8px"><button class="ibtn" data-a="voice" style="background:${S.settings.voice ? 'var(--yellow)' : '#fff'}" aria-label="${S.settings.voice ? 'Silenciar a Petunia' : 'Que Petunia hable'}">${ic('speaker', 20, 2)}</button><button class="ibtn" data-a="chatClear" aria-label="Borrar conversación">${ic('trash', 20, 2)}</button></div></div>
   <div id="chatlog" style="display:flex;flex-direction:column;gap:14px;margin-top:18px">${chatBody()}</div>
   </div>

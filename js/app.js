@@ -46,6 +46,7 @@ document.addEventListener('click', async e => {
     case 'recrear': { const e = S.inspo.find(x => x.id === d.id); if (!e) break; if (!S.items.length) { toast('Primero agrega prendas'); break; } S.look = recreate(e.pal || []); toast('Así lo recrearía con tu ropa'); go('armar'); break; }
     case 'ePrice': break;
     case 'avAcc': { const o = S.lookAcc || (S.lookAcc = []); const k = o.indexOf(d.v); k < 0 ? o.push(d.v) : o.splice(k, 1); S.keepScroll = true; render(); break; }
+    case 'iaTest': iaTest(); break;
     case 'quick': sendChat(d.q); break;
     case 'chatSend': { const i = document.getElementById('msg'); const v = i.value; i.value = ''; sendChat(v); i.focus(); break; }
     case 'pickCombine': if (!S.items.length) { toast('Primero agrega prendas'); break; } S.pick = true; S.keepScroll = true; render(); break;
@@ -120,6 +121,7 @@ document.addEventListener('input', async e => {
   if (k === 'brand') S.add.brand = e.target.value;
   if (k === 'price') S.add.price = parseFloat(e.target.value) || null;
   if (k === 'ePrice') { const it = byId(e.target.dataset.id); it.price = parseFloat(e.target.value) || null; clearTimeout(it._t); it._t = setTimeout(() => { const { _t, ...clean } = it; DB.put('items', clean); }, 400); }
+  if (k === 'iaUrl') { S.settings.iaUrl = e.target.value.trim(); LS.set('settings', S.settings); }
   if (k === 'name') { S.settings.name = e.target.value || 'Fery'; LS.set('settings', S.settings); }
   if (k === 'eBrand') { const it = byId(e.target.dataset.id); it.brand = e.target.value.trim(); clearTimeout(it._t); it._t = setTimeout(() => { const { _t, ...clean } = it; DB.put('items', clean); }, 400); }
 });
