@@ -29,9 +29,15 @@ async function iaAsk(mensaje, ms = 20000) {
   } finally { clearTimeout(to); }
 }
 async function petAnswer(text) {
-  const local = petReply(text);
-  if (!iaOn() || hasAny(norm(text), STRUCTURED) || local.actions) return local;
-  try { return await iaAsk(text); } catch (e) { return local; }
+  const local = petReply(text), empty = !S.items.length;
+  /* lo programado solo gana en preguntas de inventario (con ropa cargada) o cuando hay que elegir una prenda */
+  const usarLocal = !iaOn() || (!empty && hasAny(norm(text), STRUCTURED)) || (local.actions || []).some(a => a[0] === 'pickCombine');
+  if (usarLocal) return local;
+  try {
+    const r = await iaAsk(text); S.iaFail = '';
+    if (empty) r.actions = [['add', 'Agregar prenda']];  /* sin ropa, que pueda empezar a subirla desde el chat */
+    return r;
+  } catch (e) { S.iaFail = e.message || 'error'; return local; }
 }
 async function iaTest() {
   const el = document.getElementById('iaState'); if (el) el.textContent = 'Probando…';

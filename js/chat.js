@@ -153,7 +153,7 @@ function chatBody() {
 }
 function vChat() {
   return `<div class="screen" style="padding-bottom:calc(env(safe-area-inset-bottom) + 200px)">
-  <div class="row between"><div class="row" style="gap:10px">${petunia('saludo', 54)}<div><h1 style="margin:0;font-size:28px;font-weight:900;line-height:1">Petunia</h1><p class="muted" style="margin:3px 0 0;font-size:13px">Tu gatita estilista${S.settings.iaUrl ? ' · <b style="color:#111">con IA</b>' : ''}</p></div></div>
+  <div class="row between"><div class="row" style="gap:10px">${petunia('saludo', 54)}<div><h1 style="margin:0;font-size:28px;font-weight:900;line-height:1">Petunia</h1><p class="muted" style="margin:3px 0 0;font-size:13px">Tu gatita estilista${S.settings.iaUrl ? (S.iaFail ? ' · <b style="color:#B23">la IA no contestó, respondo yo</b>' : ' · <b style="color:#111">con IA</b>') : ''}</p></div></div>
   <div class="row" style="gap:8px"><button class="ibtn" data-a="voice" style="background:${S.settings.voice ? 'var(--yellow)' : '#fff'}" aria-label="${S.settings.voice ? 'Silenciar a Petunia' : 'Que Petunia hable'}">${ic('speaker', 20, 2)}</button><button class="ibtn" data-a="chatClear" aria-label="Borrar conversación">${ic('trash', 20, 2)}</button></div></div>
   <div id="chatlog" style="display:flex;flex-direction:column;gap:14px;margin-top:18px">${chatBody()}</div>
   </div>
