@@ -2,7 +2,8 @@
 // La clave de Gemini vive aquí como secreto (GEMINI_KEY), nunca en la app.
 // Variables opcionales: GEMINI_MODEL (modelo preferido), ALLOWED_ORIGIN (p. ej. https://tron2004.github.io)
 
-const MODELOS = ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-2.5-flash'];
+// Primero el más rápido y estable (contesta en ~1 s); los otros solo si ese falla.
+const MODELOS = ['gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.5-flash'];
 const ANIMOS = ['feliz', 'enamorada', 'emocionada', 'guino', 'pensando', 'picara', 'tarareando', 'saludo', 'triste', 'sorprendida', 'nerviosa', 'confundida', 'normal'];
 
 function cors(env) {
@@ -34,7 +35,7 @@ function genConfig(m) {
   else if (/^gemini-2\.5-flash/.test(m)) g.thinkingConfig = { thinkingBudget: 0 };
   return g;
 }
-async function llamar(m, env, payload, ms = 9000) {
+async function llamar(m, env, payload, ms = 6000) {
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
   try {
     return await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY }, body: JSON.stringify({ ...payload, generationConfig: genConfig(m) }) });
