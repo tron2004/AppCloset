@@ -32,7 +32,7 @@ async def main():
             celebs = []
             async def dismiss(loc):
                 celebs.append(1); await loc.click()
-            await pg.add_locator_handler(pg.locator('[data-a="celebrated"]'), dismiss)
+            await pg.add_locator_handler(pg.locator('[data-a="celebrated"]'), dismiss, no_wait_after=True)
             await pg.goto(f'http://localhost:{PORT}/'); await pg.clock.run_for(1500)
             await pg.wait_for_selector('h1', timeout=8000); check(await pg.locator('h1').count() > 0, 'Inicio carga')
             for f, cat, brand in [('blusa.jpg', 'blusas', 'Zara'), ('pantalon.jpg', 'pantalones', 'Mango'), ('zapatos.jpg', 'zapatos', 'Massimo Dutti'), ('abrigo.jpg', 'abrigos', 'Zara'), ('falda.jpg', 'faldas', 'Mango')]:
