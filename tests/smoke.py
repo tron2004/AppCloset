@@ -27,6 +27,7 @@ async def main():
             pg = await ctx.new_page()
             pg.on('pageerror', lambda e: errs.append(str(e)))
             await pg.route('https://esm.sh/**', lambda r: r.fulfill(status=200, content_type='application/javascript', headers={'Access-Control-Allow-Origin': '*'}, body=FAKE_BG))
+            await pg.route('https://*.workers.dev/**', lambda r: r.abort())  # nunca gastar la cuota real de Gemini en pruebas
             await pg.route('https://api.open-meteo.com/**', lambda r: r.fulfill(status=200, content_type='application/json', body='{"current":{"temperature_2m":14,"weather_code":3},"daily":{"time":[],"temperature_2m_max":[],"temperature_2m_min":[],"weather_code":[]}}'))
             await pg.clock.install(time=datetime.datetime(2027, 1, 22, 9, 0, 0))
             celebs = []
