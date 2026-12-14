@@ -27,24 +27,51 @@ Responde SIEMPRE en JSON con esta forma exacta:
 Pon outfit solo si te piden qué ponerse o una combinación. "top" puede ser blusa, suéter o vestido; si es vestido, "bottom" va en null.`;
 }
 
+// Los modelos nuevos "piensan" antes de contestar y eso los hace lentos; para Petunia basta con poco.
+function genConfig(m) {
+  const g = { temperature: 0.9, maxOutputTokens: 1024, responseMimeType: 'application/json' };
+  if (/^gemini-3/.test(m)) g.thinkingConfig = { thinkingLevel: 'low' };
+  else if (/^gemini-2\.5-flash/.test(m)) g.thinkingConfig = { thinkingBudget: 0 };
+  return g;
+}
+async function llamar(m, env, payload, ms = 9000) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+  try {
+    return await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY }, body: JSON.stringify({ ...payload, generationConfig: genConfig(m) }) });
+  } finally { clearTimeout(t); }
+}
+
 export default {
   async fetch(req, env) {
     const h = cors(env);
     if (req.method === 'OPTIONS') return new Response(null, { headers: h });
-    if (req.method !== 'POST') return new Response(JSON.stringify({ ok: true, petunia: 'miau' }), { headers: h });
+    if (req.method !== 'POST') {
+      // Diagnóstico: abre la dirección del Worker con ?probar=1 para ver qué modelo contesta y cuánto tarda
+      if (new URL(req.url).searchParams.get('probar') && env.GEMINI_KEY) {
+        const out = [];
+        for (const m of [env.GEMINI_MODEL, ...MODELOS].filter((m, i, a) => m && a.indexOf(m) === i)) {
+          const t0 = Date.now();
+          try { const r = await llamar(m, env, { contents: [{ role: 'user', parts: [{ text: 'Di hola en JSON {"texto": "..."}' }] }] }); out.push({ modelo: m, estado: r.status, ms: Date.now() - t0, detalle: r.ok ? 'ok' : (await r.text()).slice(0, 160) }); }
+          catch (e) { out.push({ modelo: m, estado: 'sin respuesta', ms: Date.now() - t0 }); }
+        }
+        return new Response(JSON.stringify({ ok: true, clave: true, modelos: out }, null, 1), { headers: h });
+      }
+      return new Response(JSON.stringify({ ok: true, petunia: 'miau', clave: !!env.GEMINI_KEY }), { headers: h });
+    }
     let d;
     try { d = await req.json(); } catch { return new Response(JSON.stringify({ error: 'json' }), { status: 400, headers: h }); }
     if (!env.GEMINI_KEY) return new Response(JSON.stringify({ error: 'falta GEMINI_KEY' }), { status: 500, headers: h });
     const contents = [...(d.historial || []).slice(-8).map(m => ({ role: m.de === 'yo' ? 'user' : 'model', parts: [{ text: String(m.texto).slice(0, 600) }] })),
       { role: 'user', parts: [{ text: String(d.mensaje || '').slice(0, 800) }] }];
-    const body = JSON.stringify({ systemInstruction: { parts: [{ text: instrucciones(d) }] }, contents, generationConfig: { temperature: 0.9, maxOutputTokens: 500, responseMimeType: 'application/json' } });
+    const payload = { systemInstruction: { parts: [{ text: instrucciones(d) }] }, contents };
     const modelos = [env.GEMINI_MODEL, ...MODELOS].filter((m, i, a) => m && a.indexOf(m) === i);
     let ultimo = '';
     for (const m of modelos) {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY }, body });
+      let r;
+      try { r = await llamar(m, env, payload); } catch (e) { ultimo = `${m}: tardó demasiado`; continue; }
       if (!r.ok) { ultimo = `${m}: ${r.status}`; continue; }
       const j = await r.json();
-      const txt = (((j.candidates || [])[0] || {}).content || {}).parts?.map(p => p.text || '').join('') || '';
+      const txt = (((j.candidates || [])[0] || {}).content || {}).parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '';
       try {
         const o = JSON.parse(txt.replace(/^```json\s*|```$/g, ''));
         if (!ANIMOS.includes(o.animo)) o.animo = 'feliz';

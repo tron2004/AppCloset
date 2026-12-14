@@ -28,3 +28,9 @@ En Fery's: **Ajustes → Petunia con IA**, pega la dirección y toca **Probar**.
 
 - El worker prueba varios modelos de Gemini en orden; si quieres uno específico, agrega la variable `GEMINI_MODEL`.
 - Lo de Maleta, Lo que no uso, Mis favoritas y Cuánta ropa tengo lo sigue contestando la parte programada, porque muestra tarjetas con sus prendas.
+
+## Si no conecta
+
+- Abre la dirección del Worker en el navegador: debe decir `{"ok":true,"petunia":"miau","clave":true}`. Si `clave` sale en `false`, falta el secreto `GEMINI_KEY`.
+- Agrega `?probar=1` al final de la dirección para ver qué modelo de Gemini contesta y cuánto tarda.
+- La prueba de conexión solo funciona desde `https://tron2004.github.io/AppCloset/`, no desde la vista previa de Claude.

@@ -11,7 +11,7 @@ function iaPayload(mensaje) {
     historial: S.chat.slice(-9, -1).map(m => ({ de: m.from === 'me' ? 'yo' : 'petunia', texto: m.text }))
   };
 }
-async function iaAsk(mensaje, ms = 9000) {
+async function iaAsk(mensaje, ms = 20000) {
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms);
   try {
     const r = await fetch(S.settings.iaUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(iaPayload(mensaje)), signal: ctl.signal });
@@ -33,12 +33,13 @@ async function petAnswer(text) {
 }
 async function iaTest() {
   const el = document.getElementById('iaState'); if (el) el.textContent = 'Probando…';
-  try { const r = await iaAsk('Salúdame en una frase corta.', 12000); if (el) el.textContent = '¡Conectada! ' + r.text; toast('Petunia ya tiene IA'); }
+  try { const r = await iaAsk('Salúdame en una frase corta.', 30000); if (el) el.textContent = '¡Conectada! ' + r.text; toast('Petunia ya tiene IA'); }
   catch (e) {
     const net = /failed to fetch|load failed|networkerror/i.test(e.message);
     const fuera = !/github\.io$/.test(location.hostname);
     if (el) el.textContent = net
       ? (fuera ? 'El navegador bloqueó la conexión porque estás en la vista previa. Prueba desde tron2004.github.io/AppCloset.' : 'No se pudo llegar al Worker. Abre su dirección en Safari: debe decir {"ok":true,"petunia":"miau"}. Si no, falta pegar el código de Petunia y darle Deploy.')
+      : /abort/i.test(e.name + e.message) ? 'El Worker tardó demasiado en contestar. Vuelve a pegar el código nuevo de worker/petunia-ia.js en Cloudflare y dale Deploy; luego abre su dirección con ?probar=1 al final.'
       : 'El Worker respondió con error: revisa el secreto GEMINI_KEY. (' + e.message + ')';
   }
 }
