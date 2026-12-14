@@ -16,6 +16,9 @@ const ICON = {
   trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', check:'M5 12l4 4 10-10', shuffle:'M4 7h4l8 10h4M4 17h4l2-2.5M14 9.5L16 7h4M18 4l3 3-3 3M18 14l3 3-3 3',
   sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5',
   trophy:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5a3.5 3.5 0 0 0 3.8 4M16 6h3.5a3.5 3.5 0 0 1-3.8 4M12 13v4M8.5 20h7M10 17h4v3h-4z',
+  chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  bag2:'M6 7h12l1 13H5zM9 7a3 3 0 0 1 6 0',
+  image:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9.5a1 1 0 1 0 0-.01',
   share:'M12 3v12M7 8l5-5 5 5M5 13v7h14v-7',
   speaker:'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',
   cloud:'M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z', rain:'M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 15zM8 18l-1 3M12 18l-1 3M16 18l-1 3'
@@ -95,8 +98,8 @@ function avatar(look, w, h = 264) {
 const DB = (() => {
   let p;
   const open = () => p || (p = new Promise((res, rej) => {
-    const r = indexedDB.open('ferys', 1);
-    r.onupgradeneeded = () => { const d = r.result; ['items', 'looks', 'wears'].forEach(n => d.createObjectStore(n, { keyPath: 'id' })); };
+    const r = indexedDB.open('ferys', 2);
+    r.onupgradeneeded = () => { const d = r.result; ['items', 'looks', 'wears', 'extra'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'id' }); }); };
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   }));
   const tx = async (st, mode, fn) => { const d = await open(); return new Promise((res, rej) => { const t = d.transaction(st, mode); const q = fn(t.objectStore(st)); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); };

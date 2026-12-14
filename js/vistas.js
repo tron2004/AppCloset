@@ -42,6 +42,7 @@ function vCloset() {
   return `<div class="screen">
   <div class="row between"><h1 class="big" style="margin:0">Mi closet</h1><button class="ibtn" data-a="add" style="background:var(--yellow)" aria-label="Agregar prenda">${ic('plus', 22, 2.6)}</button></div>
   <p class="muted" style="margin:6px 0 0">${S.items.length} prendas</p>
+  <div class="row" style="margin-top:14px;gap:8px"><button class="chip" style="flex:1;display:flex;align-items:center;justify-content:center;gap:4px;background:var(--yellow)" data-a="go" data-v="stats">${ic('chart', 16, 2.2)}Números</button><button class="chip" style="flex:1.2;display:flex;align-items:center;justify-content:center;gap:4px;background:var(--mint)" data-a="go" data-v="compra">${ic('bag2', 16, 2.2)}¿Me lo compro?</button><button class="chip" style="flex:1.1;display:flex;align-items:center;justify-content:center;gap:4px;background:var(--lila)" data-a="go" data-v="inspo">${ic('image', 16, 2.2)}Inspiración</button></div>
   <label class="sr" for="q">Buscar</label>
   <div class="box row" style="margin-top:16px;height:52px;padding:0 14px">${ic('search', 18)}<input id="q" data-in="q" class="field" style="border:none;height:46px;padding:0;box-shadow:none" placeholder="Buscar por marca, color o tipo" value="${esc(S.q)}"></div>
   ${S.items.some(i => i.laundry) ? `<div class="box row" style="margin-top:14px;padding:10px 12px;gap:10px;background:var(--blue)"><b style="flex:1;font-size:14px">${S.items.filter(i => i.laundry).length} en lavandería</b><button class="chip" data-a="laundryAll">Ya está todo limpio</button></div>` : ''}
@@ -162,6 +163,8 @@ function vAdd() {
   <datalist id="brands">${[...new Set(S.items.map(i => i.brand).filter(Boolean))].map(b => `<option value="${esc(b)}">`).join('')}</datalist>
   <span class="label">OCASIONES <span class="muted" style="letter-spacing:0">· opcional, vacío = todas</span></span>
   <div class="chips">${OCCS.map(([id, n, c]) => `<button class="chip ${(a.occ || []).includes(id) ? 'on' : ''}" style="--c:${c}" data-a="aOcc" data-v="${id}">${n}</button>`).join('')}</div>
+  <label class="label" for="pr">PRECIO <span class="muted" style="letter-spacing:0">· opcional, para el costo por uso</span></label>
+  <input id="pr" class="field" type="number" inputmode="decimal" data-in="price" value="${a.price || ''}" placeholder="$">
   <span class="label">CLIMA</span>
   <div class="chips">${CLIMAS.map(([id, n]) => `<button class="chip ${a.clima === id ? 'on' : ''}" style="--c:var(--blue)" data-a="aClima" data-v="${id}">${n}</button>`).join('')}</div>
   <button class="btn y" data-a="saveItem" style="width:100%;margin-top:24px;height:58px;font-size:16px" ${a.busy ? 'disabled' : ''}>Guardar en mi closet</button>
@@ -179,6 +182,7 @@ function sheetItem(it) {
   <label class="label" for="eb">MARCA</label><input id="eb" class="field" data-in="eBrand" data-id="${it.id}" value="${esc(it.brand)}">
   <span class="label">CLIMA</span><div class="chips">${CLIMAS.map(([id, n]) => `<button class="chip ${it.clima === id ? 'on' : ''}" data-a="eClima" data-id="${it.id}" data-v="${id}">${n}</button>`).join('')}</div>
   <span class="label">OCASIONES <span class="muted" style="letter-spacing:0">· vacío = todas</span></span><div class="chips">${OCCS.map(([id, n, c]) => `<button class="chip ${(it.occ || []).includes(id) ? 'on' : ''}" style="--c:${c}" data-a="eOcc" data-id="${it.id}" data-v="${id}">${n}</button>`).join('')}</div>
+  <label class="label" for="ep">PRECIO</label><input id="ep" class="field" type="number" inputmode="decimal" data-in="ePrice" data-id="${it.id}" value="${it.price || ''}" placeholder="$ (opcional)">
   <span class="label">ESTADO</span><button class="chip ${it.laundry ? 'on' : ''}" data-a="eLaundry" data-id="${it.id}">${it.laundry ? 'En lavandería: Petunia no la sugiere' : 'Disponible · marcar como en lavandería'}</button>
   <div class="row" style="margin-top:22px;gap:10px"><button class="btn y" data-a="useItem" data-id="${it.id}" style="flex:1">Armar con esta</button><button class="btn" data-a="delItem" data-id="${it.id}" style="color:#B00020">${ic('trash', 18, 2, '#B00020')}Borrar</button></div>
   </div></div>`;

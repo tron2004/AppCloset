@@ -37,6 +37,14 @@ document.addEventListener('click', async e => {
     case 'shareWear': { const w = S.wears.find(x => x.id === d.id); if (w) { S.day = null; openShare(wearLook(w), w.occ || 'casual', { date: w.date, photo: w.photo ? wearUrl(w) : null, title: 'Mi outfit' }); } break; }
     case 'doShare': doShare(); break;
     case 'closeShare': URL.revokeObjectURL(S.shareImg.url); S.shareImg = null; S.keepScroll = true; render(); break;
+    case 'compraReset': S.compra = null; render(); break;
+    case 'cCat': S.compra.cat = d.v; S.keepScroll = true; render(); break;
+    case 'cColor': S.compra.color = d.v; S.keepScroll = true; render(); break;
+    case 'compraBuy': { const c = S.compra; S.add = { cat: c.cat, color: c.color, colorTouched: true, brand: '', clima: CAT[c.cat].clima, src: c.small, srcUrl: URL.createObjectURL(c.small), small: c.small, cut: c.cut || null, cutUrl: c.cut ? c.url : null, useCut: !!c.cut }; S.compra = null; go('add'); break; }
+    case 'compraWish': { const c = S.compra; const e = { id: uid(), type: 'wish', cat: c.cat, color: c.color, img: c.cut || c.small, created: Date.now() }; await DB.put('extra', e); S.wish.push(e); S.compra = null; toast('Guardada en tu lista de deseos'); render(); break; }
+    case 'delExtra': if (await ask('¿Quitar esta imagen?', 'Sí, quitar')) { await DB.del('extra', d.id); S.inspo = S.inspo.filter(x => x.id !== d.id); S.wish = S.wish.filter(x => x.id !== d.id); render(); } break;
+    case 'recrear': { const e = S.inspo.find(x => x.id === d.id); if (!e) break; if (!S.items.length) { toast('Primero agrega prendas'); break; } S.look = recreate(e.pal || []); toast('Así lo recrearía con tu ropa'); go('armar'); break; }
+    case 'ePrice': break;
     case 'quick': sendChat(d.q); break;
     case 'chatSend': { const i = document.getElementById('msg'); const v = i.value; i.value = ''; sendChat(v); i.focus(); break; }
     case 'pickCombine': if (!S.items.length) { toast('Primero agrega prendas'); break; } S.pick = true; S.keepScroll = true; render(); break;
@@ -109,6 +117,8 @@ document.addEventListener('input', async e => {
   const k = e.target.dataset.in; if (!k) return;
   if (k === 'q') { S.q = e.target.value; const r = document.getElementById('res'); if (r) r.innerHTML = S.q ? results(searchItems()) : `<div class="folders" style="margin-top:20px">${CATS.map(c => folder(c, S.items.filter(i => i.cat === c.id).length)).join('')}</div>`; }
   if (k === 'brand') S.add.brand = e.target.value;
+  if (k === 'price') S.add.price = parseFloat(e.target.value) || null;
+  if (k === 'ePrice') { const it = byId(e.target.dataset.id); it.price = parseFloat(e.target.value) || null; clearTimeout(it._t); it._t = setTimeout(() => { const { _t, ...clean } = it; DB.put('items', clean); }, 400); }
   if (k === 'name') { S.settings.name = e.target.value || 'Fery'; LS.set('settings', S.settings); }
   if (k === 'eBrand') { const it = byId(e.target.dataset.id); it.brand = e.target.value.trim(); clearTimeout(it._t); it._t = setTimeout(() => { const { _t, ...clean } = it; DB.put('items', clean); }, 400); }
 });
@@ -117,6 +127,8 @@ document.addEventListener('change', e => {
   if (k === 'photo') onPhoto(e.target.files[0]);
   if (k === 'import') importAll(e.target.files[0]);
   if (k === 'wearPhoto') setWearPhoto(e.target.dataset.id, e.target.files[0]);
+  if (k === 'compraPhoto') onCompraPhoto(e.target.files[0]);
+  if (k === 'inspoPhoto') addInspo(e.target.files[0]);
 });
 
 /* ====== Aviso de nueva versión ====== */
@@ -130,8 +142,10 @@ function showUpdate() {
 
 /* ====== Inicio ====== */
 async function loadAll() {
-  try { [S.items, S.looks, S.wears] = await Promise.all(['items', 'looks', 'wears'].map(DB.all)); }
+  let extra = [];
+  try { [S.items, S.looks, S.wears, extra] = await Promise.all(['items', 'looks', 'wears', 'extra'].map(DB.all)); }
   catch (e) { S.items = []; S.looks = []; S.wears = []; console.warn('IndexedDB', e); }
+  S.inspo = (extra || []).filter(e => e.type === 'inspo').sort((a, b) => b.created - a.created); S.wish = (extra || []).filter(e => e.type === 'wish');
   S.items = S.items.map(({ _t, ...i }) => i); S.today = null; S.look = null;
 }
 (async () => {
