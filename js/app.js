@@ -123,7 +123,7 @@ document.addEventListener('input', async e => {
   if (k === 'brand') S.add.brand = e.target.value;
   if (k === 'price') S.add.price = parseFloat(e.target.value) || null;
   if (k === 'ePrice') { const it = byId(e.target.dataset.id); it.price = parseFloat(e.target.value) || null; clearTimeout(it._t); it._t = setTimeout(() => { const { _t, ...clean } = it; DB.put('items', clean); }, 400); }
-  if (k === 'iaUrl') { S.settings.iaUrl = e.target.value.trim(); LS.set('settings', S.settings); }
+  if (k === 'iaUrl') { let u = e.target.value.trim(); if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u; S.settings.iaUrl = u.split('?')[0]; LS.set('settings', S.settings); }
   if (k === 'name') { S.settings.name = e.target.value || 'Fery'; LS.set('settings', S.settings); }
   if (k === 'eBrand') { const it = byId(e.target.dataset.id); it.brand = e.target.value.trim(); clearTimeout(it._t); it._t = setTimeout(() => { const { _t, ...clean } = it; DB.put('items', clean); }, 400); }
 });

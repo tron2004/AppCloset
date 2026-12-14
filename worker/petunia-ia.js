@@ -6,10 +6,17 @@
 const MODELOS = ['gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.5-flash'];
 const ANIMOS = ['feliz', 'enamorada', 'emocionada', 'guino', 'pensando', 'picara', 'tarareando', 'saludo', 'triste', 'sorprendida', 'nerviosa', 'confundida', 'normal'];
 
-function cors(env) {
+function cors(env, req) {
+  // ALLOWED_ORIGIN se compara sin ruta ni diagonal final (https://tron2004.github.io/AppCloset/ cuenta como https://tron2004.github.io)
+  let permitido = '*';
+  if (env.ALLOWED_ORIGIN) {
+    const base = (() => { try { return new URL(env.ALLOWED_ORIGIN.trim()).origin; } catch { return env.ALLOWED_ORIGIN.trim().replace(/\/+$/, ''); } })();
+    const o = req && req.headers.get('Origin');
+    permitido = o && o === base ? o : base;
+  }
   return {
-    'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN || '*',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Origin': permitido,
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Content-Type': 'application/json; charset=utf-8'
   };
@@ -51,8 +58,16 @@ async function llamar(m, env, payload, ms = 6000) {
 }
 
 export default {
+  // Cualquier error se devuelve como JSON con CORS, para que la app pueda mostrar qué pasó
   async fetch(req, env) {
-    const h = cors(env);
+    try { return await atender(req, env); }
+    catch (e) { return new Response(JSON.stringify({ error: 'worker', detalle: String(e && e.message || e).slice(0, 200) }), { status: 500, headers: cors(env, req) }); }
+  }
+};
+
+async function atender(req, env) {
+  {
+    const h = cors(env, req);
     if (req.method === 'OPTIONS') return new Response(null, { headers: h });
     if (req.method !== 'POST') {
       // Diagnóstico: abre la dirección del Worker con ?probar=1 para ver qué modelo contesta y cuánto tarda
@@ -89,4 +104,5 @@ export default {
     }
     return new Response(JSON.stringify({ error: 'sin modelo disponible', detalle: ultimo }), { status: 502, headers: h });
   }
-};
+}
+

@@ -17,7 +17,7 @@ async function iaAsk(mensaje, ms = 20000) {
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms);
   try {
     const r = await fetch(S.settings.iaUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(iaPayload(mensaje)), signal: ctl.signal });
-    if (!r.ok) throw new Error('http ' + r.status);
+    if (!r.ok) { let det = ''; try { const ej = await r.json(); det = ej.detalle || ej.error || ''; } catch (_) {} throw new Error('http ' + r.status + (det ? ': ' + det : '')); }
     const j = await r.json(); if (!j.texto) throw new Error('vacío');
     let look = null;
     if (j.outfit && typeof j.outfit === 'object') {
@@ -38,6 +38,9 @@ async function iaTest() {
   try { const r = await iaAsk('Salúdame en una frase corta.', 30000); if (el) el.textContent = '¡Conectada! ' + r.text; toast('Petunia ya tiene IA'); }
   catch (e) {
     const net = /failed to fetch|load failed|networkerror/i.test(e.message);
+    let vivo = null;  /* ¿el Worker contesta a una visita simple? así sabemos si el problema es la dirección o el código */
+    if (net) { try { const g = await fetch(S.settings.iaUrl.split('?')[0], { method: 'GET' }); vivo = g.ok ? await g.json() : null; } catch (_) { vivo = null; } }
+    if (net && vivo && vivo.ok) { if (el) el.textContent = vivo.clave === false ? 'El Worker contesta, pero no tiene el secreto GEMINI_KEY.' : 'El Worker contesta, pero falló al hablar con Gemini. Abre su dirección con ?probar=1 y mándale el resultado a Mario.'; return; }
     const fuera = !/github\.io$/.test(location.hostname);
     if (el) el.textContent = net
       ? (fuera ? 'El navegador bloqueó la conexión porque estás en la vista previa. Prueba desde tron2004.github.io/AppCloset.' : 'No se pudo llegar al Worker. Abre su dirección en Safari: debe decir {"ok":true,"petunia":"miau"}. Si no, falta pegar el código de Petunia y darle Deploy.')
