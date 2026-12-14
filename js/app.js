@@ -9,6 +9,22 @@ document.addEventListener('click', async e => {
     case 'go': S.q = ''; go(d.v); if (d.focus) setTimeout(() => document.getElementById('q')?.focus(), 50); break;
     case 'surpOpen': S.surp = todaySurprise(); render(); break;
     case 'surpClose': LS.set(seenKey(), true); S.surp = null; render(); toast('Mario también te quiere muchísimo'); break;
+    case 'like': {
+      const v = +d.v; if (!resolve(S.look).top) break; learn(S.look, v);
+      if (v > 0) toast('Petunia lo recordará: te encanta esta combinación'); else { toast('Anotado. Te propongo otra cosa'); S.look = suggest(S.occ); }
+      if (typeof addXP === 'function') addXP(2, 'like'); S.keepScroll = true; render(); break;
+    }
+    case 'chatLike': { const m = S.chat[+d.i]; if (m && m.look && !m.liked) { learn(m.look, 1); m.liked = true; saveChat(); renderChat(); toast('Petunia lo recordará'); } break; }
+    case 'aOcc': { const o = S.add.occ || (S.add.occ = []); const k = o.indexOf(d.v); k < 0 ? o.push(d.v) : o.splice(k, 1); S.keepScroll = true; render(); break; }
+    case 'eOcc': { const it = byId(d.id), o = it.occ || (it.occ = []); const k = o.indexOf(d.v); k < 0 ? o.push(d.v) : o.splice(k, 1); await DB.put('items', it); S.keepScroll = true; render(); break; }
+    case 'eLaundry': { const it = byId(d.id); it.laundry = !it.laundry; await DB.put('items', it); S.today = null; S.keepScroll = true; render(); break; }
+    case 'laundryAll': { for (const it of S.items.filter(i => i.laundry)) { it.laundry = false; await DB.put('items', it); } toast('Todo limpio y listo para usarse'); render(); break; }
+    case 'ltab': S.ltab = d.v; render(); break;
+    case 'wOcc': { const x = S.week.days.find(y => y.date === d.d); x.occ = d.v; regenDay(d.d); S.keepScroll = true; render(); break; }
+    case 'wRegen': regenDay(d.d); S.keepScroll = true; render(); break;
+    case 'wAll': ensureWeek(true); render(); toast('Semana nueva lista'); break;
+    case 'wOpen': { const x = S.week.days.find(y => y.date === d.d); if (x) { S.look = { ...x.look }; S.occ = x.occ; go('armar'); } break; }
+    case 'voice': S.settings.voice = !S.settings.voice; LS.set('settings', S.settings); if (S.settings.voice) speak('¡Hola! Ahora puedo hablar, miau.'); S.keepScroll = true; render(); break;
     case 'quick': sendChat(d.q); break;
     case 'chatSend': { const i = document.getElementById('msg'); const v = i.value; i.value = ''; sendChat(v); i.focus(); break; }
     case 'pickCombine': if (!S.items.length) { toast('Primero agrega prendas'); break; } S.pick = true; S.keepScroll = true; render(); break;
@@ -45,7 +61,7 @@ document.addEventListener('click', async e => {
       if (k === 'top' && n && n.cat !== 'vestidos' && !S.look.bottom && lists.bottom.length) S.look.bottom = lists.bottom[0].id;
       S.keepScroll = true; render(); break;
     }
-    case 'shuffle': S.look = suggest(); S.keepScroll = true; render(); break;
+    case 'shuffle': S.look = suggest(S.occ); S.keepScroll = true; render(); break;
     case 'saveLook': {
       const l = resolve(S.look); if (!l.top) { toast('Primero agrega prendas a tu closet'); break; }
       const lk = { id: uid(), items: { ...S.look, bottom: l.top.cat === 'vestidos' ? null : S.look.bottom }, occ: S.occ, created: Date.now() };

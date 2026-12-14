@@ -38,15 +38,15 @@ function findItem(t) {
   return bs >= 2 ? best : null;
 }
 function lookWith(it) {
-  const b = band(), pool = s => S.items.filter(i => slotOf(i) === s && i.id !== it.id && compat(i, b));
+  const b = band(), pool = s => S.items.filter(i => slotOf(i) === s && i.id !== it.id && compat(i, b) && !i.laundry);
   const l = { top: null, bottom: null, coat: null, shoes: null, bag: null };
   l[slotOf(it)] = it;
   const top = l.top, ref = it;
   if (!l.top) l.top = pick(pool('top').filter(i => i.cat !== 'vestidos'), ref, true) || pick(pool('top'), ref, true);
-  if (l.top && l.top.cat !== 'vestidos' && !l.bottom) l.bottom = pick(pool('bottom'), ref, true);
-  if (!l.shoes) l.shoes = pick(pool('shoes'), ref, true);
-  if (!l.coat && b === 'frio') l.coat = pick(pool('coat'), ref, true);
-  if (!l.bag && Math.random() < 0.6) l.bag = pick(pool('bag'), ref, true);
+  if (l.top && l.top.cat !== 'vestidos' && !l.bottom) l.bottom = pick(pool('bottom'), [l.top || ref, l.bottom || ref], true);
+  if (!l.shoes) l.shoes = pick(pool('shoes'), [l.top || ref, l.bottom || ref], true);
+  if (!l.coat && b === 'frio') l.coat = pick(pool('coat'), [l.top || ref, l.bottom || ref], true);
+  if (!l.bag && Math.random() < 0.6) l.bag = pick(pool('bag'), [l.top || ref, l.bottom || ref], true);
   if (l.top && l.top.cat === 'vestidos') l.bottom = null;
   return ids(l);
 }
@@ -108,7 +108,7 @@ function petReply(raw) {
   }
   if (hasAny(t, ['pongo', 'poner', 'outfit', 'look', 'vestir', 'visto', 'ropa', 'hoy', 'manana', 'atuendo', 'combinacion', 'sugier', 'recomiend'])) {
     if (empty) return noClothes;
-    const occ = occOf(t), l = suggest(), tp = tip(l, occ);
+    const occ = occOf(t), l = suggest(occ), tp = tip(l, occ);
     const intro = { cita: rnd(['¡Uy, una cita! ', '¿Cita con Mario? ']), trabajo: 'Para verte profesional: ', evento: '¡A brillar! ', casual: '' }[occ];
     return { exp: tp.exp === 'dormida' ? 'feliz' : tp.exp, text: intro + tp.text.replace(/^Miau\. /, ''), look: l, occ, again: raw };
   }
@@ -116,20 +116,30 @@ function petReply(raw) {
   return { exp: 'confundida', text: rnd(['Mmm, eso todavía no lo sé, miau. Prueba con una de estas:', 'Aún estoy aprendiendo. Pregúntame algo así:']), quick: true };
 }
 
+function speak(text) {
+  try {
+    if (!S.settings.voice || !window.speechSynthesis) return;
+    const u = new SpeechSynthesisUtterance(text), vs = speechSynthesis.getVoices();
+    u.voice = vs.find(v => /es[-_]MX/i.test(v.lang)) || vs.find(v => /^es/i.test(v.lang)) || null;
+    u.lang = 'es-MX'; u.pitch = 1.4; u.rate = 1.05;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch (e) { /* sin voz */ }
+}
+// botón de "Me encanta" en las tarjetas de look del chat
 const QUICK = [['¿Qué me pongo hoy?'], ['Outfit para una cita'], ['Para el trabajo'], ['¿Qué combina con…?', 'pickCombine'], ['Lo que no uso'], ['Armar maleta para 3 días'], ['¿Cómo está el clima?'], ['¿Cuánta ropa tengo?']];
 S.chat = LS.get('chat', []);
 const saveChat = () => LS.set('chat', S.chat.slice(-40));
 function sendChat(text) {
   if (!text.trim()) return;
   S.chat.push({ from: 'me', text: text.trim() }); S.typing = true; saveChat(); renderChat();
-  setTimeout(() => { const r = petReply(text); S.chat.push({ from: 'pet', ...r }); S.typing = false; saveChat(); renderChat(); }, 450 + Math.random() * 500);
+  setTimeout(() => { const r = petReply(text); S.chat.push({ from: 'pet', ...r }); S.typing = false; saveChat(); renderChat(); speak(r.text); }, 450 + Math.random() * 500);
 }
 function bubble(m, i) {
   if (m.from === 'me') return `<div style="align-self:flex-end;max-width:78%" class="box" ><div style="background:var(--yellow);border-radius:12px;padding:10px 12px;font-size:15px;font-weight:600;line-height:1.38">${esc(m.text)}</div></div>`;
   const l = m.look ? resolve(m.look) : null, items = (m.items || []).map(byId).filter(Boolean);
   return `<div class="row" style="align-items:flex-end;gap:8px;max-width:94%">${petunia(m.exp || 'feliz', 44)}<div class="box" style="padding:10px 12px;border-radius:4px 14px 14px 14px;flex:1;min-width:0">
     <p style="margin:0;font-size:15px;line-height:1.4;font-weight:500">${esc(m.text)}</p>
-    ${l && l.top ? `<div class="row" style="margin-top:10px;gap:10px;align-items:stretch"><div style="background:var(--blue);border:2px solid #111;border-radius:10px;display:flex;align-items:flex-end;justify-content:center;padding:4px 6px 0">${avatar(l, 0, 150)}</div><div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:0"><div class="row" style="gap:6px;flex-wrap:wrap">${Object.values(l).filter(Boolean).map(it => `<span class="checker" style="width:40px;height:40px;border:2px solid #111;border-radius:7px;display:flex;align-items:center;justify-content:center;overflow:hidden">${thumb(it, 40)}</span>`).join('')}</div><button class="btn y" style="height:40px;font-size:13px" data-a="chatLook" data-i="${i}">Verme así</button>${m.again || m.againItem ? `<button class="btn" style="height:40px;font-size:13px" data-a="chatAgain" data-i="${i}">Otra opción</button>` : ''}</div></div>` : ''}
+    ${l && l.top ? `<div class="row" style="margin-top:10px;gap:10px;align-items:stretch"><div style="background:var(--blue);border:2px solid #111;border-radius:10px;display:flex;align-items:flex-end;justify-content:center;padding:4px 6px 0">${avatar(l, 0, 150)}</div><div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:0"><div class="row" style="gap:6px;flex-wrap:wrap">${Object.values(l).filter(Boolean).map(it => `<span class="checker" style="width:40px;height:40px;border:2px solid #111;border-radius:7px;display:flex;align-items:center;justify-content:center;overflow:hidden">${thumb(it, 40)}</span>`).join('')}</div><button class="btn y" style="height:40px;font-size:13px" data-a="chatLook" data-i="${i}">Verme así</button><button class="btn p" style="height:40px;font-size:13px" data-a="chatLike" data-i="${i}">${m.liked ? 'Te encantó' : 'Me encanta'}</button>${m.again || m.againItem ? `<button class="btn" style="height:40px;font-size:13px" data-a="chatAgain" data-i="${i}">Otra opción</button>` : ''}</div></div>` : ''}
     ${items.length ? `<div style="margin-top:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${items.map(it => `<button ${m.pickable ? `data-a="chatUse" data-id="${it.id}"` : `data-a="item" data-id="${it.id}"`} style="border:2px solid #111;border-radius:10px;background:#fff;padding:4px;text-align:center"><span class="checker" style="height:58px;display:flex;align-items:center;justify-content:center;border-radius:6px;overflow:hidden">${thumb(it, 58)}</span><span style="display:block;font-size:11px;font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(itemName(it))}</span></button>`).join('')}</div>` : ''}
     ${(m.actions || []).map(([a, label]) => `<button class="btn y" style="height:40px;font-size:13px;margin-top:10px" data-a="${a}">${label}</button>`).join('')}
     ${m.quick ? `<div class="chips" style="margin-top:10px">${QUICK.slice(0, 4).map(([q, a]) => `<button class="chip" style="height:34px;font-size:12px" data-a="${a || 'quick'}" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}
@@ -142,7 +152,7 @@ function chatBody() {
 function vChat() {
   return `<div class="screen" style="padding-bottom:calc(env(safe-area-inset-bottom) + 200px)">
   <div class="row between"><div class="row" style="gap:10px">${petunia('saludo', 54)}<div><h1 style="margin:0;font-size:28px;font-weight:900;line-height:1">Petunia</h1><p class="muted" style="margin:3px 0 0;font-size:13px">Tu gatita estilista</p></div></div>
-  <button class="ibtn" data-a="chatClear" aria-label="Borrar conversación">${ic('trash', 20, 2)}</button></div>
+  <div class="row" style="gap:8px"><button class="ibtn" data-a="voice" style="background:${S.settings.voice ? 'var(--yellow)' : '#fff'}" aria-label="${S.settings.voice ? 'Silenciar a Petunia' : 'Que Petunia hable'}">${ic('speaker', 20, 2)}</button><button class="ibtn" data-a="chatClear" aria-label="Borrar conversación">${ic('trash', 20, 2)}</button></div></div>
   <div id="chatlog" style="display:flex;flex-direction:column;gap:14px;margin-top:18px">${chatBody()}</div>
   </div>
   <div style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 88px);width:min(440px,calc(100% - 40px));z-index:19">
