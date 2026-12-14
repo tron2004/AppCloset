@@ -101,16 +101,14 @@ async def main():
                 body = _j.loads(route.request.post_data or '{}'); cl = body.get('closet', [])
                 top = next((c['id'] for c in cl if c['tipo'] == 'blusa'), None); bot = next((c['id'] for c in cl if c['tipo'] == 'falda'), None)
                 await route.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body=_j.dumps({'texto': 'Hola desde la IA', 'animo': 'guino', 'outfit': {'top': top, 'bottom': bot, 'shoes': 'inventado'}}))
-            await pg.route('https://petunia-ia.test/**', fake_ia)
-            await pg.evaluate("S.settings.iaUrl='https://petunia-ia.test/'")
+            await pg.route('https://*.workers.dev/**', fake_ia)  # el Worker de fábrica, simulado
             await pg.fill('#msg', 'cuéntame algo bonito'); await pg.press('#msg', 'Enter'); await pg.clock.run_for(1500); await pg.wait_for_timeout(600)
             last = await pg.evaluate("S.chat[S.chat.length-1]")
             check(last.get('ai') and last['text'] == 'Hola desde la IA' and last['look'] and last['look']['shoes'] is None, 'IA responde y se validan las prendas')
-            await pg.unroute('https://petunia-ia.test/**'); await pg.route('https://petunia-ia.test/**', lambda r: r.abort())
+            await pg.unroute('https://*.workers.dev/**', fake_ia)  # vuelve a quedar bloqueado: simula que la IA falla
             await pg.fill('#msg', 'que me pongo hoy'); await pg.press('#msg', 'Enter'); await pg.clock.run_for(1500); await pg.wait_for_timeout(600)
             last = await pg.evaluate("S.chat[S.chat.length-1]")
             check(not last.get('ai') and last['from'] == 'pet', 'si la IA falla, contesta lo programado')
-            await pg.evaluate("S.settings.iaUrl=''")
             await shot(pg, '03-chat')
             await pg.click('.nav [data-v="looks"]'); await pg.wait_for_timeout(300); await shot(pg, '04-looks')
             await pg.reload(); await pg.clock.run_for(1500); await pg.wait_for_timeout(1000)
