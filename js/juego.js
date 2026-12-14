@@ -5,11 +5,11 @@ const saveGame = () => LS.set('game', S.game);
 const LEVELS = [0, 30, 80, 150, 250, 400, 600, 850, 1150, 1500, 2000];
 const levelOf = xp => { let l = 1; LEVELS.forEach((t, i) => { if (xp >= t) l = i + 1; }); return Math.min(l, LEVELS.length); };
 const ACCS = [
-  { id: 'mono', lvl: 2, name: 'Moño rosa', p: [72, 16, 30, 0] },
-  { id: 'flor', lvl: 3, name: 'Flor en la oreja', p: [24, 22, 24, 0] },
-  { id: 'boina', lvl: 4, name: 'Boina parisina', p: [42, 0, 44, -12] },
-  { id: 'corona', lvl: 5, name: 'Corona de princesa', p: [50, 4, 38, 0] },
-  { id: 'lentes', lvl: 7, name: 'Lentes de sol', p: [50, 22, 56, 0] }
+  { id: 'mono', lvl: 2, name: 'Moño rosa', p: [72, 8, 30, 0] },
+  { id: 'flor', lvl: 3, name: 'Flor en la oreja', p: [24, 14, 24, 0] },
+  { id: 'boina', lvl: 4, name: 'Boina parisina', p: [42, -7, 44, -12] },
+  { id: 'corona', lvl: 5, name: 'Corona de princesa', p: [50, -4, 38, 0] },
+  { id: 'lentes', lvl: 7, name: 'Lentes de sol', p: [50, 33, 58, 0] }
 ];
 const accNow = () => { const lv = levelOf(S.game.xp), own = ACCS.filter(a => a.lvl <= lv); if (S.game.acc === 'none') return null; if (S.game.acc && S.game.acc !== 'auto') return own.find(a => a.id === S.game.acc) || null; return own.filter(a => a.id !== 'lentes').pop() || null; };
 const _petunia = petunia;
