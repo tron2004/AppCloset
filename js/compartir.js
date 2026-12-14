@@ -20,7 +20,7 @@ function clipFill(x, kind, it, ox, oy, W, H) {
 }
 async function drawAvatar(x, look, ox, oy, H, acc) {
   const W = H * 0.4255, t = look.top, dress = t && t.cat === 'vestidos';
-  const hi = HAIR_IMG(hairNow()), ps = accPieces(acc);
+  const hi = avSprite(acc), ps = accPieces(acc);
   x.drawImage(await loadImg(hi.base), ox, oy + hi.top * H, W, H * hi.k);
   const layers = [];
   if (!dress && look.bottom) layers.push([look.bottom.cat === 'faldas' ? 'skirt' : 'pants', look.bottom]);
@@ -31,7 +31,7 @@ async function drawAvatar(x, look, ox, oy, H, acc) {
     if (hasCut(it)) { const im = await loadImg(imgUrl(it)); const [l, tp, w, h] = fitRect(k, im.width, im.height, W, H); x.drawImage(im, ox + l, oy + tp, w, h); }
     else clipFill(x, k, it, ox, oy, W, H);
   }
-  if (t || look.coat) x.drawImage(await loadImg(hi.front), ox, oy + hi.top * H, W, H * hi.k);
+  if (t || look.coat || look.bottom) x.drawImage(await loadImg(hi.front), ox, oy + hi.top * H, W, H * hi.k);
   const piece = async p => { try { const im = await loadImg(p.src), w = p.w / 400 * W, h = w * im.height / im.width, px = ox + (p.x - p.w / 2) / 400 * W, py = oy + p.y / 940 * H; if (p.rot) { x.save(); x.translate(px + w / 2, py + h / 2); x.rotate(p.rot * Math.PI / 180); x.drawImage(im, -w / 2, -h / 2, w, h); x.restore(); } else x.drawImage(im, px, py, w, h); } catch (e) {} };
   for (const p of ps.filter(p => !p.front)) await piece(p);
   if (look.bag) { if (hasCut(look.bag)) { const im = await loadImg(imgUrl(look.bag)); const [l, tp, w, h] = fitRect('bag', im.width, im.height, W, H); x.drawImage(im, ox + l, oy + tp, w, h); } else clipFill(x, 'bag', look.bag, ox, oy, W, H); }

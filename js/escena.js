@@ -4,67 +4,51 @@
 const HAIRS = [['suelto', 'Suelto'], ['coleta', 'Coleta'], ['chongo', 'Chongo']];
 const hairNow = () => HAIRS.some(h => h[0] === S.settings.hair) ? S.settings.hair : 'suelto';
 /* ajuste vertical por peinado: [cabeza, cuello] */
-const HAIR_DY = { suelto: [0, 0], coleta: [-10, -4], chongo: [-28, -16] };
 /* los sprites de coleta y chongo tienen 80 px extra arriba (200x550 contra 200x470) */
 const HAIR_IMG = hair => hair === 'suelto'
   ? { base: 'avatar/base.png', front: 'avatar/hair.png', top: 0, k: 1 }
   : { base: `avatar/base-${hair}.png`, front: `avatar/hair-${hair}.png`, top: -80 / 470, k: 550 / 470 };
 
+/* Cada accesorio es un sprite completo de Fer con el accesorio puesto (avatar/fer/<id>.png),
+   más una capa "-front" con cabello y accesorio que va encima de la ropa. Uno a la vez. */
 const AV_ACC = [
-  { id: 'lentes', name: 'Lentes de sol', src: 'lentes-sol', x: 197, y: 122, w: 184, part: 'head', z: 4 },
-  { id: 'sombrero', name: 'Sombrero', src: 'sombrero', x: 197, y: -50, w: 340, part: 'head', z: 5, hat: true },
-  { id: 'boina', name: 'Boina', src: 'boina', x: 180, y: -40, w: 250, part: 'head', z: 5, hat: true },
-  { id: 'gorro', name: 'Gorro', src: 'gorro', x: 197, y: -110, w: 215, part: 'head', z: 5, hat: true },
-  { id: 'diadema', name: 'Diadema', src: 'diadema', x: 197, y: 18, w: 205, part: 'head', z: 5, hat: true },
-  { id: 'aretes', name: 'Aretes de perla', src: 'perla', parts: [[130, 184, 15], [266, 184, 15]], part: 'head', z: 3 },
-  { id: 'collar', name: 'Collar', src: 'collar', x: 197, y: 250, w: 112, part: 'neck', z: 1 },
-  { id: 'bufanda', name: 'Bufanda', src: 'bufanda', x: 206, y: 232, w: 172, part: 'neck', z: 2 },
-  { id: 'paraguas', name: 'Paraguas', src: 'paraguas', x: 60, y: 580, w: 60, part: 'body', z: 7, rot: 180 }
+  { id: 'lentes', name: 'Lentes de sol' }, { id: 'sombrero', name: 'Sombrero' }, { id: 'boina', name: 'Boina' },
+  { id: 'gorro', name: 'Gorro' }, { id: 'diadema', name: 'Diadema' }, { id: 'aretes', name: 'Aretes de perla' },
+  { id: 'collar', name: 'Collar' }, { id: 'bufanda', name: 'Bufanda' }, { id: 'paraguas', name: 'Paraguas' }
 ];
-const GLASS_ACC = { id: 'lentes-ver', src: 'lentes', x: 197, y: 120, w: 176, part: 'head', z: 3.5 };
-
-/* lista de piezas a dibujar (sirve para HTML y para el canvas de compartir) */
-function accPieces(acc, hair = hairNow()) {
-  const dy = HAIR_DY[hair] || [0, 0], list = AV_ACC.filter(a => (acc || []).includes(a.id));
-  if (S.settings.glasses && !list.some(a => a.id === 'lentes')) list.push(GLASS_ACC);
-  const out = [];
-  list.sort((a, b) => a.z - b.z).forEach(a => {
-    const off = a.part === 'head' ? dy[0] : a.part === 'neck' ? dy[1] : 0;
-    (a.parts || [[a.x, a.y, a.w]]).forEach(([x, y, w]) => out.push({ src: `avatar/acc/${a.src}.png`, x, y: y + off, w, rot: a.rot || 0, front: a.z >= 7 }));
-  });
-  return out;
+const accOne = acc => (acc || []).find(id => AV_ACC.some(a => a.id === id)) || null;
+/* qué sprite usar: accesorio > peinado > lentes de ver > base */
+function avSprite(acc) {
+  const id = accOne(acc), hair = hairNow();
+  if (!id && hair !== 'suelto') return HAIR_IMG(hair);
+  const n = id || (S.settings.glasses ? 'lentes-ver' : 'base');
+  return { base: `avatar/fer/${n}.png`, front: `avatar/fer/${n}-front.png`, top: -80 / 470, k: 550 / 470 };
 }
-const pieceHtml = p => `<img src="${p.src}" alt="" style="position:absolute;left:${((p.x - p.w / 2) / 4).toFixed(2)}%;top:${(p.y / 9.4).toFixed(2)}%;width:${(p.w / 4).toFixed(2)}%;height:auto${p.rot ? `;transform:rotate(${p.rot}deg)` : ''}">`;
+const accPieces = () => [];
 const hairBaseHtml = (src, hi) => hi.top ? `<img src="${src}" alt="" class="avb" style="top:${(hi.top * 100).toFixed(3)}%;height:${(hi.k * 100).toFixed(3)}%;bottom:auto">` : `<img src="${src}" alt="" class="avb">`;
 
 avatar = function (look, w, h = 264, acc) {
-  const t = look.top, dress = t && t.cat === 'vestidos', hi = HAIR_IMG(hairNow()), ps = accPieces(acc);
+  const t = look.top, dress = t && t.cat === 'vestidos', hi = avSprite(acc);
   let s = `<div class="av" style="width:${Math.round(h * 0.4255)}px;height:${h}px" role="img" aria-label="Avatar de Fery con el outfit">${hairBaseHtml(hi.base, hi)}`;
   if (!dress && look.bottom) s += layer(look.bottom.cat === 'faldas' ? 'skirt' : 'pants', look.bottom);
   if (look.shoes) s += layer('shoes', look.shoes);
   if (t) s += layer(dress ? 'dress' : 'top', t);
   if (look.coat) s += layer('coat', look.coat);
-  if (t || look.coat) s += hairBaseHtml(hi.front, hi);
-  s += ps.filter(p => !p.front).map(pieceHtml).join('');
+  if (t || look.coat || look.bottom) s += hairBaseHtml(hi.front, hi);
   if (look.bag) s += layer('bag', look.bag);
-  s += ps.filter(p => p.front).map(pieceHtml).join('');
   return s + '</div>';
 };
-/* un solo sombrero a la vez */
+/* un accesorio a la vez; tocar el mismo lo quita */
 function toggleAcc(list, id) {
-  const k = list.indexOf(id);
-  if (k >= 0) { list.splice(k, 1); return list; }
-  const a = AV_ACC.find(x => x.id === id);
-  if (a && a.hat) AV_ACC.filter(x => x.hat).forEach(x => { const j = list.indexOf(x.id); if (j >= 0) list.splice(j, 1); });
-  list.push(id); return list;
+  const on = list.includes(id); list.length = 0; if (!on) list.push(id); return list;
 }
 function autoAcc() {
-  const b = band(), w = S.weather, h = new Date().getHours(), out = [];
-  if (rainy()) out.push('paraguas');
-  else if (b === 'calor' && w && w.code <= 2 && h >= 8 && h < 18) out.push('lentes', ...(Math.random() < 0.4 ? ['sombrero'] : []));
-  if (b === 'frio') out.push(...(Math.random() < 0.5 ? ['bufanda'] : []), ...(Math.random() < 0.4 ? ['gorro'] : []));
-  if (S.occ === 'evento' || S.occ === 'cita') out.push('collar', 'aretes');
-  return out;
+  const b = band(), w = S.weather, h = new Date().getHours(), r = Math.random();
+  if (rainy()) return ['paraguas'];
+  if (b === 'calor' && w && w.code <= 2 && h >= 8 && h < 18) return [r < 0.6 ? 'lentes' : 'sombrero'];
+  if (b === 'frio') return r < 0.5 ? ['bufanda'] : r < 0.8 ? ['gorro'] : [];
+  if (S.occ === 'evento' || S.occ === 'cita') return [r < 0.5 ? 'collar' : 'aretes'];
+  return [];
 }
 /* ====== Escenas ====== */
 function sceneKind() {
