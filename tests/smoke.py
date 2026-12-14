@@ -29,6 +29,10 @@ async def main():
             await pg.route('https://esm.sh/**', lambda r: r.fulfill(status=200, content_type='application/javascript', headers={'Access-Control-Allow-Origin': '*'}, body=FAKE_BG))
             await pg.route('https://api.open-meteo.com/**', lambda r: r.fulfill(status=200, content_type='application/json', body='{"current":{"temperature_2m":14,"weather_code":3},"daily":{"time":[],"temperature_2m_max":[],"temperature_2m_min":[],"weather_code":[]}}'))
             await pg.clock.install(time=datetime.datetime(2027, 1, 22, 9, 0, 0))
+            celebs = []
+            async def dismiss(loc):
+                celebs.append(1); await loc.click()
+            await pg.add_locator_handler(pg.locator('[data-a="celebrated"]'), dismiss)
             await pg.goto(f'http://localhost:{PORT}/'); await pg.clock.run_for(1500)
             await pg.wait_for_selector('h1', timeout=8000); check(await pg.locator('h1').count() > 0, 'Inicio carga')
             for f, cat, brand in [('blusa.jpg', 'blusas', 'Zara'), ('pantalon.jpg', 'pantalones', 'Mango'), ('zapatos.jpg', 'zapatos', 'Massimo Dutti'), ('abrigo.jpg', 'abrigos', 'Zara'), ('falda.jpg', 'faldas', 'Mango')]:
@@ -65,6 +69,11 @@ async def main():
             await shot(pg, '06-semana')
             for extra in os.environ.get('EXTRA_STEPS', '').split(';'):
                 if extra: await pg.evaluate(extra)
+            await pg.click('.nav [data-v="inicio"]'); await pg.click('[data-a="go"][data-v="logros"]'); await pg.wait_for_timeout(400)
+            xp = await pg.evaluate("S.game.xp"); check(xp > 50, f'XP acumulada ({xp})')
+            check(await pg.evaluate("!!S.game.unlocked.primera"), 'logro Primera prenda desbloqueado')
+            check(len(celebs) > 0, f'celebraciones mostradas ({len(celebs)})')
+            await shot(pg, '09-logros')
             await pg.click('.nav [data-v="chat"]'); await pg.wait_for_timeout(300)
             for q in ['hola', 'que me pongo para una cena', 'que combina con mi blusa rosa', 'arma mi maleta para 3 dias']:
                 await pg.fill('#msg', q); await pg.press('#msg', 'Enter'); await pg.clock.run_for(1500); await pg.wait_for_timeout(200)

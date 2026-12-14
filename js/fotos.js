@@ -70,7 +70,7 @@ async function saveItem() {
   if (a.useCut && a.cut) { const cv = await loadBitmap(a.cut, 700); blob = await toBlob(cv); }
   else { const cv = await loadBitmap(a.src, 700); blob = await toBlob(cv, 'image/jpeg', 0.85); }
   const it = { id: uid(), cat: a.cat, color: a.color, brand: (a.brand || '').trim(), clima: a.clima, occ: a.occ || [], img: blob, created: Date.now() };
-  await DB.put('items', it); S.items.push(it); S.today = null;
+  await DB.put('items', it); S.items.push(it); S.today = null; addXP(10, 'prenda');
   toast('¡Guardada! Petunia ya la conoce.');
   S.cat = it.cat; S.fColor = S.fBrand = null; S.add = null; go('cat');
 }

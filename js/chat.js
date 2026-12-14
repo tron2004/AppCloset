@@ -81,6 +81,7 @@ function petReply(raw) {
     const b = hasAny(t, ['playa', 'calor', 'cancun', 'vallarta', 'mar']) ? 'calor' : hasAny(t, ['frio', 'nieve', 'montana', 'bosque', 'mazamitla']) ? 'frio' : band();
     const by = (s, k) => { const a = S.items.filter(i => slotOf(i) === s && compat(i, b)).sort(() => Math.random() - 0.5); return a.slice(0, k); };
     const sel = [...by('top', Math.ceil(days * 0.8)), ...by('bottom', Math.ceil(days / 2)), ...(b === 'frio' ? by('coat', 1) : []), ...by('shoes', 2), ...by('bag', 1)];
+    bump('maleta'); setTimeout(checkGame, 1200);
     return { exp: 'emocionada', text: `¡Viaje! Para ${days} ${days === 1 ? 'día' : 'días'}${b === 'calor' ? ' con calor' : b === 'frio' ? ' con frío' : ''} te empaco esto (${sel.length} prendas que se combinan entre sí):`, items: sel.map(i => i.id) };
   }
   if (hasAny(t, ['no uso', 'no me pongo', 'olvid', 'menos uso', 'nunca uso', 'no he usado', 'abandon'])) {
@@ -131,7 +132,7 @@ S.chat = LS.get('chat', []);
 const saveChat = () => LS.set('chat', S.chat.slice(-40));
 function sendChat(text) {
   if (!text.trim()) return;
-  S.chat.push({ from: 'me', text: text.trim() }); S.typing = true; saveChat(); renderChat();
+  S.chat.push({ from: 'me', text: text.trim() }); S.typing = true; saveChat(); renderChat(); bump('chat');
   setTimeout(() => { const r = petReply(text); S.chat.push({ from: 'pet', ...r }); S.typing = false; saveChat(); renderChat(); speak(r.text); }, 450 + Math.random() * 500);
 }
 function bubble(m, i) {

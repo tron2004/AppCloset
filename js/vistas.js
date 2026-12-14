@@ -11,6 +11,7 @@ function vInicio() {
     <button class="ibtn" data-a="go" data-v="ajustes" aria-label="Ajustes">${ic('gear', 22, 2)}</button>
     <div class="row">
       <span class="box row" style="height:48px;padding:0 12px;gap:6px;background:var(--blue);box-shadow:3px 3px 0 #111;font-weight:800">${ic(wIcon(), 18)}${S.weather ? S.weather.t + '°' : season()}</span>
+      <button class="ibtn" data-a="go" data-v="logros" aria-label="Logros" style="background:var(--yellow);position:relative">${ic('trophy', 22, 2)}<span style="position:absolute;top:-8px;right:-8px;background:#111;color:#fff;border-radius:10px;font-size:11px;font-weight:800;padding:2px 6px">${typeof levelOf === 'function' ? levelOf(S.game.xp) : 1}</span></button>
       <button class="ibtn" data-a="go" data-v="closet" data-focus="1" aria-label="Buscar">${ic('search', 20)}</button>
     </div>
   </div>

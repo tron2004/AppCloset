@@ -35,10 +35,10 @@ const seenKey = () => 'sorp-' + todayStr();
 function maybeSurprise() { const sp = todaySurprise(); if (sp && (FORCE_SORP || !LS.get(seenKey(), false)) && !S.surp) { S.surp = sp; render(); } }
 fetch('sorpresas.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => { if (j) S.sorp = { ...SORP_DEFAULT, ...j }; }).catch(() => {}).finally(() => maybeSurprise());
 
-const VIEWS = { inicio: vInicio, closet: vCloset, cat: vCat, armar: vArmar, looks: vLooks, ajustes: vAjustes, add: vAdd, chat: vChat };
+const VIEWS = { logros: () => vLogros(), inicio: vInicio, closet: vCloset, cat: vCat, armar: vArmar, looks: vLooks, ajustes: vAjustes, add: vAdd, chat: vChat };
 function render() {
   const y = S.keepScroll ? window.scrollY : 0;
-  app.innerHTML = VIEWS[S.view]() + (S.view === 'add' ? '' : nav()) + (S.sheet ? sheetItem(byId(S.sheet)) : '') + (S.pick ? sheetPick() : '') + (S.surp ? surpriseOverlay(S.surp) : '') + (S.day ? sheetDay(S.day) : '') + (S.selfie ? sheetSelfie(S.selfie) : '') + (S.shareImg ? sheetShare() : '');
+  app.innerHTML = VIEWS[S.view]() + (S.view === 'add' ? '' : nav()) + (S.sheet ? sheetItem(byId(S.sheet)) : '') + (S.pick ? sheetPick() : '') + (S.surp ? surpriseOverlay(S.surp) : '') + (S.day ? sheetDay(S.day) : '') + (S.selfie ? sheetSelfie(S.selfie) : '') + (S.shareImg ? sheetShare() : '') + (S.celebrate ? sheetCelebrate(S.celebrate) : '');
   window.scrollTo(0, S.view === 'chat' ? document.body.scrollHeight : y); S.keepScroll = false;
 }
 function go(v) { S.view = v; S.sheet = null; render(); }
