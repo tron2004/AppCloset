@@ -51,7 +51,7 @@ const OCCS = [['casual','Casual','#9CC3EC'],['cita','Cita','#FF8FB1'],['trabajo'
 
 /* ====== Petunia ====== */
 /* Dirección del Worker de Petunia IA que viene de fábrica (la clave de Gemini NO va aquí, vive en Cloudflare) */
-const IA_URL_DEFAULT = '';
+const IA_URL_DEFAULT = 'https://petunia-ia.mario-ramlop2004.workers.dev';
 const iaUrl = () => (S.settings && S.settings.iaUrl) || IA_URL_DEFAULT;
 const PET_FILE = { wow: 'sorprendida' };
 /* Disfraz de temporada: Navidad del 1 de dic al 6 de enero (Reyes) y Halloween del 1 de oct al 2 de nov */
