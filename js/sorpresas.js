@@ -38,7 +38,11 @@ fetch('sorpresas.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null)
 const VIEWS = { stats: () => vStats(), compra: () => vCompra(), inspo: () => vInspo(), logros: () => vLogros(), inicio: vInicio, closet: vCloset, cat: vCat, armar: vArmar, looks: vLooks, ajustes: vAjustes, add: vAdd, chat: vChat };
 function render() {
   const y = S.keepScroll ? window.scrollY : 0;
+  /* las filas que se deslizan de lado (chips) conservan su posición si seguimos en la misma vista */
+  const sx = S.keepScroll && render.view === S.view ? [...app.querySelectorAll('.scrollx')].map(e => e.scrollLeft) : [];
+  render.view = S.view;
   app.innerHTML = VIEWS[S.view]() + (S.view === 'add' ? '' : nav()) + (S.sheet ? sheetItem(byId(S.sheet)) : '') + (S.pick ? sheetPick() : '') + (S.surp ? surpriseOverlay(S.surp) : '') + (S.day ? sheetDay(S.day) : '') + (S.selfie ? sheetSelfie(S.selfie) : '') + (S.shareImg ? sheetShare() : '') + (S.celebrate ? sheetCelebrate(S.celebrate) : '');
+  if (sx.length) app.querySelectorAll('.scrollx').forEach((e, i) => { if (sx[i]) e.scrollLeft = sx[i]; });
   window.scrollTo(0, S.view === 'chat' ? document.body.scrollHeight : y); S.keepScroll = false;
 }
 function go(v) { S.view = v; S.sheet = null; render(); }

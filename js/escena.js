@@ -11,7 +11,7 @@ const avSprite = () => { const h = hairNow(); return { base: `avatar/fer/${h ===
 /* Cada accesorio es una capa recortada de un sprite de Fer con ese accesorio puesto.
    g: grupo exclusivo (solo uno por grupo). part: dónde se ajusta en coleta/chongo. soloSuelto: dibujado sobre el cabello suelto. */
 const AV_ACC = [
-  { id: 'lentes', name: 'Lentes de sol', g: 'ojos', part: 'head', z: 4 },
+  { id: 'lentes', name: 'Lentes de sol', g: 'ojos', part: 'head', z: 6 },
   { id: 'sombrero', name: 'Sombrero', g: 'cabeza', part: 'head', z: 5, soloSuelto: true },
   { id: 'boina', name: 'Boina', g: 'cabeza', part: 'head', z: 5, soloSuelto: true },
   { id: 'gorro', name: 'Gorro', g: 'cabeza', part: 'head', z: 5, soloSuelto: true },
@@ -24,15 +24,15 @@ const AV_ACC = [
 /* ajuste de las capas en otros peinados: [dx, dy, escala] en px del marco, con su punto de giro */
 const HAIR_FIT = {
   suelto: {},
-  coleta: { head: [-6, -38, 1.04], neck: [-2, -28, 1] },
-  chongo: { head: [-5, -56, 1.12], neck: [-3, -44, 1.06] }
+  coleta: { head: [0, 0, 0.94], neck: [0, 0, 0.94] },
+  chongo: { head: [0, 0, 0.92], neck: [0, 0, 0.92] }
 };
-const PIVOT = { head: [200, 330], neck: [200, 460], body: [200, 700] };
+const PIVOT = { head: [200, 330], neck: [200, 330], body: [200, 700] }; /* los peinados están alineados por ojos y pies */
 const accAllowed = (a, hair = hairNow()) => !a.soloSuelto || hair === 'suelto';
 function accLayers(acc) {
   const hair = hairNow(), fit = HAIR_FIT[hair] || {};
   const list = AV_ACC.filter(a => (acc || []).includes(a.id) && accAllowed(a, hair)).map(a => ({ ...a, src: `avatar/fer/acc-${a.id}.png` }));
-  if (S.settings.glasses && !list.some(a => a.g === 'ojos')) list.push({ id: 'lentes-ver', part: 'head', z: 4, src: 'avatar/fer/acc-lentes-ver.png' });
+  if (S.settings.glasses && !list.some(a => a.g === 'ojos')) list.push({ id: 'lentes-ver', part: 'head', z: 6, src: 'avatar/fer/acc-lentes-ver.png' });
   return list.sort((x, y) => x.z - y.z).map(a => {
     const [dx, dy, s] = fit[a.part] || [0, 0, 1], [px, py] = PIVOT[a.part];
     return { src: a.src, dx, dy, s, px, py, front: a.z >= 7 };
