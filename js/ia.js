@@ -1,7 +1,7 @@
 'use strict';
 /* ====== Petunia con IA (Gemini vía Cloudflare Worker) con respaldo programado ====== */
 const STRUCTURED = ['maleta', 'viaje', 'vacacion', 'empacar', 'no uso', 'no me pongo', 'olvid', 'menos uso', 'nunca uso', 'no he usado', 'mas uso', 'favorit', 'cuantas', 'que tengo', 'mi closet', 'cuanta ropa', 'resumen'];
-const iaOn = () => !!(S.settings.iaUrl && navigator.onLine !== false);
+const iaOn = () => !!(iaUrl() && navigator.onLine !== false);
 function iaPayload(mensaje) {
   const w = S.weather;
   return {
@@ -16,7 +16,7 @@ function iaPayload(mensaje) {
 async function iaAsk(mensaje, ms = 20000) {
   const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms);
   try {
-    const r = await fetch(S.settings.iaUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(iaPayload(mensaje)), signal: ctl.signal });
+    const r = await fetch(iaUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(iaPayload(mensaje)), signal: ctl.signal });
     if (!r.ok) { let det = ''; try { const ej = await r.json(); det = ej.detalle || ej.error || ''; } catch (_) {} throw new Error('http ' + r.status + (det ? ': ' + det : '')); }
     const j = await r.json(); if (!j.texto) throw new Error('vacío');
     let look = null;
@@ -45,7 +45,7 @@ async function iaTest() {
   catch (e) {
     const net = /failed to fetch|load failed|networkerror/i.test(e.message);
     let vivo = null;  /* ¿el Worker contesta a una visita simple? así sabemos si el problema es la dirección o el código */
-    if (net) { try { const g = await fetch(S.settings.iaUrl.split('?')[0], { method: 'GET' }); vivo = g.ok ? await g.json() : null; } catch (_) { vivo = null; } }
+    if (net) { try { const g = await fetch(iaUrl().split('?')[0], { method: 'GET' }); vivo = g.ok ? await g.json() : null; } catch (_) { vivo = null; } }
     if (net && vivo && vivo.ok) { if (el) el.textContent = vivo.clave === false ? 'El Worker contesta, pero no tiene el secreto GEMINI_KEY.' : 'El Worker contesta, pero falló al hablar con Gemini. Abre su dirección con ?probar=1 y mándale el resultado a Mario.'; return; }
     const fuera = !/github\.io$/.test(location.hostname);
     if (el) el.textContent = net
