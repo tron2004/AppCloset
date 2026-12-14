@@ -20,7 +20,8 @@ function clipFill(x, kind, it, ox, oy, W, H) {
 }
 async function drawAvatar(x, look, ox, oy, H, acc) {
   const W = H * 0.4255, t = look.top, dress = t && t.cat === 'vestidos';
-  x.drawImage(await loadImg('avatar/base.png'), ox, oy, W, H);
+  const hi = HAIR_IMG(hairNow()), ps = accPieces(acc);
+  x.drawImage(await loadImg(hi.base), ox, oy + hi.top * H, W, H * hi.k);
   const layers = [];
   if (!dress && look.bottom) layers.push([look.bottom.cat === 'faldas' ? 'skirt' : 'pants', look.bottom]);
   if (look.shoes) layers.push(['shoes', look.shoes]);
@@ -30,9 +31,11 @@ async function drawAvatar(x, look, ox, oy, H, acc) {
     if (hasCut(it)) { const im = await loadImg(imgUrl(it)); const [l, tp, w, h] = fitRect(k, im.width, im.height, W, H); x.drawImage(im, ox + l, oy + tp, w, h); }
     else clipFill(x, k, it, ox, oy, W, H);
   }
-  if (t || look.coat) x.drawImage(await loadImg('avatar/hair.png'), ox, oy, W, H);
-  if (acc && acc.length && typeof accSvg === 'function') { const svg = accSvg(acc).replace('<svg class="avb"', `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(W)}" height="${Math.round(H)}"`); const u = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); try { x.drawImage(await loadImg(u), ox, oy, W, H); } catch (e) {} URL.revokeObjectURL(u); }
+  if (t || look.coat) x.drawImage(await loadImg(hi.front), ox, oy + hi.top * H, W, H * hi.k);
+  const piece = async p => { try { const im = await loadImg(p.src), w = p.w / 400 * W, h = w * im.height / im.width, px = ox + (p.x - p.w / 2) / 400 * W, py = oy + p.y / 940 * H; if (p.rot) { x.save(); x.translate(px + w / 2, py + h / 2); x.rotate(p.rot * Math.PI / 180); x.drawImage(im, -w / 2, -h / 2, w, h); x.restore(); } else x.drawImage(im, px, py, w, h); } catch (e) {} };
+  for (const p of ps.filter(p => !p.front)) await piece(p);
   if (look.bag) { if (hasCut(look.bag)) { const im = await loadImg(imgUrl(look.bag)); const [l, tp, w, h] = fitRect('bag', im.width, im.height, W, H); x.drawImage(im, ox + l, oy + tp, w, h); } else clipFill(x, 'bag', look.bag, ox, oy, W, H); }
+  for (const p of ps.filter(p => p.front)) await piece(p);
 }
 function wrapText(x, text, maxW) { const words = text.split(' '), lines = []; let cur = ''; for (const w of words) { const t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; } if (cur) lines.push(cur); return lines; }
 async function lookImage(lookIds, occ, opts = {}) {

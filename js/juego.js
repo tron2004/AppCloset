@@ -5,18 +5,18 @@ const saveGame = () => LS.set('game', S.game);
 const LEVELS = [0, 30, 80, 150, 250, 400, 600, 850, 1150, 1500, 2000];
 const levelOf = xp => { let l = 1; LEVELS.forEach((t, i) => { if (xp >= t) l = i + 1; }); return Math.min(l, LEVELS.length); };
 const ACCS = [
-  { id: 'mono', lvl: 2, name: 'Moño rosa', svg: '<g transform="translate(70 22)"><path d="M0 0 L-11 -8 L-11 8Z M0 0 L11 -8 L11 8Z" fill="#FF8FB1" stroke="#5A2A35" stroke-width="2.2" stroke-linejoin="round"/><circle r="3.6" fill="#FF6F91" stroke="#5A2A35" stroke-width="2"/></g>' },
-  { id: 'flor', lvl: 3, name: 'Flor en la oreja', svg: '<g transform="translate(28 26)">' + [0, 72, 144, 216, 288].map(a => `<ellipse cx="${(6 * Math.cos(a * Math.PI / 180)).toFixed(1)}" cy="${(6 * Math.sin(a * Math.PI / 180)).toFixed(1)}" rx="5" ry="4" fill="#C79BF2" stroke="#5A2A35" stroke-width="1.6"/>`).join('') + '<circle r="3.2" fill="#FFD84D" stroke="#5A2A35" stroke-width="1.6"/></g>' },
-  { id: 'boina', lvl: 4, name: 'Boina parisina', svg: '<g transform="translate(38 17) rotate(-14)"><ellipse rx="19" ry="7.5" fill="#C2333D" stroke="#5A2A35" stroke-width="2.2"/><path d="M-2 -7 l2 -6 l2 6" fill="#C2333D" stroke="#5A2A35" stroke-width="1.8"/></g>' },
-  { id: 'corona', lvl: 5, name: 'Corona de princesa', svg: '<g transform="translate(50 13)"><path d="M-14 6 L-14 -6 L-7 1 L0 -9 L7 1 L14 -6 L14 6 Z" fill="#FFD84D" stroke="#5A2A35" stroke-width="2.2" stroke-linejoin="round"/><circle cy="2" r="2.4" fill="#FF6F91" stroke="#5A2A35" stroke-width="1.2"/></g>' },
-  { id: 'lentes', lvl: 7, name: 'Lentes de sol', svg: '<g transform="translate(50 47)" opacity=".92"><path d="M-25 -5 h20 v8 a7 7 0 0 1 -14 4 l-6 -8Z M25 -5 h-20 v8 a7 7 0 0 0 14 4 l6 -8Z" fill="#1E1E22" stroke="#5A2A35" stroke-width="1.6"/><path d="M-5 -3 h10" stroke="#1E1E22" stroke-width="2.4"/></g>' }
+  { id: 'mono', lvl: 2, name: 'Moño rosa', p: [72, 16, 30, 0] },
+  { id: 'flor', lvl: 3, name: 'Flor en la oreja', p: [24, 22, 24, 0] },
+  { id: 'boina', lvl: 4, name: 'Boina parisina', p: [42, 0, 44, -12] },
+  { id: 'corona', lvl: 5, name: 'Corona de princesa', p: [50, 4, 38, 0] },
+  { id: 'lentes', lvl: 7, name: 'Lentes de sol', p: [50, 22, 56, 0] }
 ];
 const accNow = () => { const lv = levelOf(S.game.xp), own = ACCS.filter(a => a.lvl <= lv); if (S.game.acc === 'none') return null; if (S.game.acc && S.game.acc !== 'auto') return own.find(a => a.id === S.game.acc) || null; return own.filter(a => a.id !== 'lentes').pop() || null; };
 const _petunia = petunia;
 petunia = (exp = 'feliz', s = 64) => {
   const acc = exp === 'aniversario' ? null : accNow();
   if (!acc) return _petunia(exp, s);
-  return `<span style="position:relative;display:inline-flex;flex-shrink:0;width:${s}px;height:${s}px">${_petunia(exp, s)}<svg viewBox="0 0 100 100" width="${s}" height="${s}" style="position:absolute;inset:0" aria-hidden="true">${acc.svg}</svg></span>`;
+  return `<span style="position:relative;display:inline-flex;flex-shrink:0;width:${s}px;height:${s}px">${_petunia(exp, s)}<img src="petunia/acc/${acc.id}.png" alt="" style="position:absolute;left:${acc.p[0] - acc.p[2] / 2}%;top:${acc.p[1]}%;width:${acc.p[2]}%;height:auto${acc.p[3] ? `;transform:rotate(${acc.p[3]}deg)` : ''};pointer-events:none"></span>`;
 };
 function bump(k, n = 1) { S.game.c[k] = (S.game.c[k] || 0) + n; const wk = weekKey(); S.game.c[wk + ':' + k] = (S.game.c[wk + ':' + k] || 0) + n; saveGame(); }
 function addXP(n, why) {
