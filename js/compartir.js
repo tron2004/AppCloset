@@ -28,7 +28,8 @@ async function drawAvatar(x, look, ox, oy, H, acc) {
   if (t) layers.push([dress ? 'dress' : 'top', t]);
   if (look.coat) layers.push(['coat', look.coat]);
   for (const [k, it] of layers) {
-    if (hasCut(it)) { const im = await loadImg(imgUrl(it)); const [l, tp, w, h] = fitRect(k, im.width, im.height, W, H); x.drawImage(im, ox + l, oy + tp, w, h); }
+    if (it.dig) x.drawImage(await loadImg(it.dig), ox, fy, W, fh);
+    else if (hasCut(it)) { const im = await loadImg(imgUrl(it)); const [l, tp, w, h] = fitRect(k, im.width, im.height, W, H); x.drawImage(im, ox + l, oy + tp, w, h); }
     else clipFill(x, k, it, ox, oy, W, H);
   }
   if (t || look.coat || look.bottom) x.drawImage(await loadImg(hi.front), ox, fy, W, fh);

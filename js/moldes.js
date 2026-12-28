@@ -1,0 +1,80 @@
+'use strict';
+/* ====== Prenda digital: el molde (moldes/*.png, en grises) se tiñe con el color de la foto y recibe su estampado ====== */
+const TORSO = [55, 228, 88, 133]; /* x, y, ancho y alto del torso en el molde de 200x550 */
+const TONOS = [0, 90, 130, 180, 255]; /* contorno, pliegue, sombra, tela y brillo */
+const mediana = a => a.sort((x, y) => x - y)[a.length >> 1];
+const rampa = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a)));
+const lienzo = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const puedeMolde = o => ['blusas', 'sueteres'].includes(o.cat) && (o.img || o.cut)?.type === 'image/png';
+
+/* o: prenda guardada o la que se está agregando. Llena o.molde (manga, cuello, liso, foto) y o.dig (imagen lista para el avatar) */
+async function vestir(o) {
+  if (!puedeMolde(o)) { o.dig = null; return; }
+  const cv = await loadBitmap(o.img || o.cut, 700), { width: w, height: h } = cv, x = cv.getContext('2d'), p = x.getImageData(0, 0, w, h).data;
+  /* dónde está la prenda: se ignoran las filas casi vacías (gancho, restos del fondo) */
+  const filas = Array.from({ length: h }, (_, y) => { let n = 0, a = -1, b = 0; for (let i = 0; i < w; i++) if (p[(y * w + i) * 4 + 3] > 200) { n++; if (a < 0) a = i; b = i; } return [n, a, b]; });
+  const min = Math.max(...filas.map(f => f[0])) / 4, y0 = filas.findIndex(f => f[0] > min), y1 = h - 1 - [...filas].reverse().findIndex(f => f[0] > min);
+  const abajo = filas.slice(y0 + (y1 - y0) * 0.55 | 0, y0 + (y1 - y0) * 0.85 | 0), lleno = filas.slice(y0, y1);
+  let a = mediana(abajo.map(f => f[1])), b = mediana(abajo.map(f => f[2]));
+  const izq = Math.min(...lleno.map(f => f[1])), der = Math.max(...lleno.map(f => f[2])), pegadas = (b - a) / (der - izq) > 0.86; /* mangas largas colgando a los lados */
+  if (!o.molde) o.molde = { manga: pegadas || (der - izq) / (y1 - y0) > 1.4 ? 'larga' : 'corta', cuello: 'redondo' };
+  const m = o.molde; if (m.foto) { o.dig = null; return; }
+  if (pegadas) { const q = (b - a) * 0.13; a += q; b -= q; }
+  const tw = b - a, th = y1 - y0;
+  /* color de la tela; lo blanco sale gris en las fotos y se corrige */
+  const c = [[], [], []];
+  for (let y = y0 + th * 0.25 | 0; y < y0 + th * 0.8; y += 3) for (let i = a + tw * 0.12 | 0; i < b - tw * 0.12; i += 3) { const k = (y * w + i) * 4; if (p[k + 3] > 200) c.forEach((l, j) => l.push(p[k + j])); }
+  const tela = c.map(mediana), claro = tela.reduce((s, v) => s + v) / 3, sat = Math.max(...tela) - Math.min(...tela);
+  const base = Math.min(...tela) > 150 && sat < 22 ? [243, 241, 236] : tela.map(v => claro > 90 ? Math.min(255, v * 1.12) : v), osc = claro < 60;
+  const pal = [base.map(v => v * (claro < 200 ? 0.36 : 0.45)), base.map(v => v * (osc ? 0.7 : 0.74)), base.map(v => v * (osc ? 0.9 : 0.87)), base.map(v => v * (osc ? 1.25 : 1)), base.map(v => v + (255 - v) * (claro < 200 ? 0.17 : 0.42))];
+  /* estampado: se buscan cuadros con bordes nítidos a lo alto y a lo ancho (un dibujo los tiene, una arruga no) y ahí se toma lo que no es del color de la tela */
+  const C = Math.round(tw / 24), zona = new Set(), cols = Math.ceil(w / C), cuenta = {}, dib = lienzo(w, h), dx = dib.getContext('2d'), D = dx.createImageData(w, h), d = D.data;
+  const sirve = (i, y) => { const u = (i - a) / tw, v = (y - y0) / th; return p[(y * w + i) * 4 + 3] > 200 && u > 0.06 && u < 0.94 && v < 0.88 && v > (m.cuello === 'v' ? 0.34 : o.cat === 'sueteres' ? 0.05 : 0.2) * (1 - Math.abs(u - 0.5) * 2) + 0.03; };
+  for (let y = y0 + 2; y < y1 - 2; y++) for (let i = Math.ceil(a); i < b; i++) if (sirve(i, y)) {
+    const k = (y * w + i) * 4, salto = q => Math.max(...[0, 1, 2].map(j => Math.abs(p[k + q + j] - p[k - q + j])));
+    const n = cuenta[(y / C | 0) * cols + (i / C | 0)] ||= [0, 0];
+    if (salto(8) > 45) n[0]++; if (salto(8 * w) > 45) n[1]++;
+  }
+  for (const z in cuenta) if (Math.min(...cuenta[z]) > C * C / 40) for (const v of [-1, 0, 1]) for (const u of [-1, 0, 1]) zona.add(+z + v * cols + u);
+  for (let y = y0; y < y1; y++) for (let i = Math.ceil(a); i < b; i++) if (zona.has((y / C | 0) * cols + (i / C | 0)) && sirve(i, y)) {
+    const k = (y * w + i) * 4, px = [p[k], p[k + 1], p[k + 2]], lejos = Math.max(...px.map((q, j) => Math.abs(q - tela[j]))), color = Math.abs(Math.max(...px) - Math.min(...px) - sat);
+    d.set(px, k); d[k + 3] = 255 * (claro < 172 ? rampa(lejos, 38, 72) : Math.max(rampa(lejos, 95, 125), rampa(color, 24, 40)));
+  }
+  dx.putImageData(D, 0, 0);
+  /* textura de la tela: lo que queda al quitarle las sombras */
+  const chico = lienzo(Math.ceil(w / 11), Math.ceil(h / 11)), sx = lienzo(w, h).getContext('2d');
+  chico.getContext('2d').drawImage(cv, 0, 0, chico.width, chico.height); sx.drawImage(chico, 0, 0, w, h);
+  const s = sx.getImageData(0, 0, w, h).data;
+  let suma = 0, n = 0;
+  for (let y = y0 + th * 0.4 | 0; y < y0 + th * 0.8; y += 2) for (let i = a + tw * 0.15 | 0; i < b - tw * 0.15; i += 2) { const q = (y * w + i) * 4; if (!d[q + 3]) { suma += Math.abs(p[q] - s[q]); n++; } }
+  const jaspe = o.cat === 'blusas' && claro < 172 && suma / n > 5;
+  /* molde teñido */
+  const mol = await loadImg(`moldes/${o.cat === 'sueteres' ? 'sueter' : m.manga}-${m.cuello}.png`), t = lienzo(200, 550), tx = t.getContext('2d');
+  tx.drawImage(mol, 0, 0); const T = tx.getImageData(0, 0, 200, 550), g = T.data;
+  for (let k = 0; k < g.length; k += 4) if (g[k + 3]) {
+    const n = Math.max(1, TONOS.findIndex(q => q >= g[k])), f = (g[k] - TONOS[n - 1]) / (TONOS[n] - TONOS[n - 1]), i = k / 4 % 200, y = k / 800 | 0;
+    const q = ((y0 + th * 0.4 + y * tw / TORSO[2] % (th * 0.4) | 0) * w + (a + tw * 0.15 + i * tw / TORSO[2] % (tw * 0.7) | 0)) * 4;
+    const hilo = jaspe && g[k] > 100 && !d[q + 3] ? Math.max(-22, Math.min(22, (p[q] - s[q]) * 1.6)) : 0;
+    for (let j = 0; j < 3; j++) g[k + j] = pal[n - 1][j] + (pal[n][j] - pal[n - 1][j]) * f + hilo;
+  }
+  tx.putImageData(T, 0, 0);
+  if (!m.liso) { const ex = TORSO[2] / tw, ey = Math.min(TORSO[3] / th, ex * 1.2); tx.globalCompositeOperation = 'source-atop'; tx.imageSmoothingQuality = 'high'; tx.drawImage(dib, a, y0, tw, th, TORSO[0], TORSO[1] + (TORSO[3] - th * ey) * 0.3, TORSO[2], th * ey); }
+  o.dig = t.toDataURL();
+}
+/* vista previa y ajustes, al agregar o editar */
+function moldeUI(o) {
+  if (!o.molde || !puedeMolde(o)) return '';
+  const m = o.molde, id = o.id || '', chip = (k, v, t) => `<button class="chip ${(m[k] || '') === v ? 'on' : ''}" style="--c:var(--mint)" data-a="molde" data-id="${id}" data-k="${k}" data-v="${v}">${t}</button>`;
+  urls.delete('nueva');
+  return `<span class="label">EN TU AVATAR</span><div class="box row" style="padding:10px;gap:12px;align-items:stretch"><div style="background:var(--blue);border:2px solid #111;border-radius:10px;padding:4px 6px 0">${avatar({ top: { ...o, img: o.img || o.cut, id: id || 'nueva' } }, 0, 230)}</div>
+  <div style="flex:1;min-width:0"><div class="chips">${chip('foto', '', 'Digital')}${chip('foto', '1', 'Foto')}</div>${m.foto ? '' : `
+  ${o.cat === 'sueteres' ? '' : `<div class="chips" style="margin-top:10px">${chip('manga', 'corta', 'Manga corta')}${chip('manga', 'larga', 'Manga larga')}</div>`}
+  <div class="chips" style="margin-top:10px">${chip('cuello', 'redondo', 'Redondo')}${chip('cuello', 'v', 'Cuello V')}</div>
+  <div class="chips" style="margin-top:10px">${chip('liso', '', 'Con dibujo')}${chip('liso', '1', 'Lisa')}</div>`}</div></div>`;
+}
+/* prendas que ya estaban guardadas antes de los moldes */
+async function vestirPendientes() {
+  const faltan = S.items.filter(i => !i.molde && puedeMolde(i));
+  for (const it of faltan) { await vestir(it); await DB.put('items', it); }
+  if (faltan.length && ['inicio', 'armar'].includes(S.view)) { S.keepScroll = true; render(); }
+}

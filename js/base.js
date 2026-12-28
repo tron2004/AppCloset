@@ -90,6 +90,7 @@ const FIT = {
 const hasCut = it => !!(it && it.img && it.img.type === 'image/png');
 function layer(kind, it) {
   const [l, t, w, h, pos] = BOX[kind], st = `position:absolute;left:${l}%;top:${t}%;width:${w}%;height:${h}%;`;
+  if (it.dig) return frameImg(it.dig);
   if (hasCut(it)) return `<img src="${imgUrl(it)}" alt="" style="position:absolute;${FIT[kind]}">`;
   return `<div style="${st}background:${hexOf(it)};clip-path:${CLIP[kind]};-webkit-clip-path:${CLIP[kind]}"></div>`;
 }

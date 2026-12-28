@@ -19,7 +19,7 @@ App web instalable para iPhone. Todo se guarda en el celular de Fery (IndexedDB)
 - `index.html` — esqueleto de la app
 - `css/app.css` — estilos
 - `avatar/` — sprites del avatar por peinado y `avatar/acc/` con los accesorios; `petunia/acc/` accesorios de Petunia; `escenas/` fondos de Armar
-- `js/` — lógica separada por tema: `base` (datos, avatar, motor de estilo), `vistas`, `chat`, `ia`, `semana`, `diario`, `compartir`, `juego`, `consciente`, `escena`, `sorpresas`, `fotos`, `app` (eventos)
+- `js/` — lógica separada por tema: `base` (datos, avatar, motor de estilo), `vistas`, `chat`, `ia`, `semana`, `diario`, `compartir`, `juego`, `consciente`, `escena`, `sorpresas`, `fotos`, `moldes`, `app` (eventos)
 - `sorpresas.json` — mensajes de Mario (editable desde GitHub)
 - `worker/` — Petunia con IA (Cloudflare Worker + instrucciones)
 - `tests/smoke.py` — prueba automática; corre sola en GitHub Actions con cada cambio
@@ -49,7 +49,9 @@ Tiene que ser una dirección **https**: sin eso no funcionan la ubicación para 
 
 ## Cómo se viste el avatar
 
-Cada prenda guardada **sin fondo** se pone encima del sprite como recorte (estilo muñeca de papel): blusas y suéteres a la altura del torso, pantalones de cintura a tobillo, faldas desde la cintura, zapatos en los pies y la bolsa en la mano. El cabello se dibuja por encima de la ropa. Las prendas guardadas con foto original (sin quitar fondo) se muestran como silueta del color detectado. Para que se vean mejor: fotos con la prenda extendida, tomada desde arriba.
+Las blusas y los suéteres guardados **sin fondo** se dibujan como **prenda digital**: la app elige un molde (`moldes/`, dibujos en grises en la pose del avatar), lo tiñe con el color de la foto y le pasa su estampado. Todo ocurre en el teléfono (`js/moldes.js`). Al tocar la prenda se corrige manga, cuello, dibujo, o se vuelve a la foto.
+
+Las demás prendas **sin fondo** se ponen encima del sprite como recorte (estilo muñeca de papel): pantalones de cintura a tobillo, faldas desde la cintura, zapatos en los pies y la bolsa en la mano. El cabello se dibuja por encima de la ropa. Las prendas guardadas con foto original (sin quitar fondo) se muestran como silueta del color detectado. Para que se vean mejor: fotos con la prenda extendida, tomada desde arriba.
 
 ## Cómo decide Petunia
 

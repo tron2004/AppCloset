@@ -43,6 +43,15 @@ async def main():
                 await pg.click('.nav [data-v="inicio"]'); await pg.wait_for_timeout(200)
             n = await pg.evaluate("S.items.length"); check(n == 5, f'5 prendas guardadas ({n})')
             cut = await pg.evaluate("S.items.filter(i=>i.img && i.img.type==='image/png').length"); check(cut == 5, 'fondo quitado en todas')
+            # prenda digital: molde corto teñido de rosa, se corrige con un toque, se guarda, y las prendas viejas se convierten solas
+            bl = "S.items.find(i=>i.cat==='blusas')"
+            check(await pg.evaluate(f"!!{bl}.dig && {bl}.molde.manga==='corta' && S.items.filter(i=>i.dig).length===1"), 'solo la blusa tiene prenda digital, de manga corta')
+            check(await pg.evaluate(f"loadImg({bl}.dig).then(i=>{{ const x=lienzo(200,550).getContext('2d'); x.drawImage(i,0,0); const [r,g,b]=x.getImageData(99,320,1,1).data; return r>200 && r>g+30 && r>b+15 }})"), 'el molde toma el color de la foto')
+            antes = await pg.evaluate(f"{bl}.dig")
+            await pg.evaluate(f"S.sheet={bl}.id; render()"); await pg.click('[data-a="molde"][data-v="larga"]'); await pg.wait_for_function("d=>S.items.find(i=>i.cat==='blusas').dig!==d", arg=antes)
+            await pg.click('[data-a="molde"][data-k="foto"][data-v="1"]'); await pg.wait_for_function(f"{bl}.dig===null")
+            await pg.evaluate(f"(async()=>{{ const b={bl}; delete b.molde; delete b.dig; await DB.put('items', b); S.sheet=null; await loadAll(); render(); }})()"); await pg.wait_for_function(f"{bl}.dig")
+            check(await pg.evaluate(f"DB.all('items').then(a=>a.find(i=>i.cat==='blusas').dig.startsWith('data:image/png'))"), 'las prendas ya guardadas se convierten solas')
             await shot(pg, '01-inicio')
             await pg.click('.nav [data-v="armar"]'); await pg.wait_for_timeout(300)
             check(await pg.locator('.av img').count() >= 3, 'avatar vestido en Armar')

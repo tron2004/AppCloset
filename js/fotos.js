@@ -11,7 +11,7 @@ const toBlob = (cv, type = 'image/png', q = 0.9) => new Promise(r => cv.toBlob(r
 function trim(cv) {
   const ctx = cv.getContext('2d'), { width: w, height: h } = cv, d = ctx.getImageData(0, 0, w, h).data;
   let x0 = w, y0 = h, x1 = -1, y1 = -1;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 128) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   if (x1 < 0) return cv;
   const p = 10, nx = Math.max(0, x0 - p), ny = Math.max(0, y0 - p), nw = Math.min(w, x1 + p) - nx, nh = Math.min(h, y1 + p) - ny;
   const o = document.createElement('canvas'); o.width = nw; o.height = nh; o.getContext('2d').drawImage(cv, nx, ny, nw, nh, 0, 0, nw, nh); return o;
@@ -51,6 +51,7 @@ async function startCut() {
     const cv = trim(await loadBitmap(out, 900));
     a.cut = await toBlob(cv); a.cutUrl = URL.createObjectURL(a.cut); a.useCut = true;
     if (!a.colorTouched) { a.color = detectColor(cv, true); a.autoColor = true; }
+    a.molde = null; await vestir(a);
   } catch (e) {
     console.warn(e); a.err = 'No pude quitar el fondo ahora (revisa tu internet la primera vez). Puedes guardarla con la foto original.';
   }
@@ -69,7 +70,7 @@ async function saveItem() {
   let blob;
   if (a.useCut && a.cut) { const cv = await loadBitmap(a.cut, 700); blob = await toBlob(cv); }
   else { const cv = await loadBitmap(a.src, 700); blob = await toBlob(cv, 'image/jpeg', 0.85); }
-  const it = { id: uid(), cat: a.cat, color: a.color, brand: (a.brand || '').trim(), clima: a.clima, occ: a.occ || [], img: blob, created: Date.now() };
+  const it = { id: uid(), cat: a.cat, color: a.color, brand: (a.brand || '').trim(), clima: a.clima, occ: a.occ || [], img: blob, created: Date.now(), ...(a.useCut && a.dig !== undefined && { molde: a.molde, dig: a.dig }) };
   await DB.put('items', it); S.items.push(it); addXP(10, 'prenda');
   toast('¡Guardada! Petunia ya la conoce.');
   S.cat = it.cat; S.fColor = S.fBrand = null; S.add = null; go('cat');

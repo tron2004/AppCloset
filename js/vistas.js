@@ -158,6 +158,7 @@ function vAdd() {
   ${a.err ? `<div class="row" style="margin-top:10px;gap:10px">${petunia('nerviosa', 52)}<p style="margin:0;font-size:13px;font-weight:600;color:#8A1C1C">${esc(a.err)}</p></div>` : ''}
   <span class="label">CATEGORÍA</span>
   <div class="chips">${CATS.map(k => `<button class="chip ${a.cat === k.id ? 'on' : ''}" style="--c:${k.c}" data-a="aCat" data-v="${k.id}">${k.one[0].toUpperCase() + k.one.slice(1)}</button>`).join('')}</div>
+  ${a.useCut ? moldeUI(a) : ''}
   <span class="label">COLOR ${a.autoColor ? '<span class="muted" style="letter-spacing:0">· lo detectó Petunia</span>' : ''}</span>
   <div class="scrollx" style="flex-wrap:wrap">${COLORS.map(k => `<button class="dot ${a.color === k.name ? 'on' : ''}" style="background:${k.hex}" data-a="aColor" data-v="${k.name}" aria-label="${k.name}"></button>`).join('')}</div>
   <p style="margin:6px 0 0;font-weight:800">${esc(a.color)}</p>
@@ -180,6 +181,7 @@ function sheetItem(it) {
   <p class="muted" style="margin:12px 0 0">${esc(it.brand || 'Sin marca')} · ${CLIMAS.find(x => x[0] === it.clima)[1]} · usada ${uses} ${uses === 1 ? 'vez' : 'veces'}</p>
   <span class="label">CATEGORÍA</span><div class="chips">${CATS.map(k => `<button class="chip ${it.cat === k.id ? 'on' : ''}" style="--c:${k.c}" data-a="eCat" data-id="${it.id}" data-v="${k.id}">${k.one[0].toUpperCase() + k.one.slice(1)}</button>`).join('')}</div>
   <span class="label">COLOR</span><div class="scrollx" style="flex-wrap:wrap">${COLORS.map(k => `<button class="dot ${it.color === k.name ? 'on' : ''}" style="background:${k.hex}" data-a="eColor" data-id="${it.id}" data-v="${k.name}" aria-label="${k.name}"></button>`).join('')}</div>
+  ${moldeUI(it)}
   <label class="label" for="eb">MARCA</label><input id="eb" class="field" data-in="eBrand" data-id="${it.id}" value="${esc(it.brand)}">
   <span class="label">CLIMA</span><div class="chips">${CLIMAS.map(([id, n]) => `<button class="chip ${it.clima === id ? 'on' : ''}" data-a="eClima" data-id="${it.id}" data-v="${id}">${n}</button>`).join('')}</div>
   <span class="label">OCASIONES <span class="muted" style="letter-spacing:0">· vacío = todas</span></span><div class="chips">${OCCS.map(([id, n, c]) => `<button class="chip ${(it.occ || []).includes(id) ? 'on' : ''}" style="--c:${c}" data-a="eOcc" data-id="${it.id}" data-v="${id}">${n}</button>`).join('')}</div>

@@ -40,7 +40,7 @@ document.addEventListener('click', async e => {
     case 'compraReset': S.compra = null; render(); break;
     case 'cCat': S.compra.cat = d.v; S.keepScroll = true; render(); break;
     case 'cColor': S.compra.color = d.v; S.keepScroll = true; render(); break;
-    case 'compraBuy': { const c = S.compra; S.add = { cat: c.cat, color: c.color, colorTouched: true, brand: '', clima: CAT[c.cat].clima, src: c.small, srcUrl: URL.createObjectURL(c.small), small: c.small, cut: c.cut || null, cutUrl: c.cut ? c.url : null, useCut: !!c.cut }; S.compra = null; go('add'); break; }
+    case 'compraBuy': { const c = S.compra; S.add = { cat: c.cat, color: c.color, colorTouched: true, brand: '', clima: CAT[c.cat].clima, src: c.small, srcUrl: URL.createObjectURL(c.small), small: c.small, cut: c.cut || null, cutUrl: c.cut ? c.url : null, useCut: !!c.cut }; S.compra = null; await vestir(S.add); go('add'); break; }
     case 'compraWish': { const c = S.compra; const e = { id: uid(), type: 'wish', cat: c.cat, color: c.color, img: c.cut || c.small, created: Date.now() }; await DB.put('extra', e); S.wish.push(e); S.compra = null; toast('Guardada en tu lista de deseos'); render(); break; }
     case 'delExtra': if (await ask('¿Quitar esta imagen?', 'Sí, quitar')) { await DB.del('extra', d.id); S.inspo = S.inspo.filter(x => x.id !== d.id); S.wish = S.wish.filter(x => x.id !== d.id); render(); } break;
     case 'recrear': { const e = S.inspo.find(x => x.id === d.id); if (!e) break; if (!S.items.length) { toast('Primero agrega prendas'); break; } S.look = recreate(e.pal || []); toast('Así lo recrearía con tu ropa'); go('armar'); break; }
@@ -65,7 +65,8 @@ document.addEventListener('click', async e => {
     case 'cat': S.cat = d.c; S.fColor = S.fBrand = null; go('cat'); break;
     case 'add': S.add = { cat: d.c || S.cat || 'blusas', color: 'Blanco', brand: '', clima: CAT[d.c || S.cat || 'blusas'].clima }; go('add'); break;
     case 'closeAdd': S.add = null; go(S.cat ? 'cat' : 'closet'); break;
-    case 'aCat': S.add.cat = d.v; S.add.clima = CAT[d.v].clima; render(); break;
+    case 'aCat': S.add.cat = d.v; S.add.clima = CAT[d.v].clima; await vestir(S.add); render(); break;
+    case 'molde': { const o = d.id ? byId(d.id) : S.add; o.molde[d.k] = d.v; await vestir(o); if (d.id) await DB.put('items', o); S.keepScroll = true; render(); break; }
     case 'aColor': S.add.color = d.v; S.add.colorTouched = true; S.add.autoColor = false; S.keepScroll = true; render(); break;
     case 'aClima': S.add.clima = d.v; S.keepScroll = true; render(); break;
     case 'toggleCut': S.add.useCut = !S.add.useCut; S.keepScroll = true; render(); break;
@@ -103,7 +104,7 @@ document.addEventListener('click', async e => {
     case 'item': S.sheet = d.id; S.keepScroll = true; render(); break;
     case 'closeSheet': S.sheet = null; S.keepScroll = true; render(); break;
     case 'eCat': case 'eColor': case 'eClima': {
-      const it = byId(d.id); it[{ eCat: 'cat', eColor: 'color', eClima: 'clima' }[a]] = d.v; await DB.put('items', it); S.keepScroll = true; render(); break;
+      const it = byId(d.id); it[{ eCat: 'cat', eColor: 'color', eClima: 'clima' }[a]] = d.v; if (a === 'eCat') await vestir(it); await DB.put('items', it); S.keepScroll = true; render(); break;
     }
     case 'useItem': { const it = byId(d.id); S.look = S.look || suggest(); S.look[slotOf(it)] = it.id; if (it.cat === 'vestidos') S.look.bottom = null; go('armar'); break; }
     case 'delItem': if (await ask('¿Borrar esta prenda de tu closet?')) {
@@ -146,7 +147,7 @@ async function loadAll() {
   try { [S.items, S.looks, S.wears, extra] = await Promise.all(['items', 'looks', 'wears', 'extra'].map(DB.all)); }
   catch (e) { S.items = []; S.looks = []; S.wears = []; console.warn('IndexedDB', e); }
   S.inspo = (extra || []).filter(e => e.type === 'inspo').sort((a, b) => b.created - a.created); S.wish = (extra || []).filter(e => e.type === 'wish');
-  S.items = S.items.map(({ _t, ...i }) => i); S.look = null;
+  S.items = S.items.map(({ _t, ...i }) => i); S.look = null; vestirPendientes();
 }
 /* iOS deja la app en memoria: si amaneció, se piden clima y outfit nuevos */
 let dia = todayStr();
