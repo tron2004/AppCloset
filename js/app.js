@@ -44,9 +44,9 @@ document.addEventListener('click', async e => {
     case 'compraWish': { const c = S.compra; const e = { id: uid(), type: 'wish', cat: c.cat, color: c.color, img: c.cut || c.small, created: Date.now() }; await DB.put('extra', e); S.wish.push(e); S.compra = null; toast('Guardada en tu lista de deseos'); render(); break; }
     case 'delExtra': if (await ask('¿Quitar esta imagen?', 'Sí, quitar')) { await DB.del('extra', d.id); S.inspo = S.inspo.filter(x => x.id !== d.id); S.wish = S.wish.filter(x => x.id !== d.id); render(); } break;
     case 'recrear': { const e = S.inspo.find(x => x.id === d.id); if (!e) break; if (!S.items.length) { toast('Primero agrega prendas'); break; } S.look = recreate(e.pal || []); toast('Así lo recrearía con tu ropa'); go('armar'); break; }
-    case 'avAcc': { toggleAcc(S.lookAcc || (S.lookAcc = []), d.v); if (S.lookAcc.some(id => (AV_ACC.find(a => a.id === id) || {}).soloSuelto) && hairNow() !== 'suelto') { S.settings.hair = 'suelto'; LS.set('settings', S.settings); toast('Los sombreros van con el cabello suelto'); } S.keepScroll = true; render(); break; }
+    case 'avAcc': { toggleAcc(S.lookAcc || (S.lookAcc = []), d.v); if (S.lookAcc.some(id => (AV_ACC.find(a => a.id === id) || {}).sombrero) && !conSombrero()) { S.settings.hair = 'suelto'; LS.set('settings', S.settings); toast(g('Los sombreros van con el cabello suelto', 'Con chongo no cabe el sombrero')); } S.keepScroll = true; render(); break; }
     case 'disfraz': S.settings.disfraz = S.settings.disfraz === false; LS.set('settings', S.settings); S.keepScroll = true; render(); break;
-    case 'hair': S.settings.hair = d.v; if (d.v !== 'suelto' && S.lookAcc) S.lookAcc = S.lookAcc.filter(id => !(AV_ACC.find(a => a.id === id) || {}).soloSuelto); LS.set('settings', S.settings); S.keepScroll = true; render(); break;
+    case 'hair': S.settings.hair = d.v; if (!conSombrero() && S.lookAcc) S.lookAcc = S.lookAcc.filter(id => !(AV_ACC.find(a => a.id === id) || {}).sombrero); LS.set('settings', S.settings); S.keepScroll = true; render(); break;
     case 'quick': sendChat(d.q); break;
     case 'chatSend': { const i = document.getElementById('msg'); const v = i.value; i.value = ''; sendChat(v); i.focus(); break; }
     case 'pickCombine': if (!S.items.length) { toast('Primero agrega prendas'); break; } S.pick = true; S.keepScroll = true; render(); break;

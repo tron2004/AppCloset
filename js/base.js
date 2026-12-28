@@ -83,12 +83,12 @@ function petSeason(d = new Date()) {
   if (S.settings && S.settings.disfraz === false) return '';
   const m = d.getMonth() + 1, day = d.getDate();
   if (m === 12 || (m === 1 && day <= 6)) return 'navidad';
-  if (m === 10 || (m === 11 && day <= 2)) return 'halloween';
+  if (!HOMBRE && (m === 10 || (m === 11 && day <= 2))) return 'halloween'; /* Togo todavía no tiene ese disfraz */
   return '';
 }
-/* el perrito tiene 5 caras; las demás usan la más parecida */
+/* Togo tiene 9 caras; las demás usan la más parecida */
 const CARA_PERRO = { guino: 'guino', picara: 'guino', traviesa: 'guino', saludo: 'saludo', pensando: 'pensando', confundida: 'pensando', nerviosa: 'triste', triste: 'triste', enojada: 'triste', emocionada: 'emocionado', sorprendida: 'sorprendido', wow: 'sorprendido', enamorada: 'enamorado', dormida: 'dormido' };
-const petSrc = (exp = 'feliz') => { if (HOMBRE) return `mascotas/togo/${CARA_PERRO[exp] || 'feliz'}.png`; const t = petSeason(); return `petunia/${t ? t + '/' : ''}${PET_FILE[exp] || exp}.png`; };
+const petSrc = (exp = 'feliz') => { const t = petSeason(); if (HOMBRE) return `mascotas/togo/${t ? t + '/' : ''}${CARA_PERRO[exp] || 'feliz'}.png`; return `petunia/${t ? t + '/' : ''}${PET_FILE[exp] || exp}.png`; };
 let petunia = (exp = 'feliz', s = 64) => `<img src="${petSrc(exp)}" width="${s}" height="${s}" alt="" style="flex-shrink:0;object-fit:contain">`;
 
 /* ====== Avatar de Fery ====== */

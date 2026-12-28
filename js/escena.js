@@ -1,40 +1,44 @@
 'use strict';
 /* ====== Avatar vivo: peinados, accesorios (imágenes) y escenas de fondo ====== */
 /* Coordenadas en el sistema del sprite: 400 x 940 (x centro, y arriba, w ancho). */
-const HAIRS = [['suelto', 'Suelto'], ['coleta', 'Coleta'], ['chongo', 'Chongo']];
-const hairNow = () => !HOMBRE && HAIRS.some(h => h[0] === S.settings.hair) ? S.settings.hair : 'suelto';
+const HAIRS = HOMBRE ? [['suelto', 'Despeinado'], ['fade', 'Fade'], ['rapado', 'Rapado'], ['atras', 'Hacia atrás'], ['rizado', 'Rizado'], ['largo', 'Largo'], ['chongo', 'Chongo']] : [['suelto', 'Suelto'], ['coleta', 'Coleta'], ['chongo', 'Chongo']];
+const hairNow = () => HAIRS.some(h => h[0] === S.settings.hair) ? S.settings.hair : 'suelto';
 /* ajuste vertical por peinado: [cabeza, cuello] */
 /* los sprites de coleta y chongo tienen 80 px extra arriba (200x550 contra 200x470) */
 /* Todo el avatar vive en un marco de 400x1100 (el sprite de 400x940 con 160 px extra arriba para gorros y chongo). */
 const FRAME = { top: -80 / 470, k: 550 / 470 };
-const avSprite = () => { if (HOMBRE) return { base: 'avatar/hombre/base.png', front: null, ...FRAME }; const h = hairNow(); return { base: `avatar/fer/${h === 'suelto' ? 'base' : h}.png`, front: `avatar/fer/${h === 'suelto' ? 'base' : h}-front.png`, ...FRAME }; };
+const avSprite = () => { const h = hairNow(); if (HOMBRE) return { base: `avatar/hombre/${h === 'suelto' ? 'base' : h}.png`, front: null, ...FRAME }; return { base: `avatar/fer/${h === 'suelto' ? 'base' : h}.png`, front: `avatar/fer/${h === 'suelto' ? 'base' : h}-front.png`, ...FRAME }; };
 /* Cada accesorio es una capa recortada de un sprite de Fer con ese accesorio puesto.
-   g: grupo exclusivo (solo uno por grupo). part: dónde se ajusta en coleta/chongo. soloSuelto: dibujado sobre el cabello suelto. */
+   g: grupo exclusivo (solo uno por grupo). part: dónde se ajusta en coleta/chongo. sombrero: no va con todos los peinados (conSombrero). */
 const AV_ACC = HOMBRE ? [
   { id: 'lentes', name: 'Lentes de sol', g: 'ojos', part: 'head', z: 6 },
-  { id: 'gorra', name: 'Gorra', g: 'cabeza', part: 'head', z: 5 },
-  { id: 'gorro', name: 'Gorro', g: 'cabeza', part: 'head', z: 5 },
-  { id: 'bufanda', name: 'Bufanda', part: 'neck', z: 2 },
+  { id: 'gorra', name: 'Gorra', g: 'cabeza', part: 'head', z: 5, sombrero: true },
+  { id: 'gorro', name: 'Gorro', g: 'cabeza', part: 'head', z: 5, sombrero: true },
+  { id: 'sombrero', name: 'Sombrero', g: 'cabeza', part: 'head', z: 5, sombrero: true },
+  { id: 'cadena', name: 'Cadena', part: 'neck', z: 1 },
+  { id: 'bufanda', name: 'Bufanda', g: 'cuello', part: 'neck', z: 2 },
+  { id: 'audifonos', name: 'Audífonos', g: 'cuello', part: 'neck', z: 2 },
   { id: 'paraguas', name: 'Paraguas', part: 'body', z: 7 }
 ] : [
   { id: 'lentes', name: 'Lentes de sol', g: 'ojos', part: 'head', z: 6 },
-  { id: 'sombrero', name: 'Sombrero', g: 'cabeza', part: 'head', z: 5, soloSuelto: true },
-  { id: 'boina', name: 'Boina', g: 'cabeza', part: 'head', z: 5, soloSuelto: true },
-  { id: 'gorro', name: 'Gorro', g: 'cabeza', part: 'head', z: 5, soloSuelto: true },
-  { id: 'diadema', name: 'Diadema', g: 'cabeza', part: 'head', z: 5, soloSuelto: true },
+  { id: 'sombrero', name: 'Sombrero', g: 'cabeza', part: 'head', z: 5, sombrero: true },
+  { id: 'boina', name: 'Boina', g: 'cabeza', part: 'head', z: 5, sombrero: true },
+  { id: 'gorro', name: 'Gorro', g: 'cabeza', part: 'head', z: 5, sombrero: true },
+  { id: 'diadema', name: 'Diadema', g: 'cabeza', part: 'head', z: 5, sombrero: true },
   { id: 'aretes', name: 'Aretes de perla', part: 'head', z: 3 },
   { id: 'collar', name: 'Collar', part: 'neck', z: 1 },
   { id: 'bufanda', name: 'Bufanda', part: 'neck', z: 2 },
   { id: 'paraguas', name: 'Paraguas', part: 'body', z: 7 }
 ];
 /* ajuste de las capas en otros peinados: [dx, dy, escala] en px del marco, con su punto de giro */
-const HAIR_FIT = {
+const HAIR_FIT = HOMBRE ? {} : {
   suelto: {},
   coleta: { head: [0, 0, 0.94], neck: [0, 0, 0.94] },
   chongo: { head: [0, 0, 0.92], neck: [0, 0, 0.92] }
 };
 const PIVOT = { head: [200, 330], neck: [200, 330], body: [200, 700] }; /* los peinados están alineados por ojos y pies */
-const accAllowed = (a, hair = hairNow()) => !a.soloSuelto || hair === 'suelto';
+const conSombrero = (hair = hairNow()) => HOMBRE ? hair !== 'chongo' : hair === 'suelto';
+const accAllowed = (a, hair = hairNow()) => !a.sombrero || conSombrero(hair);
 const accSrc = id => `avatar/${g('fer', 'hombre')}/acc-${id}.png`;
 function accLayers(acc) {
   const hair = hairNow(), fit = HAIR_FIT[hair] || {};
@@ -72,7 +76,7 @@ function toggleAcc(list, id) {
   list.push(id); return list;
 }
 function autoAcc() {
-  const b = band(), w = S.weather, h = new Date().getHours(), out = [], suelto = hairNow() === 'suelto';
+  const b = band(), w = S.weather, h = new Date().getHours(), out = [], suelto = conSombrero();
   if (rainy()) out.push('paraguas');
   else if (b === 'calor' && w && w.code <= 2 && h >= 8 && h < 18) out.push('lentes', ...(suelto && Math.random() < 0.4 ? [g('sombrero', 'gorra')] : []));
   if (b === 'frio') out.push(...(Math.random() < 0.5 ? ['bufanda'] : []), ...(suelto && Math.random() < 0.4 ? ['gorro'] : []));

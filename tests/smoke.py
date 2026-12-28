@@ -191,6 +191,10 @@ async def main():
                 await p3.click('[data-a="saveItem"]'); await p3.wait_for_function('!S.add')
             check(await p3.evaluate("S.items.length === 5 && S.items.every(i => i.dig)"), 'hombre: prenda digital en playera, pantalón, tenis, chamarra y camisa')
             check(await p3.evaluate("(async () => { const i = S.items[0], bien = i.dig; i.dig = 'viejo'; delete i.cuerpo; await vestirPendientes(); return i.dig === bien && i.cuerpo === 2; })()"), 'hombre: la ropa guardada se ajusta al avatar nuevo')
+            check(await p3.evaluate("Promise.all([...HAIRS.flatMap(h => { S.settings.hair = h[0]; return avSprite().base; }), ...AV_ACC.map(a => accSrc(a.id)), ...Object.keys(CARA_PERRO).map(e => 'mascotas/togo/navidad/' + CARA_PERRO[e] + '.png')].map(u => fetch(u).then(r => r.ok))).then(a => (S.settings.hair = 'suelto', a.every(Boolean)))"), 'hombre: están todos los peinados, accesorios y el disfraz de Navidad')
+            await p3.evaluate("S.celebrate=null; S.lookAcc=[]; go('armar')"); await p3.click('[data-a="hair"][data-v="rizado"]'); await p3.click('[data-a="avAcc"][data-v="gorra"]')
+            check(await p3.evaluate("hairNow() === 'rizado' && S.lookAcc.join() === 'gorra'"), 'hombre: cambia de peinado y conserva la gorra'); await p3.click('[data-a="hair"][data-v="chongo"]')
+            check(await p3.evaluate("hairNow() === 'chongo' && !S.lookAcc.length"), 'hombre: el chongo quita la gorra'); await p3.click('[data-a="hair"][data-v="fade"]')
             fuga = await p3.evaluate("Promise.all([...Object.keys(CARA_PERRO), 'feliz'].map(e => fetch(petSrc(e)).then(r => r.ok ? '' : 'sin imagen ' + e))).then(a => a.filter(Boolean))")
             for v in ['inicio', 'armar', 'chat', 'closet', 'looks', 'ajustes', 'logros', 'stats', 'compra', 'inspo']:
                 await p3.evaluate(f"S.celebrate=null; go('{v}')"); await p3.wait_for_timeout(250); await shot(p3, '30-' + v)
