@@ -48,7 +48,7 @@ async def main():
             bl = "S.items.find(i=>i.cat==='blusas')"
             check(await pg.evaluate(f"!!{bl}.dig && {bl}.molde.manga==='corta' && S.items.every(i=>i.dig)"), 'todas las prendas tienen versión digital y la blusa salió de manga corta')
             check(await pg.evaluate("Promise.all(Object.entries(AJUSTES).flatMap(([c, l]) => l.reduce((v, [k, o]) => v.flatMap(m => o.map(x => ({ ...m, [k]: x[0] }))), [{}]).map(m => fetch('moldes/' + MOLDE[c](m) + '.png').then(r => r.ok)))).then(a => a.length > 20 && a.every(Boolean))"), 'están todos los moldes de mujer')
-            check(await pg.evaluate("!nubeLista() || !!cajaNube()"), 'sin configurar, la nube no estorba')
+            check(await pg.evaluate("!N.uid && !Object.keys(N.pend).length && cajaNube().includes('Entrar')"), 'sin entrar con cuenta, nada se sube y la app sigue igual')
             check(await pg.evaluate(f"loadImg({bl}.dig).then(i=>{{ const x=lienzo(200,550).getContext('2d'); x.drawImage(i,0,0); const [r,g,b]=x.getImageData(99,320,1,1).data; return r>200 && r>g+30 && r>b+15 }})"), 'el molde toma el color de la foto')
             antes = await pg.evaluate(f"{bl}.dig")
             await pg.evaluate(f"S.sheet={bl}.id; render()"); await pg.click('[data-a="molde"][data-v="larga"]'); await pg.wait_for_function("d=>S.items.find(i=>i.cat==='blusas').dig!==d", arg=antes)

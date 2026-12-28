@@ -12,7 +12,7 @@ const voz = t => HOMBRE ? t.replace(/\bPetunia\b/g, MASCOTA).replace(/\bPETUNIA\
 document.documentElement.classList.toggle('hombre', HOMBRE);
 
 /* Nube: dirección y clave pública (publishable o anon) del proyecto de Supabase; pasos en nube/LEEME-NUBE.md */
-const NUBE = { url: '', key: '' };
+const NUBE = { url: 'https://ipinaldygsaniziiihdb.supabase.co', key: 'sb_publishable_PbLaPr_7MU0qqA4u-dT-Fw_q-ozzLxZ' };
 
 /* ====== Datos base ====== */
 const ICON = {
