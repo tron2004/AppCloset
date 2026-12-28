@@ -12,7 +12,7 @@ document.addEventListener('click', async e => {
     case 'celebrated': S.celebrate = queue.shift() || null; S.keepScroll = true; render(); break;
     case 'acc': S.game.acc = d.v; saveGame(); S.keepScroll = true; render(); break;
     case 'like': {
-      const v = +d.v; if (!resolve(S.look).top) break; learn(S.look, v);
+      const v = +d.v; if (!resolve(S.look).top) break; learn(S.look, v); if (v < 0) quiza(S.look, S.occ);
       if (v > 0) toast('Petunia lo recordará: te encanta esta combinación'); else { toast('Anotado. Te propongo otra cosa'); S.look = suggest(S.occ); }
       if (typeof addXP === 'function') addXP(2, 'like'); S.keepScroll = true; render(); break;
     }
@@ -113,12 +113,21 @@ document.addEventListener('click', async e => {
     } break;
     case 'glasses': S.settings.glasses = !S.settings.glasses; LS.set('settings', S.settings); render(); break;
     case 'perfil': abrirPerfil(); break;
+    case 'saberQuita': saberQuita(d.t, d.v); S.keepScroll = true; render(); break;
+    case 'saberNada': if (await ask('¿Olvido todo lo que aprendí de tus gustos? Lo que me contaste se queda.', 'Sí, olvidar', 'triste')) { S.prefs = { pairs: {}, colors: {}, occ: {}, menos: {} }; LS.set('prefs', S.prefs); render(); } break;
+    case 'pregNo': if (el.tagName !== 'BUTTON' && e.target.closest('[data-stop]')) break; S.preg = null; S.keepScroll = true; render(); break;
+    case 'pregSi': pregSi(d.v); S.keepScroll = true; render(); break;
+    case 'cuentaAtras': S.cuenta = null; S.perfil ? go('ajustes') : abrirPerfil(); break;
+    case 'nubeYa': sincronizar(); break;
+    case 'nubeClave': S.cuenta = { nueva: true }; go('cuenta'); break;
+    case 'nubeSalir': if (await ask('Si cierras sesión, lo nuevo se queda solo en este celular hasta que vuelvas a entrar.', 'Cerrar sesión', 'pensando')) await salirNube(); break;
+    case 'nubeBorrar': if (await ask('Esto borra tu closet, tu diario y tus gustos de la nube y cierra tu sesión. En este celular se quedan.', 'Sí, borrar de la nube', 'sorprendida')) { try { await borraNube(); toast('Listo, ya no hay nada tuyo en la nube'); } catch (e) { toast('No se pudo borrar. Revisa tu conexión.'); } render(); } break;
     case 'pf': eligePerfil(d.k, d.v); S.keepScroll = true; render(); break;
     case 'pfAtras': if (S.nuevo.paso) { S.nuevo.paso--; render(); } else go('ajustes'); break;
     case 'pfSigue': if (S.nuevo.paso === PASOS.length - 1) guardarPerfil(); else { S.nuevo.paso++; render(); } break;
-    case 'deCero': if (await ask('Esto borra todo de este celular, incluidos los gustos y el perfil. Haz un respaldo antes si lo quieres conservar.', 'Sí, empezar de cero', 'sorprendida')) await empezarDeCero(); break;
+    case 'deCero': if (await ask('Esto borra todo de este celular, incluidos los gustos y el perfil. ' + (N.ses ? 'Lo que ya está en la nube se queda ahí.' : 'Haz un respaldo antes si lo quieres conservar.'), 'Sí, empezar de cero', 'sorprendida')) await empezarDeCero(); break;
     case 'export': exportAll(); break;
-    case 'wipe': if (await ask('Esto borra todas tus prendas, looks y registros de este celular. ' + g('¿Segura?', '¿Seguro?'), 'Sí, borrar todo', 'sorprendida')) { await Promise.all(['items', 'looks', 'wears'].map(DB.clear)); await loadAll(); go('inicio'); } break;
+    case 'wipe': if (await ask(`Esto borra todas tus prendas, looks y registros de este celular${N.uid ? ' y de la nube' : ''}. ` + g('¿Segura?', '¿Seguro?'), 'Sí, borrar todo', 'sorprendida')) { await Promise.all(['items', 'looks', 'wears'].map(DB.clear)); await loadAll(); go('inicio'); } break;
   }
 });
 document.addEventListener('input', async e => {
@@ -164,6 +173,7 @@ document.addEventListener('visibilitychange', () => {
 (async () => {
   await loadAll();
   if (S.perfil) { loadWeather(); render(); setTimeout(checkGame, 1500); } else abrirPerfil();
+  sincronizar();
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
   try {
     if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window.self) {

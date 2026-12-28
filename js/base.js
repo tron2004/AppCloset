@@ -11,6 +11,9 @@ const MASCOTA = g('Petunia', 'Togo');
 const voz = t => HOMBRE ? t.replace(/\bPetunia\b/g, MASCOTA).replace(/\bPETUNIA\b/g, MASCOTA.toUpperCase()).replace(/\bgatita\b/g, 'perrito').replace(/\bMiau\b/g, 'Guau').replace(/\bmiau\b/g, 'guau') : t;
 document.documentElement.classList.toggle('hombre', HOMBRE);
 
+/* Nube: dirección y clave pública (publishable o anon) del proyecto de Supabase; pasos en nube/LEEME-NUBE.md */
+const NUBE = { url: '', key: '' };
+
 /* ====== Datos base ====== */
 const ICON = {
   top:'M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z',
@@ -147,7 +150,7 @@ const DB = (() => {
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   }));
   const tx = async (st, mode, fn) => { const d = await open(); return new Promise((res, rej) => { const t = d.transaction(st, mode); const q = fn(t.objectStore(st)); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); };
-  return { all: s => tx(s, 'readonly', o => o.getAll()), put: (s, v) => tx(s, 'readwrite', o => o.put(v)), del: (s, id) => tx(s, 'readwrite', o => o.delete(id)), clear: s => tx(s, 'readwrite', o => o.clear()) };
+  return { uno: (s, id) => tx(s, 'readonly', o => o.get(id)), all: s => tx(s, 'readonly', o => o.getAll()), put: (s, v) => tx(s, 'readwrite', o => o.put(v)), del: (s, id) => tx(s, 'readwrite', o => o.delete(id)), clear: s => tx(s, 'readwrite', o => o.clear()) };
 })();
 
 /* ====== Estado ====== */
@@ -222,7 +225,7 @@ function harmony(a, b) {
   const d = Math.abs(hueOf(a.color) - hueOf(b.color)), dh = Math.min(d, 360 - d);
   return dh < 40 ? 0.9 : dh > 150 ? 0.8 : 0.3;
 }
-S.prefs = Object.assign({ pairs: {}, colors: {} }, LS.get('prefs', {}));
+S.prefs = Object.assign({ pairs: {}, colors: {}, occ: {}, menos: {} }, LS.get('prefs', {})); /* occ y menos salen de las preguntas (saber.js) */
 const pairKey = (a, b) => [a, b].sort().join('|');
 function learn(lookIds, v) {
   const its = Object.values(resolve(lookIds)).filter(Boolean);
@@ -249,6 +252,8 @@ function score(c, refs, occ) {
     s *= Math.max(0, 1 + 0.25 * (S.prefs.pairs[pairKey(c.id, r.id)] || 0) + 0.1 * (S.prefs.colors[pairKey(c.color, r.color)] || 0));
   }
   if (occ && c.occ && c.occ.length && !c.occ.includes(occ)) s *= 0.25;
+  if (S.prefs.menos[c.id]) s *= 0.35;
+  if (S.prefs.occ[c.id + '|' + occ]) s *= 0.3;
   s *= (OCC_BOOST[occ] || {})[c.cat] || 1;
   return Math.max(0.02, s);
 }

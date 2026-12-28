@@ -46,7 +46,9 @@ async def main():
             cut = await pg.evaluate("S.items.filter(i=>i.img && i.img.type==='image/png').length"); check(cut == 5, 'fondo quitado en todas')
             # prenda digital: molde corto teñido de rosa, se corrige con un toque, se guarda, y las prendas viejas se convierten solas
             bl = "S.items.find(i=>i.cat==='blusas')"
-            check(await pg.evaluate(f"!!{bl}.dig && {bl}.molde.manga==='corta' && S.items.filter(i=>i.dig).length===1"), 'solo la blusa tiene prenda digital, de manga corta')
+            check(await pg.evaluate(f"!!{bl}.dig && {bl}.molde.manga==='corta' && S.items.every(i=>i.dig)"), 'todas las prendas tienen versión digital y la blusa salió de manga corta')
+            check(await pg.evaluate("Promise.all(Object.entries(AJUSTES).flatMap(([c, l]) => l.reduce((v, [k, o]) => v.flatMap(m => o.map(x => ({ ...m, [k]: x[0] }))), [{}]).map(m => fetch('moldes/' + MOLDE[c](m) + '.png').then(r => r.ok)))).then(a => a.length > 20 && a.every(Boolean))"), 'están todos los moldes de mujer')
+            check(await pg.evaluate("!nubeLista() || !!cajaNube()"), 'sin configurar, la nube no estorba')
             check(await pg.evaluate(f"loadImg({bl}.dig).then(i=>{{ const x=lienzo(200,550).getContext('2d'); x.drawImage(i,0,0); const [r,g,b]=x.getImageData(99,320,1,1).data; return r>200 && r>g+30 && r>b+15 }})"), 'el molde toma el color de la foto')
             antes = await pg.evaluate(f"{bl}.dig")
             await pg.evaluate(f"S.sheet={bl}.id; render()"); await pg.click('[data-a="molde"][data-v="larga"]'); await pg.wait_for_function("d=>S.items.find(i=>i.cat==='blusas').dig!==d", arg=antes)
@@ -171,6 +173,25 @@ async def main():
             check(await pg2.locator('.surp').count() == 1, 'sorpresa del 23 aparece')
             t = await pg2.locator('.surp h1').inner_text(); check('17 meses' in t, f'conteo de meses: {t}')
             await shot(pg2, '05-sorpresa')
+            # preguntas de una en una y "Lo que sé de ti"
+            c4 = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2); p4 = await c4.new_page(); p4.on('pageerror', lambda e: errs.append(str(e)))
+            await p4.add_init_script("localStorage.getItem('ferys.perfil') || localStorage.setItem('ferys.perfil', JSON.stringify({ closet: 'mujer', edad: 25, estilo: ['neutros'], ama: ['Azul', 'Beige'], evita: ['Lila'], semana: 'escuela', termo: 3 }))")
+            await p4.route(lambda u: 'localhost' not in u, lambda r: r.abort())
+            await p4.add_locator_handler(p4.locator('[data-a="celebrated"]'), lambda l: l.click(), no_wait_after=True)
+            await p4.goto(f'http://localhost:{PORT}/'); await p4.wait_for_selector('.nav')
+            await p4.evaluate("""(async () => { const f = await (await fetch('petunia/feliz.png')).blob(), mk = (id, cat, color) => ({ id, cat, color, occ: [], brand: '', clima: 'todo', img: f });
+              for (const i of [mk('a', 'blusas', 'Rojo'), mk('b', 'blusas', 'Blanco'), mk('p', 'pantalones', 'Verde'), mk('q', 'pantalones', 'Negro'), mk('z', 'zapatos', 'Negro')]) await DB.put('items', i);
+              await loadAll(); S.look = { top: 'a', bottom: 'p', coat: null, shoes: 'z', bag: null }; S.occ = 'trabajo'; go('armar'); })()""")
+            await p4.click('[data-a="like"][data-v="-1"]'); await p4.wait_for_selector('[data-a="pregSi"]'); await shot(p4, '50-pregunta')
+            await p4.click('[data-a="pregSi"][data-v="prenda"]'); await p4.wait_for_selector('[data-a="pregSi"][data-v="a"]'); await shot(p4, '51-prenda'); await p4.click('[data-a="pregSi"][data-v="a"]')
+            check(await p4.evaluate("!S.preg && S.prefs.menos.a === 1 && Array.from({ length: 300 }, () => suggest('casual').top).filter(x => x === 'a').length < 60"), 'la prenda que incomoda casi no se sugiere')
+            await p4.click('[data-a="like"][data-v="-1"]'); check(await p4.evaluate("!S.preg"), 'máximo una pregunta al día')
+            check(await p4.evaluate("(() => { const d = n => { const x = new Date(Date.now() - n * 864e5); return x.toISOString().slice(0, 10); }; LS.set('preguntas', [d(2), d(4)]); quiza(S.look, 'casual'); const a = !S.preg; LS.set('preguntas', [d(2), d(9)]); quiza(S.look, 'trabajo'); const b = !!S.preg; S.preg = { look: { top: 'b', bottom: 'q' }, occ: 'trabajo' }; pregSi('occ'); return a && b && S.prefs.occ['b|trabajo'] === 1; })()"), 'máximo dos preguntas por semana')
+            await p4.evaluate("learn({ top: 'b', bottom: 'q' }, 2); S.celebrate = null; go('ajustes')"); await p4.click('[data-v="saber"]')
+            if SHOTS: await p4.screenshot(path=os.path.join(SHOTS, '52-saber.png'), full_page=True)
+            await p4.click('[data-a="saberQuita"][data-t="ama"][data-v="Azul"]'); await p4.click('[data-a="saberQuita"][data-t="menos"]'); await p4.click('[data-a="saberQuita"][data-t="termo"]')
+            check(await p4.evaluate("LS.get('perfil').ama.join() === 'Beige' && !LS.get('perfil').termo && !LS.get('prefs').menos.a && document.documentElement.scrollWidth <= 390"), 'lo que se quita se olvida de verdad')
+            await p4.click('[data-a="saberNada"]'); await p4.click('.sheet [data-k="1"]'); await p4.wait_for_timeout(200); check(await p4.evaluate("!Object.keys(LS.get('prefs').pairs).length && LS.get('perfil').ama.length === 1"), 'olvidar lo aprendido conserva lo que contó')
             # persona nueva: cuestionario, versión de hombre, y nada de Fer
             c3 = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2); p3 = await c3.new_page(); p3.on('pageerror', lambda e: errs.append(str(e)))
             await p3.route('https://esm.sh/**', lambda r: r.fulfill(status=200, content_type='application/javascript', headers={'Access-Control-Allow-Origin': '*'}, body=FAKE_BG))
@@ -196,7 +217,7 @@ async def main():
             check(await p3.evaluate("hairNow() === 'rizado' && S.lookAcc.join() === 'gorra'"), 'hombre: cambia de peinado y conserva la gorra'); await p3.click('[data-a="hair"][data-v="chongo"]')
             check(await p3.evaluate("hairNow() === 'chongo' && !S.lookAcc.length"), 'hombre: el chongo quita la gorra'); await p3.click('[data-a="hair"][data-v="fade"]')
             fuga = await p3.evaluate("Promise.all([...Object.keys(CARA_PERRO), 'feliz'].map(e => fetch(petSrc(e)).then(r => r.ok ? '' : 'sin imagen ' + e))).then(a => a.filter(Boolean))")
-            for v in ['inicio', 'armar', 'chat', 'closet', 'looks', 'ajustes', 'logros', 'stats', 'compra', 'inspo']:
+            for v in ['inicio', 'armar', 'chat', 'closet', 'looks', 'ajustes', 'logros', 'stats', 'compra', 'inspo', 'saber']:
                 await p3.evaluate(f"S.celebrate=null; go('{v}')"); await p3.wait_for_timeout(250); await shot(p3, '30-' + v)
                 t = await p3.inner_text('#app'); fuga += [f'{v}: {w}' for w in ['Petunia', 'PETUNIA', 'iau', 'gatita', 'Fery ', 'amor', 'blusa', 'Blusa', 'vestido', 'falda', 'undefined'] if w in t]
                 if await p3.evaluate('document.documentElement.scrollWidth') > 390: fuga.append(v + ': se desborda')

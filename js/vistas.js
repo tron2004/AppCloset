@@ -121,12 +121,14 @@ function vAjustes() {
   <div class="row"><button class="ibtn" data-a="go" data-v="inicio" aria-label="Regresar">${ic('back', 20, 2.4)}</button><h1 style="margin:0;font-size:28px;font-weight:900">Ajustes</h1></div>
   <label class="label" for="nm">TU NOMBRE</label><input id="nm" class="field" data-in="name" value="${esc(S.settings.name)}">
   <button class="btn b" data-a="perfil" style="width:100%;margin-top:12px">Cambiar mis gustos y mi perfil</button>
+  <button class="btn" data-a="go" data-v="saber" style="width:100%;margin-top:12px">Lo que sé de ti</button>
   <span class="label">AVATAR</span>
   <div class="box row" style="padding:12px;gap:12px"><div style="background:var(--blue);border:2px solid #111;border-radius:10px;padding:4px 10px 0">${avatar({}, 70, 140)}</div><div style="flex:1"><b>Usar lentes</b><p class="muted" style="margin:4px 0 10px;font-size:13px">Tu avatar con lentes redondos.</p><button class="chip ${S.settings.glasses ? 'on' : ''}" data-a="glasses">${S.settings.glasses ? 'Con lentes' : 'Sin lentes'}</button></div></div>
   <div class="box" style="padding:12px;margin-top:12px"><b>Peinado del avatar</b><p class="muted" style="margin:4px 0 10px;font-size:13px">Se usa en todos tus looks. También lo cambias en Armar.</p><div class="chips">${HAIRS.map(([k, n]) => `<button class="chip ${hairNow() === k ? 'on' : ''}" data-a="hair" data-v="${k}">${n}</button>`).join('')}</div></div>
   <div class="box row" style="padding:12px;margin-top:12px;gap:12px">${petunia('feliz', 64)}<div style="flex:1"><b>Disfraces de Petunia</b><p class="muted" style="margin:4px 0 10px;font-size:13px">${g('Navidad en diciembre y Halloween en octubre.', 'Navidad en diciembre.')}</p><button class="chip ${S.settings.disfraz !== false ? 'on' : ''}" data-a="disfraz">${S.settings.disfraz !== false ? 'Activados' : 'Apagados'}</button></div></div>
+  ${cajaNube()}
   <span class="label">RESPALDO</span>
-  <div class="box" style="padding:14px"><p style="margin:0 0 12px;font-size:14px;line-height:1.4;font-weight:500">Tu closet vive solo en este celular. Haz un respaldo de vez en cuando y guárdalo en Archivos o iCloud.</p>
+  <div class="box" style="padding:14px"><p style="margin:0 0 12px;font-size:14px;line-height:1.4;font-weight:500">${N.ses ? 'Tu closet ya se guarda en la nube. Aquí puedes sacar además una copia para ti.' : 'Tu closet vive solo en este celular. Haz un respaldo de vez en cuando y guárdalo en Archivos o iCloud.'}</p>
   <div class="row" style="gap:10px"><button class="btn b" data-a="export" style="flex:1;height:48px">Hacer respaldo</button><label class="btn" style="flex:1;height:48px;position:relative">Restaurar<input type="file" accept="application/json,.json" data-in="import" style="position:absolute;inset:0;opacity:0"></label></div></div>
   <span class="label">ZONA DE PELIGRO</span>
   <button class="btn" data-a="wipe" style="width:100%;background:#fff;color:#B00020">Borrar todo mi closet</button>

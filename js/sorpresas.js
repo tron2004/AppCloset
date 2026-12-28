@@ -36,13 +36,13 @@ const seenKey = () => 'sorp-' + todayStr();
 function maybeSurprise() { const sp = todaySurprise(); if (sp && (FORCE_SORP || !LS.get(seenKey(), false)) && !S.surp) { S.surp = sp; render(); } }
 fetch('sorpresas.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => { if (j) S.sorp = { ...SORP_DEFAULT, ...j }; }).catch(() => {}).finally(() => maybeSurprise());
 
-const VIEWS = { stats: () => vStats(), compra: () => vCompra(), inspo: () => vInspo(), logros: () => vLogros(), inicio: vInicio, closet: vCloset, cat: vCat, armar: vArmar, looks: vLooks, ajustes: vAjustes, add: vAdd, chat: vChat, perfil: () => vPerfil() };
+const VIEWS = { stats: () => vStats(), compra: () => vCompra(), inspo: () => vInspo(), logros: () => vLogros(), inicio: vInicio, closet: vCloset, cat: vCat, armar: vArmar, looks: vLooks, ajustes: vAjustes, add: vAdd, chat: vChat, perfil: () => vPerfil(), saber: () => vSaber(), cuenta: () => vCuenta() };
 function render() {
   const y = S.keepScroll ? window.scrollY : 0;
   /* las filas que se deslizan de lado (chips) conservan su posición si seguimos en la misma vista */
   const sx = S.keepScroll && render.view === S.view ? [...app.querySelectorAll('.scrollx')].map(e => e.scrollLeft) : [];
   render.view = S.view;
-  app.innerHTML = voz(VIEWS[S.view]() + (S.view === 'add' || S.view === 'perfil' ? '' : nav()) + (S.sheet ? sheetItem(byId(S.sheet)) : '') + (S.pick ? sheetPick() : '') + (S.surp ? surpriseOverlay(S.surp) : '') + (S.day ? sheetDay(S.day) : '') + (S.selfie ? sheetSelfie(S.selfie) : '') + (S.shareImg ? sheetShare() : '') + (S.celebrate ? sheetCelebrate(S.celebrate) : ''));
+  app.innerHTML = voz(VIEWS[S.view]() + (S.view === 'add' || S.view === 'perfil' || S.view === 'cuenta' ? '' : nav()) + (S.sheet ? sheetItem(byId(S.sheet)) : '') + (S.pick ? sheetPick() : '') + (S.surp ? surpriseOverlay(S.surp) : '') + (S.day ? sheetDay(S.day) : '') + (S.selfie ? sheetSelfie(S.selfie) : '') + (S.shareImg ? sheetShare() : '') + (S.preg ? sheetPreg() : '') + (S.celebrate ? sheetCelebrate(S.celebrate) : ''));
   if (sx.length) app.querySelectorAll('.scrollx').forEach((e, i) => { if (sx[i]) e.scrollLeft = sx[i]; });
   window.scrollTo(0, S.view === 'chat' ? document.body.scrollHeight : y); S.keepScroll = false;
 }

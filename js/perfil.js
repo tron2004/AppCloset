@@ -28,8 +28,9 @@ function vPerfil() {
   <h1 class="big">${t}</h1><p class="muted" style="margin:8px 0 20px;line-height:1.4">${sub}</p>
   ${cuerpo}
   <button class="btn b" data-a="pfSigue" style="width:100%;margin-top:26px;height:58px;font-size:16px" ${listo(n) ? '' : 'disabled'}>${fin ? 'Listo, abrir mi closet' : 'Seguir'}</button>
+  ${n.paso || S.perfil || !nubeLista() || N.ses ? '' : '<button class="btn" data-a="go" data-v="cuenta" style="width:100%;margin-top:12px">Ya tengo cuenta</button>'}
   ${n.paso || S.perfil ? '' : `<label class="btn" style="width:100%;margin-top:12px;position:relative">Ya tengo un respaldo<input type="file" accept="application/json,.json" data-in="import" style="position:absolute;inset:0;opacity:0"></label>`}
-  ${fin ? '<p class="muted" style="font-size:12px;line-height:1.4;margin-top:16px">Todo se guarda en este celular. Al platicar con la IA se le mandan estas respuestas y la lista de tu ropa (sin fotos), y Google puede usar esos mensajes para mejorar sus productos.</p>' : ''}
+  ${fin ? `<p class="muted" style="font-size:12px;line-height:1.4;margin-top:16px">Todo se guarda en este celular${nubeLista() ? ' y, si entras con tu cuenta, también en la nube' : ''}. Al platicar con la IA se le mandan estas respuestas y la lista de tu ropa (sin fotos), y Google puede usar esos mensajes para mejorar sus productos.</p>` : ''}
   </div>`;
 }
 function eligePerfil(k, v) {
@@ -44,6 +45,6 @@ function guardarPerfil() {
   S.settings.name = nombre.trim(); LS.set('settings', S.settings); LS.set('perfil', p); LS.set('week', null); location.reload();
 }
 async function empezarDeCero() {
-  await Promise.all(['items', 'looks', 'wears', 'extra'].map(DB.clear));
-  Object.keys(localStorage).filter(k => k.startsWith('ferys.')).forEach(k => localStorage.removeItem(k)); location.reload();
+  if (N.ses) { await sincronizar(); if (Object.keys(N.pend).length && !await ask('No pude subir a la nube tus últimos cambios. Si sigues, se pierden.', 'Borrar de todos modos', 'nerviosa')) return; }
+  await vaciaCelular(); location.reload();
 }

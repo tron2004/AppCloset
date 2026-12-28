@@ -7,8 +7,18 @@ const rampa = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a)));
 const lienzo = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 /* molde de cada categoría; las que no tienen se ven como foto recortada */
 const MOLDE = HOMBRE ? { blusas: m => `playera-${m.manga}-${m.cuello}`, camisas: () => 'camisa', sueteres: () => 'sudadera', abrigos: () => 'chamarra', pantalones: () => 'pantalon', shorts: () => 'short', tenis: () => 'tenis', zapatos: () => 'zapatos' }
-  : { blusas: m => `${m.manga}-${m.cuello}`, sueteres: m => `sueter-${m.cuello}` };
-const CON_DIBUJO = ['blusas', 'sueteres', 'camisas'];
+  : { blusas: m => `${m.manga}-${m.cuello}`, sueteres: m => `sueter-${m.cuello}`, pantalones: m => `pantalon-${m.corte}`, faldas: m => `falda-${m.largo}`, vestidos: m => `vestido-${m.manga}-${m.largo}`, abrigos: m => `abrigo-${m.largo}`, zapatos: m => `zapatos-${m.tipo}` };
+const CON_DIBUJO = ['blusas', 'sueteres', 'camisas', 'faldas', 'vestidos'];
+/* lo que se puede corregir de cada molde */
+const MANGA = ['manga', [['corta', 'Manga corta'], ['larga', 'Manga larga']]], CUELLO = ['cuello', [['redondo', 'Redondo'], ['v', 'Cuello V']]];
+const AJUSTES = HOMBRE ? { blusas: [MANGA, CUELLO] } : {
+  blusas: [MANGA, CUELLO], sueteres: [CUELLO], pantalones: [['corte', [['recto', 'Recto'], ['ancho', 'Ancho']]]],
+  faldas: [['largo', [['corta', 'Corta'], ['midi', 'Midi'], ['larga', 'Larga']]]],
+  vestidos: [['manga', [['tirantes', 'Tirantes'], ...MANGA[1]]], ['largo', [['corto', 'Corto'], ['midi', 'Midi'], ['largo', 'Largo']]]],
+  abrigos: [['largo', [['corto', 'Corto'], ['largo', 'Largo']]]],
+  zapatos: [['tipo', [['tenis', 'Tenis'], ['flats', 'Flats'], ['tacon', 'Tacón'], ['botas', 'Botas']]]]
+};
+const tramo = (v, a, b, c, x, y) => v < x ? a : v < y ? b : c;
 const puedeMolde = o => !!MOLDE[o.cat] && (o.img || o.cut)?.type === 'image/png';
 
 /* o: prenda guardada o la que se está agregando. Llena o.molde (manga, cuello, liso, foto) y o.dig (imagen lista para el avatar) */
@@ -24,8 +34,18 @@ async function vestir(o) {
   let a = mediana(abajo.map(f => f[1])), b = mediana(abajo.map(f => f[2]));
   const izq = Math.min(...lleno.map(f => f[1])), der = Math.max(...lleno.map(f => f[2])), pegadas = (b - a) / (der - izq) > 0.86; /* mangas largas colgando a los lados */
   if (!o.molde) o.molde = { manga: pegadas || (der - izq) / (y1 - y0) > 1.4 ? 'larga' : 'corta', cuello: 'redondo', liso: o.cat === 'camisas' ? '1' : '' }; /* en las camisas los botones parecen dibujo */
-  const m = o.molde; if (m.foto) { o.dig = null; return; }
-  if (pegadas) { const q = (b - a) * 0.13; a += q; b -= q; }
+  const m = o.molde, alto = y1 - y0, ancho = (i, j) => mediana(filas.slice(y0 + alto * i | 0, y0 + alto * j + 1 | 0).map(f => f[2] - f[1])); /* primera idea según la silueta; se corrige con un toque */
+  if (!HOMBRE) {
+    if (o.cat === 'pantalones') m.corte ||= mediana(filas.slice(y0 + alto * 0.88 | 0, y0 + alto * 0.96 | 0).map(f => f[0])) > ancho(0.03, 0.12) * 1.25 ? 'ancho' : 'recto';
+    if (o.cat === 'faldas') m.largo = ['corta', 'midi', 'larga'].includes(m.largo) ? m.largo : tramo(alto / (der - izq), 'corta', 'midi', 'larga', 1.1, 1.8);
+    if (o.cat === 'abrigos') m.largo = ['corto', 'largo'].includes(m.largo) ? m.largo : alto / (b - a) > 1.7 ? 'largo' : 'corto';
+    if (o.cat === 'zapatos') m.tipo ||= alto > der - izq ? 'botas' : 'tenis';
+    if (o.cat === 'vestidos' && !['corto', 'midi', 'largo'].includes(m.largo)) { const c = ancho(0.3, 0.45); m.manga = tramo(ancho(0.08, 0.2) / c, 'tirantes', 'corta', 'larga', 1.3, 2.4); m.largo = tramo(alto / c, 'corto', 'midi', 'largo', 2.6, 3.6); }
+    else if (m.manga === 'tirantes' && o.cat !== 'vestidos') m.manga = 'corta';
+  }
+  if (m.foto) { o.dig = null; return; }
+  const entera = o.cat === 'faldas' || o.cat === 'vestidos';
+  if (pegadas && !entera) { const q = (b - a) * 0.13; a += q; b -= q; }
   const tw = b - a, th = y1 - y0;
   /* color de la tela; lo blanco sale gris en las fotos y se corrige */
   const c = [[], [], []];
@@ -35,7 +55,7 @@ async function vestir(o) {
   const pal = [base.map(v => v * (claro < 200 ? 0.36 : 0.45)), base.map(v => v * (osc ? 0.7 : 0.74)), base.map(v => v * (osc ? 0.9 : 0.87)), base.map(v => v * (osc ? 1.25 : 1)), base.map(v => v + (255 - v) * (claro < 200 ? 0.17 : 0.42))];
   /* estampado: se buscan cuadros con bordes nítidos a lo alto y a lo ancho (un dibujo los tiene, una arruga no) y ahí se toma lo que no es del color de la tela */
   const C = Math.round(tw / 24), zona = new Set(), cols = Math.ceil(w / C), cuenta = {}, dib = lienzo(w, h), dx = dib.getContext('2d'), D = dx.createImageData(w, h), d = D.data;
-  const sirve = (i, y) => { const u = (i - a) / tw, v = (y - y0) / th; return p[(y * w + i) * 4 + 3] > 200 && u > 0.06 && u < 0.94 && v < 0.88 && v > (m.cuello === 'v' ? 0.34 : o.cat === 'sueteres' ? 0.05 : 0.2) * (1 - Math.abs(u - 0.5) * 2) + 0.03; };
+  const sirve = (i, y) => { const u = (i - a) / tw, v = (y - y0) / th; return p[(y * w + i) * 4 + 3] > 200 && u > 0.06 && u < 0.94 && v < (entera ? 0.97 : 0.88) && v > (o.cat === 'faldas' ? 0 : m.cuello === 'v' ? 0.34 : o.cat === 'sueteres' ? 0.05 : 0.2) * (1 - Math.abs(u - 0.5) * 2) + 0.03; };
   for (let y = y0 + 2; y < y1 - 2; y++) for (let i = Math.ceil(a); i < b; i++) if (sirve(i, y)) {
     const k = (y * w + i) * 4, salto = q => Math.max(...[0, 1, 2].map(j => Math.abs(p[k + q + j] - p[k - q + j])));
     const n = cuenta[(y / C | 0) * cols + (i / C | 0)] ||= [0, 0];
@@ -64,7 +84,13 @@ async function vestir(o) {
     for (let j = 0; j < 3; j++) q0[k + j] = pal[n - 1][j] + (pal[n][j] - pal[n - 1][j]) * f + hilo;
   }
   tx.putImageData(T, 0, 0);
-  if (!m.liso && CON_DIBUJO.includes(o.cat)) { const ex = TORSO[2] / tw, ey = Math.min(TORSO[3] / th, ex * 1.2); tx.globalCompositeOperation = 'source-atop'; tx.imageSmoothingQuality = 'high'; tx.drawImage(dib, a, y0, tw, th, TORSO[0], TORSO[1] + (TORSO[3] - th * ey) * 0.3, TORSO[2], th * ey); }
+  /* faldas y vestidos: el dibujo cubre toda la prenda, no solo el torso */
+  let zonaM = TORSO;
+  if (entera) {
+    const fm = Array.from({ length: 550 }, (_, y) => { let i = 0, j = 199; while (i < 200 && !q0[(y * 200 + i) * 4 + 3]) i++; while (j > i && !q0[(y * 200 + j) * 4 + 3]) j--; return i < 200 ? [i, j, y] : null; }).filter(Boolean);
+    const c = fm.slice(fm.length * 0.55 | 0, fm.length * 0.85 | 0), i = mediana(c.map(f => f[0])), j = mediana(c.map(f => f[1])); zonaM = [i, fm[0][2], j - i, fm.length];
+  }
+  if (!m.liso && CON_DIBUJO.includes(o.cat)) { const [zx, zy, zw, zh] = zonaM, ex = zw / tw, ey = entera ? zh / th : Math.min(zh / th, ex * 1.2); tx.globalCompositeOperation = 'source-atop'; tx.imageSmoothingQuality = 'high'; tx.drawImage(dib, a, y0, tw, th, zx, zy + (zh - th * ey) * 0.3, zw, th * ey); }
   o.dig = t.toDataURL();
 }
 /* vista previa y ajustes, al agregar o editar */
@@ -74,8 +100,7 @@ function moldeUI(o) {
   urls.delete('nueva');
   return `<span class="label">EN TU AVATAR</span><div class="box row" style="padding:10px;gap:12px;align-items:stretch"><div style="background:var(--blue);border:2px solid #111;border-radius:10px;padding:4px 6px 0">${avatar({ [slotOf(o)]: { ...o, img: o.img || o.cut, id: id || 'nueva' } }, 0, 230)}</div>
   <div style="flex:1;min-width:0"><div class="chips">${chip('foto', '', 'Digital')}${chip('foto', '1', 'Foto')}</div>${m.foto ? '' : `
-  ${o.cat !== 'blusas' ? '' : `<div class="chips" style="margin-top:10px">${chip('manga', 'corta', 'Manga corta')}${chip('manga', 'larga', 'Manga larga')}</div>`}
-  ${o.cat === 'blusas' || (o.cat === 'sueteres' && !HOMBRE) ? `<div class="chips" style="margin-top:10px">${chip('cuello', 'redondo', 'Redondo')}${chip('cuello', 'v', 'Cuello V')}</div>` : ''}
+  ${(AJUSTES[o.cat] || []).map(([k, l]) => `<div class="chips" style="margin-top:10px">${l.map(([v, t]) => chip(k, v, t)).join('')}</div>`).join('')}
   ${CON_DIBUJO.includes(o.cat) ? `<div class="chips" style="margin-top:10px">${chip('liso', '', 'Con dibujo')}${chip('liso', '1', 'Lisa')}</div>` : ''}`}</div></div>`;
 }
 /* prendas que ya estaban guardadas antes de los moldes */

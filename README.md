@@ -61,6 +61,14 @@ La primera vez, la app pregunta qué closet es, nombre, edad, estilo, colores y 
 - **IA:** solo con 18 años o más, porque los términos de Gemini no permiten menores. Para perfiles que no son de Fer necesita el `worker/petunia-ia.js` actualizado; mientras tanto contesta lo programado.
 - Para pasar el celular a otra persona: **Ajustes → Empezar de cero con otra persona**.
 
+## Nube
+
+Opcional; se activa con los pasos de `nube/LEEME-NUBE.md`. El código está en `js/nube.js` y las reglas de la base en `nube/esquema.sql`.
+
+## Lo que sé de ti
+
+**Ajustes → Lo que sé de ti** muestra lo que la persona contó y lo que se aprendió, y deja borrarlo (`js/saber.js`). Después de "No me convence" puede salir una pregunta corta: máximo una al día y dos por semana.
+
 ## Cómo decide Petunia
 
 - Separa el clima en frío (<16°), templado (16–24°) y calor (>24°), y usa solo prendas marcadas para ese clima o "Todo el año".

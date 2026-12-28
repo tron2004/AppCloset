@@ -96,7 +96,7 @@ async function importAll(file) {
     for (const i of j.items || []) { await DB.put('items', { ...i, img: i.img ? await dataToBlob(i.img) : null }); }
     for (const l of j.looks || []) await DB.put('looks', l);
     for (const w of j.wears || []) await DB.put('wears', { ...w, photo: w.photo ? await dataToBlob(w.photo) : null });
-    if (j.prefs) { S.prefs = j.prefs; LS.set('prefs', j.prefs); }
+    if (j.prefs) { S.prefs = { ...S.prefs, ...j.prefs }; LS.set('prefs', S.prefs); }
     if (j.game) { S.game = j.game; LS.set('game', j.game); }
     for (const e of [...((j.extra || {}).inspo || []), ...((j.extra || {}).wish || [])]) await DB.put('extra', { ...e, img: e.img ? await dataToBlob(e.img) : null });
     if (j.settings) { S.settings = { ...S.settings, ...j.settings }; LS.set('settings', S.settings); }
