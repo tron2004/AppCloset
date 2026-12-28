@@ -1,4 +1,5 @@
 :root{--ink:#111;--bg:#FBF8F1;--blue:#9CC3EC;--pink:#FF8FB1;--yellow:#FFD84D;--lila:#B8A6F2;--mint:#A8E6C1;--muted:#4A4A4A}
+html.hombre{--bg:#F4EEE2;--blue:#A5D6F0;--pink:#FF9838;--yellow:#FFC94A;--lila:#E4D3AC;--mint:#9CCBB0}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
 button,input,select{font-family:inherit;color:var(--ink)}

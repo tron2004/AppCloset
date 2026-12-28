@@ -45,7 +45,7 @@ function verdictFor(it) {
   const dups = S.items.filter(i => i.cat === it.cat && i.color === it.color);
   let v;
   if (!S.items.length) v = { exp: 'pensando', t: 'Aún no conozco tu closet', d: 'Agrega tus prendas y te digo si te conviene.' };
-  else if (dups.length >= 2) v = { exp: 'nerviosa', t: 'Ya tienes muy parecidas', d: `Tienes ${dups.length} ${CAT[it.cat].name.toLowerCase()} ${it.color.toLowerCase()}. ¿Segura que la necesitas?` };
+  else if (dups.length >= 2) v = { exp: 'nerviosa', t: 'Ya tienes muy parecidas', d: `Tienes ${dups.length} ${CAT[it.cat].name.toLowerCase()} ${it.color.toLowerCase()}. ${g('¿Segura', '¿Seguro')} que la necesitas?` };
   else if (combos >= 6) v = { exp: 'emocionada', t: '¡Cómpralo!', d: `Combina con muchísimo de tu closet: unos ${combos} outfits posibles.${dups.length ? ' Ojo: ya tienes una parecida.' : ''}` };
   else if (combos >= 2) v = { exp: 'feliz', t: 'Buena opción', d: `Te da ${combos} outfits con lo que ya tienes.${dups.length ? ' Ya tienes una parecida.' : ''}` };
   else v = { exp: 'confundida', t: 'Mmm, piénsalo', d: 'Casi no combina con lo que tienes. Si te encanta, ve pensando qué más necesitarías.' };

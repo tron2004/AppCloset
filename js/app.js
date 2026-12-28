@@ -27,7 +27,7 @@ document.addEventListener('click', async e => {
     case 'wAll': ensureWeek(true); render(); toast('Semana nueva lista'); break;
     case 'wOpen': { const x = S.week.days.find(y => y.date === d.d); if (x) { S.look = { ...x.look }; S.occ = x.occ; go('armar'); } break; }
     case 'voice': S.settings.voice = !S.settings.voice; LS.set('settings', S.settings); if (S.settings.voice) speak('¡Hola! Ahora puedo hablar, miau.'); S.keepScroll = true; render(); break;
-    case 'closeSelfie': S.selfie = null; S.keepScroll = true; render(); toast('Petunia lo anotó: hoy te ves preciosa'); break;
+    case 'closeSelfie': S.selfie = null; S.keepScroll = true; render(); toast(g('Petunia lo anotó: hoy te ves preciosa', 'Petunia lo anotó: hoy te ves muy bien')); break;
     case 'dDay': S.day = d.d; S.keepScroll = true; render(); break;
     case 'closeDay': S.day = null; S.keepScroll = true; render(); break;
     case 'calMove': { let m = S.cal.m + +d.v, y = S.cal.y; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } S.cal = { y, m }; render(); break; }
@@ -95,7 +95,7 @@ document.addEventListener('click', async e => {
       const l = resolve(src); if (!l.top) { toast('Primero agrega prendas a tu closet'); break; }
       const w = { id: uid(), date: todayStr(), at: Date.now(), ids: Object.entries(src).filter(([k, v]) => v && !(k === 'bottom' && l.top.cat === 'vestidos')).map(([, v]) => v) };
       w.occ = a === 'wear' ? S.occ : ((S.looks.find(x => x.id === d.id) || {}).occ || 'casual');
-      await DB.put('wears', w); S.wears.push(w); if (typeof addXP === 'function') addXP(5, 'wear'); S.selfie = w; S.keepScroll = true; render(); break;
+      await DB.put('wears', w); S.wears.push(w); learn(src, 0.5);  /* ponérselo también enseña */ if (typeof addXP === 'function') addXP(5, 'wear'); S.selfie = w; S.keepScroll = true; render(); break;
     }
     case 'openLook': { const lk = S.looks.find(x => x.id === d.id); if (lk) { S.look = { ...lk.items }; S.occ = lk.occ; S.lookAcc = [...(lk.acc || [])]; go('armar'); } break; }
     case 'delLook': if (await ask('¿Borrar este look?')) { await DB.del('looks', d.id); S.looks = S.looks.filter(x => x.id !== d.id); render(); } break;
@@ -112,15 +112,21 @@ document.addEventListener('click', async e => {
       S.sheet = null; if (S.look) ORDER.forEach(k => { if (S.look[k] === d.id) S.look[k] = null; }); render();
     } break;
     case 'glasses': S.settings.glasses = !S.settings.glasses; LS.set('settings', S.settings); render(); break;
+    case 'perfil': abrirPerfil(); break;
+    case 'pf': eligePerfil(d.k, d.v); S.keepScroll = true; render(); break;
+    case 'pfAtras': if (S.nuevo.paso) { S.nuevo.paso--; render(); } else go('ajustes'); break;
+    case 'pfSigue': if (S.nuevo.paso === PASOS.length - 1) guardarPerfil(); else { S.nuevo.paso++; render(); } break;
+    case 'deCero': if (await ask('Esto borra todo de este celular, incluidos los gustos y el perfil. Haz un respaldo antes si lo quieres conservar.', 'Sí, empezar de cero', 'sorprendida')) await empezarDeCero(); break;
     case 'export': exportAll(); break;
-    case 'wipe': if (await ask('Esto borra todas tus prendas, looks y registros de este celular. ¿Segura?', 'Sí, borrar todo', 'sorprendida')) { await Promise.all(['items', 'looks', 'wears'].map(DB.clear)); await loadAll(); go('inicio'); } break;
+    case 'wipe': if (await ask('Esto borra todas tus prendas, looks y registros de este celular. ' + g('¿Segura?', '¿Seguro?'), 'Sí, borrar todo', 'sorprendida')) { await Promise.all(['items', 'looks', 'wears'].map(DB.clear)); await loadAll(); go('inicio'); } break;
   }
 });
 document.addEventListener('input', async e => {
   const k = e.target.dataset.in; if (!k) return;
   if (k === 'q') { S.q = e.target.value; const r = document.getElementById('res'); if (r) r.innerHTML = S.q ? results(searchItems()) : `<div class="folders" style="margin-top:20px">${CATS.map(c => folder(c, S.items.filter(i => i.cat === c.id).length)).join('')}</div>`; }
+  if (k === 'pfNombre' || k === 'pfEdad') { S.nuevo[k === 'pfNombre' ? 'nombre' : 'edad'] = k === 'pfEdad' ? parseInt(e.target.value, 10) || 0 : e.target.value; document.querySelector('[data-a="pfSigue"]').disabled = !listo(S.nuevo); }
   if (k === 'brand') S.add.brand = e.target.value;
-  if (k === 'name') { S.settings.name = e.target.value || 'Fery'; LS.set('settings', S.settings); }
+  if (k === 'name') { S.settings.name = e.target.value || g('Fery', ''); LS.set('settings', S.settings); }
   if (k === 'eBrand') { const it = byId(e.target.dataset.id); it.brand = e.target.value.trim(); clearTimeout(it._t); it._t = setTimeout(() => { const { _t, ...clean } = it; DB.put('items', clean); }, 400); }
 });
 document.addEventListener('change', e => {
@@ -137,7 +143,7 @@ function showUpdate() {
   if (document.getElementById('upd')) return;
   const d = document.createElement('div'); d.id = 'upd'; d.className = 'box row';
   d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 12px);width:min(440px,calc(100% - 40px));padding:10px 12px;gap:10px;z-index:80;background:var(--mint)';
-  d.innerHTML = `${petunia('emocionada', 44)}<b style="flex:1;font-size:14px">Petunia trae novedades para ti</b><button class="btn y" style="height:40px;font-size:13px" onclick="location.reload()">Actualizar</button>`;
+  d.innerHTML = `${petunia('emocionada', 44)}<b style="flex:1;font-size:14px">${MASCOTA} trae novedades para ti</b><button class="btn y" style="height:40px;font-size:13px" onclick="location.reload()">Actualizar</button>`;
   document.body.appendChild(d);
 }
 
@@ -156,7 +162,8 @@ document.addEventListener('visibilitychange', () => {
   dia = todayStr(); S.weather = null; loadWeather(); if (S.view === 'inicio') render();
 });
 (async () => {
-  await loadAll(); loadWeather(); render(); setTimeout(checkGame, 1500);
+  await loadAll();
+  if (S.perfil) { loadWeather(); render(); setTimeout(checkGame, 1500); } else abrirPerfil();
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
   try {
     if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window.self) {

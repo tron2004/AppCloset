@@ -24,7 +24,7 @@ async function drawAvatar(x, look, ox, oy, H, acc) {
   x.drawImage(await loadImg(hi.base), ox, fy, W, fh);
   const layers = [];
   if (!dress && look.bottom) layers.push([look.bottom.cat === 'faldas' ? 'skirt' : 'pants', look.bottom]);
-  if (look.shoes) layers.push(['shoes', look.shoes]);
+  if (look.shoes) layers[look.shoes.dig ? 'unshift' : 'push'](['shoes', look.shoes]);
   if (t) layers.push([dress ? 'dress' : 'top', t]);
   if (look.coat) layers.push(['coat', look.coat]);
   for (const [k, it] of layers) {
@@ -32,7 +32,7 @@ async function drawAvatar(x, look, ox, oy, H, acc) {
     else if (hasCut(it)) { const im = await loadImg(imgUrl(it)); const [l, tp, w, h] = fitRect(k, im.width, im.height, W, H); x.drawImage(im, ox + l, oy + tp, w, h); }
     else clipFill(x, k, it, ox, oy, W, H);
   }
-  if (t || look.coat || look.bottom) x.drawImage(await loadImg(hi.front), ox, fy, W, fh);
+  if (hi.front && (t || look.coat || look.bottom)) x.drawImage(await loadImg(hi.front), ox, fy, W, fh);
   const piece = async L => { try { const im = await loadImg(L.src), ux = W / 400, uy = fh / 1100; x.save(); x.translate(ox + (L.px + L.dx) * ux, fy + (L.py + L.dy) * uy); x.scale(L.s, L.s); x.drawImage(im, -L.px * ux, -L.py * uy, W, fh); x.restore(); } catch (e) {} };
   for (const p of ps.filter(p => !p.front)) await piece(p);
   if (look.bag) { if (hasCut(look.bag)) { const im = await loadImg(imgUrl(look.bag)); const [l, tp, w, h] = fitRect('bag', im.width, im.height, W, H); x.drawImage(im, ox + l, oy + tp, w, h); } else clipFill(x, 'bag', look.bag, ox, oy, W, H); }
@@ -61,7 +61,7 @@ async function lookImage(lookIds, occ, opts = {}) {
     y += 180;
   }
   const pet = await loadImg(petSrc(opts.exp || 'enamorada')); x.drawImage(pet, 820, 1110, 200, 200);
-  x.fillStyle = '#111'; x.font = `800 30px ${F}`; x.fillText("Fery's", 72, 1250); x.font = `600 26px ${F}`; x.fillStyle = '#4A4A4A'; x.fillText('armado con Petunia', 72, 1290);
+  x.fillStyle = '#111'; x.font = `800 30px ${F}`; x.fillText("Fery's", 72, 1250); x.font = `600 26px ${F}`; x.fillStyle = '#4A4A4A'; x.fillText('armado con ' + MASCOTA, 72, 1290);
   return new Promise(r => cv.toBlob(r, 'image/png'));
 }
 async function openShare(lookIds, occ, opts) {

@@ -24,7 +24,7 @@ function ensureWeek(regen) {
   for (let i = 0; i < 7; i++) {
     const t = new Date(), d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i), ds = dstr(d), prev = old.find(x => x.date === ds);
     if (prev && !regen && prev.look && byId(prev.look.top)) { out.push(prev); continue; }
-    const occ = prev ? prev.occ : (d.getDay() === 0 || d.getDay() === 6 ? 'casual' : 'trabajo');
+    const occ = prev ? prev.occ : (d.getDay() === 0 || d.getDay() === 6 ? 'casual' : ['trabajo', undefined].includes(S.perfil?.semana) ? 'trabajo' : 'casual');
     out.push({ date: ds, occ, look: null });
   }
   out.forEach(x => { if (!x.look) x.look = suggest(x.occ, { band: dayBand(x.date), avoid: usedIn(out, x.date) }); });
@@ -69,7 +69,7 @@ function vSemana() {
     </div></div>`;
   }).join('');
   return `<div class="screen">${looksTabs()}
-  <div class="row" style="margin-top:14px;gap:10px;align-items:flex-start">${petunia('tarareando', 56)}<p style="margin:0;font-size:14px;font-weight:600;line-height:1.38">Te armé los próximos 7 días ${S.forecast ? 'con el pronóstico del clima' : 'según la temporada'}, sin repetir blusas ni pantalones. Cambia la ocasión de un día y lo ajusto.</p></div>
+  <div class="row" style="margin-top:14px;gap:10px;align-items:flex-start">${petunia('tarareando', 56)}<p style="margin:0;font-size:14px;font-weight:600;line-height:1.38">Te armé los próximos 7 días ${S.forecast ? 'con el pronóstico del clima' : 'según la temporada'}, sin repetir ${g('blusas', 'playeras')} ni pantalones. Cambia la ocasión de un día y lo ajusto.</p></div>
   <button class="btn" data-a="wAll" style="width:100%;margin-top:12px;height:44px;font-size:14px">${ic('shuffle', 18)}Armar toda la semana de nuevo</button>
   <div style="display:flex;flex-direction:column;gap:14px;margin-top:16px">${cards}</div></div>`;
 }

@@ -53,6 +53,14 @@ Las blusas y los suéteres guardados **sin fondo** se dibujan como **prenda digi
 
 Las demás prendas **sin fondo** se ponen encima del sprite como recorte (estilo muñeca de papel): pantalones de cintura a tobillo, faldas desde la cintura, zapatos en los pies y la bolsa en la mano. El cabello se dibuja por encima de la ropa. Las prendas guardadas con foto original (sin quitar fondo) se muestran como silueta del color detectado. Para que se vean mejor: fotos con la prenda extendida, tomada desde arriba.
 
+## Perfiles (hombre y mujer)
+
+La primera vez, la app pregunta qué closet es, nombre, edad, estilo, colores y rutina (`js/perfil.js`). Con eso cambian el avatar, las categorías, la mascota y las sugerencias.
+- **Hombre:** avatar y moldes en `avatar/hombre/` y `moldes/hombre/`; la mascota (Taco, provisional) está en `mascotas/perro/`. Para cambiarla: reemplaza las imágenes y ajusta `MASCOTA` y `CARA_PERRO` en `js/base.js`.
+- **Fer:** quien ya usaba la app, o restaura un respaldo anterior, entra directo como Fer con Petunia y sus sorpresas. A nadie más le aparecen.
+- **IA:** solo con 18 años o más, porque los términos de Gemini no permiten menores. Para perfiles que no son de Fer necesita el `worker/petunia-ia.js` actualizado; mientras tanto contesta lo programado.
+- Para pasar el celular a otra persona: **Ajustes → Empezar de cero con otra persona**.
+
 ## Cómo decide Petunia
 
 - Separa el clima en frío (<16°), templado (16–24°) y calor (>24°), y usa solo prendas marcadas para ese clima o "Todo el año".

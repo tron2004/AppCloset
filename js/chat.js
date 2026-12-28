@@ -11,6 +11,7 @@ const CAT_WORDS = {
   zapatos: ['zapato', 'tenis', 'tacon', 'tacones', 'bota', 'botas', 'botines', 'sandalia', 'flats', 'mocasin', 'ballerina'],
   bolsas: ['bolsa', 'bolso', 'cartera', 'clutch', 'mochila']
 };
+if (HOMBRE) Object.assign(CAT_WORDS, { blusas: ['playera', 'camiseta', 'top'], camisas: ['camisa\\b', 'camisas', 'polo'], pantalones: ['pantalon', 'jeans', 'jean', 'mezclilla', 'pants'], shorts: ['short', 'bermuda'], tenis: ['tenis', 'sneaker'], zapatos: ['zapato', 'bota', 'mocasin', 'sandalia'] });
 const COLOR_WORDS = {
   'Blanco': ['blanc'], 'Crema': ['crema', 'hueso', 'marfil'], 'Beige': ['beige', 'nude'], 'Camel': ['camel', 'tabaco'], 'Café': ['cafe', 'marron', 'chocolate'],
   'Negro': ['negr'], 'Gris': ['gris'], 'Marino': ['marino'], 'Mezclilla': ['mezclilla', 'jeans', 'denim'], 'Azul': ['azul'], 'Azul cielo': ['azul cielo', 'celeste', 'azul claro', 'baby blue'],
@@ -62,11 +63,11 @@ const combineText = (it, l) => rnd([`${cap(tuItem(it))} ${seVe(it, 'divina', 'di
 function petReply(raw) {
   const t = norm(raw), n = esc(S.settings.name), empty = !S.items.length;
   const noClothes = { exp: 'pensando', text: 'Miau, todavía no conozco tu ropa. Toma foto de tus prendas y te ayudo con todo.', actions: [['add', 'Agregar prenda']] };
-  if (/^(hola|holi|hey|buen(os|as)|que onda|ola)/.test(t)) return { exp: 'saludo', text: rnd([`¡Hola, ${n}! ¿Qué nos ponemos hoy?`, `¡Miau, ${n}! Lista para ayudarte a verte preciosa.`, `¡Holi! ¿Tienes algún plan hoy?`]) };
-  if (hasAny(t, ['gracias', 'thank', 'te pasaste', 'eres la mejor'])) return { exp: 'enamorada', text: rnd(['De nada, para eso estoy. Miau.', '¡Ay, me sonrojo! Cuando quieras.', 'Prrr… siempre a tus órdenes.']) };
-  if (hasAny(t, ['te quiero', 'te amo', 'linda', 'bonita', 'hermosa'])) return { exp: 'enamorada', text: 'Yo también te quiero mucho. Y Mario más: me hizo para ti.' };
-  if (hasAny(t, ['quien te hizo', 'quien te creo', 'quien te programo', 'quien eres', 'como te llamas'])) return { exp: 'guino', text: 'Soy Petunia, tu gatita estilista. Me programó Mario con mucho amor para que siempre sepas qué ponerte.' };
-  if (hasAny(t, ['triste', 'mal dia', 'cansada', 'estres', 'no tengo nada que ponerme'])) {
+  if (/^(hola|holi|hey|buen(os|as)|que onda|ola)/.test(t)) return { exp: 'saludo', text: rnd([`¡Hola, ${n}! ¿Qué nos ponemos hoy?`, g(`¡Miau, ${n}! Lista para ayudarte a verte preciosa.`, `¡Miau, ${n}! Listo para ayudarte a verte bien.`), `¡Holi! ¿Tienes algún plan hoy?`]) };
+  if (hasAny(t, ['gracias', 'thank', 'te pasaste', 'eres la mejor', 'eres el mejor'])) return { exp: 'enamorada', text: rnd(['De nada, para eso estoy. Miau.', '¡Ay, me sonrojo! Cuando quieras.', 'Prrr… siempre a tus órdenes.']) };
+  if (hasAny(t, ['te quiero', 'te amo', 'linda', 'bonita', 'hermosa'])) return { exp: 'enamorada', text: 'Yo también te quiero mucho.' + (REGALO ? ' Y Mario más: me hizo para ti.' : '') };
+  if (hasAny(t, ['quien te hizo', 'quien te creo', 'quien te programo', 'quien eres', 'como te llamas'])) return { exp: 'guino', text: `Soy Petunia, tu gatita estilista. Me programó Mario ${REGALO ? 'con mucho amor ' : ''}para que siempre sepas qué ponerte.` };
+  if (hasAny(t, ['triste', 'mal dia', 'cansad', 'estres', 'no tengo nada que ponerme'])) {
     if (empty) return noClothes;
     const l = suggest();
     return { exp: 'triste', text: `Ven, te consiento. Algo cómodo y bonito: ${lookText(l)}. Vas a sentirte mejor.`, look: l };
@@ -112,7 +113,7 @@ function petReply(raw) {
   if (hasAny(t, ['pongo', 'poner', 'outfit', 'look', 'vestir', 'visto', 'ropa', 'hoy', 'manana', 'atuendo', 'combinacion', 'sugier', 'recomiend']) || occOf(t) !== 'casual') {
     if (empty) return noClothes;
     const occ = occOf(t), l = suggest(occ), tp = tip(l, occ);
-    const intro = { cita: rnd(['¡Uy, una cita! ', '¿Cita con Mario? ']), trabajo: 'Para verte profesional: ', evento: '¡A brillar! ', deporte: '¡A moverse! ', casual: '' }[occ];
+    const intro = { cita: REGALO ? rnd(['¡Uy, una cita! ', '¿Cita con Mario? ']) : '¡Uy, una cita! ', trabajo: 'Para verte profesional: ', evento: g('¡A brillar! ', '¡A lucirse! '), deporte: '¡A moverse! ', casual: '' }[occ];
     return { exp: tp.exp === 'dormida' ? 'feliz' : tp.exp, text: intro + tp.text.replace(/^Miau\. /, ''), look: l, occ, again: raw };
   }
   if (empty) return noClothes;
@@ -122,7 +123,7 @@ function petReply(raw) {
 function speak(text) {
   try {
     if (!S.settings.voice || !window.speechSynthesis) return;
-    const u = new SpeechSynthesisUtterance(text), vs = speechSynthesis.getVoices();
+    const u = new SpeechSynthesisUtterance(voz(text)), vs = speechSynthesis.getVoices();
     u.voice = vs.find(v => /es[-_]MX/i.test(v.lang)) || vs.find(v => /^es/i.test(v.lang)) || null;
     u.lang = 'es-MX'; u.pitch = 1.4; u.rate = 1.05;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
@@ -155,7 +156,7 @@ function chatBody() {
 }
 function vChat() {
   return `<div class="screen" style="padding-bottom:calc(env(safe-area-inset-bottom) + 200px)">
-  <div class="row between"><div class="row" style="gap:10px">${petunia('saludo', 54)}<div><h1 style="margin:0;font-size:28px;font-weight:900;line-height:1">Petunia</h1><p class="muted" style="margin:3px 0 0;font-size:13px">Tu gatita estilista${iaUrl() ? (S.iaFail ? ' · <b style="color:#B23">la IA no contestó, respondo yo</b>' : ' · <b style="color:#111">con IA</b>') : ''}</p></div></div>
+  <div class="row between"><div class="row" style="gap:10px">${petunia('saludo', 54)}<div><h1 style="margin:0;font-size:28px;font-weight:900;line-height:1">Petunia</h1><p class="muted" style="margin:3px 0 0;font-size:13px">Tu gatita estilista${iaOn() ? (S.iaFail ? ' · <b style="color:#B23">la IA no contestó, respondo yo</b>' : ' · <b style="color:#111">con IA</b>') : ''}</p></div></div>
   <div class="row" style="gap:8px"><button class="ibtn" data-a="voice" style="background:${S.settings.voice ? 'var(--yellow)' : '#fff'}" aria-label="${S.settings.voice ? 'Silenciar a Petunia' : 'Que Petunia hable'}">${ic('speaker', 20, 2)}</button><button class="ibtn" data-a="chatClear" aria-label="Borrar conversación">${ic('trash', 20, 2)}</button></div></div>
   <div id="chatlog" style="display:flex;flex-direction:column;gap:14px;margin-top:18px">${chatBody()}</div>
   </div>
@@ -167,7 +168,7 @@ function vChat() {
 function renderChat() {
   const log = document.getElementById('chatlog');
   if (!log || S.view !== 'chat') return;
-  log.innerHTML = chatBody();
+  log.innerHTML = voz(chatBody());
   requestAnimationFrame(() => window.scrollTo(0, document.body.scrollHeight));
 }
 function sheetPick() {

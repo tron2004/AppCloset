@@ -11,7 +11,7 @@ const ACCS = [
   { id: 'corona', lvl: 5, name: 'Corona de princesa', p: [50, -4, 38, 0] },
   { id: 'lentes', lvl: 7, name: 'Lentes de sol', p: [50, 33, 58, 0] }
 ];
-const accNow = () => { const lv = levelOf(S.game.xp), own = ACCS.filter(a => a.lvl <= lv); if (S.game.acc === 'none') return null; if (S.game.acc && S.game.acc !== 'auto') return own.find(a => a.id === S.game.acc) || null; return own.filter(a => a.id !== 'lentes').pop() || null; };
+const accNow = () => { if (HOMBRE) return null; const lv = levelOf(S.game.xp), own = ACCS.filter(a => a.lvl <= lv); if (S.game.acc === 'none') return null; if (S.game.acc && S.game.acc !== 'auto') return own.find(a => a.id === S.game.acc) || null; return own.filter(a => a.id !== 'lentes').pop() || null; };
 const _petunia = petunia;
 petunia = (exp = 'feliz', s = 64) => {
   const acc = exp === 'aniversario' || petSeason() ? null : accNow();  /* con disfraz no se pone accesorios */
@@ -22,7 +22,7 @@ function bump(k, n = 1) { S.game.c[k] = (S.game.c[k] || 0) + n; const wk = weekK
 function addXP(n, why) {
   const before = levelOf(S.game.xp); S.game.xp += n; if (why) bump(why); saveGame();
   const after = levelOf(S.game.xp);
-  if (after > before) { const acc = ACCS.find(a => a.lvl === after); celebrate({ exp: 'emocionada', title: `¡Petunia subió a nivel ${after}!`, text: acc ? `Desbloqueaste: ${acc.name}. Ya lo trae puesto.` : 'Sigue así, miau.' }); }
+  if (after > before) { const acc = ACCS.find(a => a.lvl === after); celebrate({ exp: 'emocionada', title: `¡Petunia subió a nivel ${after}!`, text: acc && !HOMBRE ? `Desbloqueaste: ${acc.name}. Ya lo trae puesto.` : 'Sigue así, miau.' }); }
   setTimeout(checkGame, 50);
 }
 /* semana ISO */
@@ -35,14 +35,14 @@ const ACH = [
   ['primera', 'Primera prenda', 'Agregaste tu primera prenda', 'saludo', () => S.items.length >= 1],
   ['closet10', 'Closet en marcha', '10 prendas en tu closet', 'feliz', () => S.items.length >= 10],
   ['closet50', 'Gran closet', '50 prendas guardadas', 'emocionada', () => S.items.length >= 50],
-  ['closet100', 'Closet de diva', '¡100 prendas!', 'enamorada', () => S.items.length >= 100],
+  ['closet100', g('Closet de diva', 'Closet de leyenda'), '¡100 prendas!', 'enamorada', () => S.items.length >= 100],
   ['arcoiris', 'Arcoíris', 'Prendas de 8 colores distintos', 'tarareando', () => new Set(S.items.map(i => i.color)).size >= 8],
   ['look1', 'Mi primer favorito', 'Guardaste tu primer look', 'enamorada', () => S.looks.length >= 1],
   ['looks10', 'Coleccionista', '10 looks favoritos', 'guino', () => S.looks.length >= 10],
   ['diario7', 'Una semana de looks', '7 días en tu diario', 'feliz', () => distinctDays(S.wears) >= 7],
   ['diario30', 'Un mes de estilo', '30 días en tu diario', 'emocionada', () => distinctDays(S.wears) >= 30],
-  ['fotos5', 'Fotógrafa', '5 fotos de tus outfits', 'guino', () => S.wears.filter(w => w.photo).length >= 5],
-  ['racha7', '7 días sin repetir', 'Una semana sin repetir blusa ni pantalón', 'emocionada', () => {
+  ['fotos5', g('Fotógrafa', 'Fotógrafo'), '5 fotos de tus outfits', 'guino', () => S.wears.filter(w => w.photo).length >= 5],
+  ['racha7', '7 días sin repetir', g('Una semana sin repetir blusa ni pantalón', 'Una semana sin repetir playera ni pantalón'), 'emocionada', () => {
     const ds = [...new Set(S.wears.map(w => w.date))].sort().slice(-7); if (ds.length < 7) return false;
     const d0 = new Date(ds[0] + 'T12:00'), d6 = new Date(ds[6] + 'T12:00'); if (Math.round((d6 - d0) / 864e5) !== 6) return false;
     const seen = new Set(); for (const d of ds) for (const it of wItems(wearsOn(d)[0])) { if (['top', 'bottom'].includes(slotOf(it))) { if (seen.has(it.id)) return false; seen.add(it.id); } } return true; }],
@@ -50,18 +50,19 @@ const ACH = [
   ['rescate', 'Rescatista', 'Te pusiste una prenda olvidada por 2 meses', 'picara', () => S.wears.some(w => w.ids.some(id => { const prev = S.wears.filter(x => x.at < w.at && x.ids.includes(id)).map(x => x.at); const it = byId(id); const last = prev.length ? Math.max(...prev) : it ? it.created : w.at; return w.at - last > 60 * 864e5; }))],
   ['gustos', 'Gustos claros', 'Le diste Me encanta a 10 looks', 'enamorada', () => (S.game.c.like || 0) >= 10],
   ['influencer', 'Influencer', 'Compartiste un look', 'guino', () => (S.game.c.compartir || 0) >= 1],
-  ['maleta', 'Lista para viajar', 'Armaste una maleta con Petunia', 'emocionada', () => (S.game.c.maleta || 0) >= 1],
-  ['amigas', 'Mejores amigas', '20 pláticas con Petunia', 'saludo', () => (S.game.c.chat || 0) >= 20],
-  ['planeadora', 'Planeadora', 'Revisaste tu plan de la semana', 'tarareando', () => (S.game.c.semana || 0) >= 1],
-  ['amor', 'Mesiversario', 'Abriste un mensaje de Mario', 'aniversario', () => (S.game.c.sorpresa || 0) >= 1]
+  ['maleta', g('Lista para viajar', 'Listo para viajar'), 'Armaste una maleta con Petunia', 'emocionada', () => (S.game.c.maleta || 0) >= 1],
+  ['amigas', g('Mejores amigas', 'Mejores amigos'), '20 pláticas con Petunia', 'saludo', () => (S.game.c.chat || 0) >= 20],
+  ['planeadora', g('Planeadora', 'Planeador'), 'Revisaste tu plan de la semana', 'tarareando', () => (S.game.c.semana || 0) >= 1],
+  ...(REGALO ? [['amor', 'Mesiversario', 'Abriste un mensaje de Mario', 'aniversario', () => (S.game.c.sorpresa || 0) >= 1]] : [])
 ];
 const RETOS = [
   ['neutros', 'Ponte un look solo con neutros', () => [weekWears().filter(w => { const its = wItems(w); return its.length && its.every(isNeutral); }).length, 1]],
   ['olvidadas', 'Ponte 2 prendas que no usabas hace un mes', () => [new Set(weekWears().flatMap(w => w.ids.filter(id => !S.wears.some(x => x.at < weekStart() && x.at > weekStart() - 30 * 864e5 && x.ids.includes(id))))).size, 2]],
   ['color', 'Usa un color fuerte 2 días', () => [distinctDays(weekWears().filter(w => wItems(w).some(i => !isNeutral(i)))), 2]],
-  ['vestido', 'Ponte un vestido o una falda', () => [weekWears().filter(w => wItems(w).some(i => i.cat === 'vestidos' || i.cat === 'faldas')).length ? 1 : 0, 1]],
+  HOMBRE ? ['camisa', 'Ponte una camisa', () => [weekWears().some(w => wItems(w).some(i => i.cat === 'camisas')) ? 1 : 0, 1]]
+    : ['vestido', 'Ponte un vestido o una falda', () => [weekWears().filter(w => wItems(w).some(i => i.cat === 'vestidos' || i.cat === 'faldas')).length ? 1 : 0, 1]],
   ['fotos', 'Toma 3 fotos para tu diario', () => [weekWears().filter(w => w.photo).length, 3]],
-  ['norepetir', '4 días sin repetir blusa ni pantalón', () => { const ids = new Set(); let ok = 0; for (const d of [...new Set(weekWears().map(w => w.date))].sort()) { const its = wItems(wearsOn(d)[0]).filter(i => ['top', 'bottom'].includes(slotOf(i))); if (its.every(i => !ids.has(i.id))) { ok++; its.forEach(i => ids.add(i.id)); } } return [ok, 4]; }],
+  ['norepetir', g('4 días sin repetir blusa ni pantalón', '4 días sin repetir playera ni pantalón'), () => { const ids = new Set(); let ok = 0; for (const d of [...new Set(weekWears().map(w => w.date))].sort()) { const its = wItems(wearsOn(d)[0]).filter(i => ['top', 'bottom'].includes(slotOf(i))); if (its.every(i => !ids.has(i.id))) { ok++; its.forEach(i => ids.add(i.id)); } } return [ok, 4]; }],
   ['nuevas', 'Agrega 3 prendas nuevas', () => [S.items.filter(i => i.created >= weekStart()).length, 3]],
   ['likes', 'Dale Me encanta a 3 looks', () => [S.game.c[weekKey() + ':like'] || 0, 3]]
 ];
@@ -86,8 +87,8 @@ function vLogros() {
   return `<div class="screen">
   <div class="row"><button class="ibtn" data-a="go" data-v="inicio" aria-label="Regresar">${ic('back', 20, 2.4)}</button><h1 style="margin:0;font-size:28px;font-weight:900">Logros</h1></div>
   <div class="box row" style="margin-top:16px;padding:14px;gap:14px;background:var(--yellow)">${petunia('emocionada', 96)}<div style="flex:1"><b style="font-size:22px">Nivel ${lv}</b><p style="margin:2px 0 8px;font-size:13px;font-weight:600">${S.game.xp} XP${next ? ` · faltan ${next - S.game.xp} para el nivel ${lv + 1}` : ' · ¡nivel máximo!'}</p><div class="bar"><i style="width:${pct}%"></i></div></div></div>
-  <span class="label">ACCESORIO DE PETUNIA</span>
-  <div class="chips"><button class="chip ${S.game.acc === 'none' ? 'on' : ''}" data-a="acc" data-v="none">Sin nada</button>${ACCS.map(a => a.lvl <= lv ? `<button class="chip ${accNow() === a && S.game.acc !== 'auto' ? 'on' : ''}" data-a="acc" data-v="${a.id}">${a.name}</button>` : `<span class="chip" style="opacity:.45;display:flex;align-items:center">Nivel ${a.lvl}</span>`).join('')}</div>
+  ${HOMBRE ? '' : `<span class="label">ACCESORIO DE PETUNIA</span>
+  <div class="chips"><button class="chip ${S.game.acc === 'none' ? 'on' : ''}" data-a="acc" data-v="none">Sin nada</button>${ACCS.map(a => a.lvl <= lv ? `<button class="chip ${accNow() === a && S.game.acc !== 'auto' ? 'on' : ''}" data-a="acc" data-v="${a.id}">${a.name}</button>` : `<span class="chip" style="opacity:.45;display:flex;align-items:center">Nivel ${a.lvl}</span>`).join('')}</div>`}
   <span class="label">RETOS DE LA SEMANA</span>
   <div style="display:flex;flex-direction:column;gap:10px">${weekRetos().map(([id, name, fn]) => { let cur = 0, goal = 1; try { [cur, goal] = fn(); } catch (e) {} const done = (S.game.done[wk] || []).includes(id); return `<div class="box" style="padding:12px;background:${done ? 'var(--mint)' : '#fff'}"><div class="row between"><b style="font-size:15px">${esc(name)}</b><span style="font-size:13px;font-weight:800">${done ? '¡Listo! +25' : `${Math.min(cur, goal)}/${goal}`}</span></div><div class="bar" style="margin-top:8px"><i style="width:${Math.min(100, Math.round(cur / goal * 100))}%;background:${done ? '#4F7A55' : 'var(--pink)'}"></i></div></div>`; }).join('')}</div>
   <span class="label">STICKERS (${Object.keys(S.game.unlocked).length}/${ACH.length})</span>

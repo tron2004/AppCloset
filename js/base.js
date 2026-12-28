@@ -1,4 +1,16 @@
 'use strict';
+/* ====== Perfil: quién usa la app ====== */
+const LS = { get: (k, d) => { try { const v = localStorage.getItem('ferys.' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('ferys.' + k, JSON.stringify(v)); } catch {} } };
+/* Quien ya usaba la app antes de los perfiles es Fer; "regalo" enciende los mensajes de Mario */
+const FER = { closet: 'mujer', regalo: true };
+const PERFIL = LS.get('perfil', null) || (localStorage.getItem('ferys.game') ? FER : null);
+const HOMBRE = PERFIL?.closet === 'hombre', REGALO = !!PERFIL?.regalo;
+const g = (f, m) => HOMBRE ? m : f;
+const MASCOTA = g('Petunia', 'Taco');
+/* los textos están escritos para Petunia; aquí toman el nombre y la voz del perrito */
+const voz = t => HOMBRE ? t.replace(/\bPetunia\b/g, MASCOTA).replace(/\bPETUNIA\b/g, MASCOTA.toUpperCase()).replace(/\bgatita\b/g, 'perrito').replace(/\bMiau\b/g, 'Guau').replace(/\bmiau\b/g, 'guau') : t;
+document.documentElement.classList.toggle('hombre', HOMBRE);
+
 /* ====== Datos base ====== */
 const ICON = {
   top:'M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z',
@@ -23,13 +35,13 @@ const ICON = {
   speaker:'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11',
   cloud:'M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z', rain:'M7 15h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 15zM8 18l-1 3M12 18l-1 3M16 18l-1 3'
 };
-const ICON2 = {"chat": {"o": "M4 7 L5 3.2 L8.2 5.6 H15.8 L19 3.2 L20 7 V15.4 C20 16.5 19.1 17.4 18 17.4 H10 L5.6 21 V17.4 H6 C4.9 17.4 4 16.5 4 15.4 Z", "d": "M9 11.6 V11.61 M12 11.6 V11.61 M15 11.6 V11.61"}, "blusa": {"o": "M8 4 L5 5.4 L2.5 9 L5 11.2 L6.6 9.8 V20 H17.4 V9.8 L19 11.2 L21.5 9 L19 5.4 L16 4 C15 6 13.6 7 12 7 C10.4 7 9 6 8 4 Z", "d": "M8 4 L10.4 9 L12 7 L13.6 9 L16 4 M12 11 V11.01 M12 14 V14.01 M12 17 V17.01"}, "sueter": {"o": "M8.5 3.5 L4.6 5.4 L2.5 18 L5.6 18.7 L7 10.2 V20.5 H17 V10.2 L18.4 18.7 L21.5 18 L19.4 5.4 L15.5 3.5 C14.8 5 13.5 5.9 12 5.9 C10.5 5.9 9.2 5 8.5 3.5 Z", "d": "M7 18 H17 M2.9 15.6 L6 16.2 M21.1 15.6 L18 16.2 M9 3.4 C10 4.6 14 4.6 15 3.4"}, "vestido": {"o": "M9 2.8 V6.4 L7.6 9.8 L9.6 11 L5 21 H19 L14.4 11 L16.4 9.8 L15 6.4 V2.8 C14 4.6 10 4.6 9 2.8 Z", "d": "M9.6 11 H14.4 M10 15 L8.8 21 M14 15 L15.2 21"}, "abrigo": {"o": "M9 3 L5 4.8 L3.6 13 V21 H20.4 V13 L19 4.8 L15 3 L12 7 Z", "d": "M9 3 L10.4 9.4 L12 7 L13.6 9.4 L15 3 M12 7 V21 M3.6 13.6 H20.4 M10.2 16 V16.01 M10.2 18.6 V18.01"}, "pantalon": {"o": "M6.5 3 H17.5 L18.6 21 H13.6 L12 9.6 L10.4 21 H5.4 Z", "d": "M6.4 5.6 H17.6 M8.2 5.6 Q8.6 8.2 10.4 8.4 M15.8 5.6 Q15.4 8.2 13.6 8.4"}, "falda": {"o": "M7 4 H17 L20.4 20 H3.6 Z", "d": "M6.5 6.8 H17.5 M10 6.8 L8.8 20 M14 6.8 L15.2 20 M12 6.8 V20"}, "zapato": {"o": "M3.4 8.6 C4.4 10.6 6 12 8.4 12.6 C11 13.2 13.6 13 16 14 C18.4 15 20.6 15.8 21.5 17 C21.9 17.7 21.4 18.4 20.5 18.4 H10 C8.9 18.4 8.1 17.8 7.4 16.9 L6.6 15.9 L5.8 20.8 H4.4 L3.4 8.6 Z", "d": "M3.6 10.4 C5 13 6.4 15 7.4 16.9 M10.4 13 C11.4 14.4 13.4 14.8 15 14.2"}, "bolsa": {"o": "M4 9 H20 L18.8 20.6 H5.2 Z", "d": "M8.4 9 V7 A3.6 3.6 0 0 1 15.6 7 V9 M4.4 9.2 L12 14 L19.6 9.2 M12 14 V15.6"}, "inicio": {"o": "M3.5 11 L12 3.8 L20.5 11 V20.4 H14.4 V14.6 H9.6 V20.4 H3.5 Z", "d": ""}, "armar": {"o": "M12 9.2 L2.8 15.6 C2 16.2 2.4 17.4 3.4 17.4 H20.6 C21.6 17.4 22 16.2 21.2 15.6 Z", "d": "M10 5.6 A2 2 0 1 1 12 7.6 V9.2 M18.5 2.5 V5.5 M17 4 H20"}, "closet": {"o": "M4.5 3 H19.5 V19.6 H4.5 Z", "d": "M12 3 V19.6 M9.6 10 V12.4 M14.4 10 V12.4 M6 19.6 V21.4 M18 19.6 V21.4"}, "looks": {"o": "M11 21 C11 21 2.6 16 2.6 10.2 A4.3 4.3 0 0 1 11 8 A4.3 4.3 0 0 1 19.4 10.2 C19.4 16 11 21 11 21 Z", "d": "M21 0.8 L21.4 2.2 L22.8 2.6 L21.4 3 L21 4.4 L20.6 3 L19.2 2.6 L20.6 2.2 Z"}};
+const ICON2 = {"tenis": {"o": "M3 8.2 C4.6 9.4 6.6 9.2 8 7.6 L13.4 12 C15 13.2 17.4 13.2 19.2 13.8 C20.6 14.3 21.3 15.3 21.3 17 V18.6 H3 Z", "d": "M3 15.8 H21.2 M9.4 11.6 L11 10 M11.8 13.2 L13.2 11.8"}, "zapatoh": {"o": "M3 8 C5 9.2 7.2 9 9 7.8 L12.6 11.8 C15 13.4 18 13.2 20 14.4 C21 15 21.4 15.8 21.4 17 H11.4 L10.4 18.8 H3 Z", "d": "M9.6 11.4 L11.4 10.4 M3 15.6 H10"}, "playera": {"o": "M8 3.5 L2.8 6.6 L4.8 11 L7 10 V20.5 H17 V10 L19.2 11 L21.2 6.6 L16 3.5 C15.4 5.4 13.9 6.4 12 6.4 C10.1 6.4 8.6 5.4 8 3.5 Z", "d": ""}, "short": {"o": "M5.5 5 H18.5 L20.4 18 H13.4 L12 11.4 L10.6 18 H3.6 Z", "d": "M5.2 8 H18.8 M12 8 V11.4"}, "chat": {"o": "M4 7 L5 3.2 L8.2 5.6 H15.8 L19 3.2 L20 7 V15.4 C20 16.5 19.1 17.4 18 17.4 H10 L5.6 21 V17.4 H6 C4.9 17.4 4 16.5 4 15.4 Z", "d": "M9 11.6 V11.61 M12 11.6 V11.61 M15 11.6 V11.61"}, "blusa": {"o": "M8 4 L5 5.4 L2.5 9 L5 11.2 L6.6 9.8 V20 H17.4 V9.8 L19 11.2 L21.5 9 L19 5.4 L16 4 C15 6 13.6 7 12 7 C10.4 7 9 6 8 4 Z", "d": "M8 4 L10.4 9 L12 7 L13.6 9 L16 4 M12 11 V11.01 M12 14 V14.01 M12 17 V17.01"}, "sueter": {"o": "M8.5 3.5 L4.6 5.4 L2.5 18 L5.6 18.7 L7 10.2 V20.5 H17 V10.2 L18.4 18.7 L21.5 18 L19.4 5.4 L15.5 3.5 C14.8 5 13.5 5.9 12 5.9 C10.5 5.9 9.2 5 8.5 3.5 Z", "d": "M7 18 H17 M2.9 15.6 L6 16.2 M21.1 15.6 L18 16.2 M9 3.4 C10 4.6 14 4.6 15 3.4"}, "vestido": {"o": "M9 2.8 V6.4 L7.6 9.8 L9.6 11 L5 21 H19 L14.4 11 L16.4 9.8 L15 6.4 V2.8 C14 4.6 10 4.6 9 2.8 Z", "d": "M9.6 11 H14.4 M10 15 L8.8 21 M14 15 L15.2 21"}, "abrigo": {"o": "M9 3 L5 4.8 L3.6 13 V21 H20.4 V13 L19 4.8 L15 3 L12 7 Z", "d": "M9 3 L10.4 9.4 L12 7 L13.6 9.4 L15 3 M12 7 V21 M3.6 13.6 H20.4 M10.2 16 V16.01 M10.2 18.6 V18.01"}, "pantalon": {"o": "M6.5 3 H17.5 L18.6 21 H13.6 L12 9.6 L10.4 21 H5.4 Z", "d": "M6.4 5.6 H17.6 M8.2 5.6 Q8.6 8.2 10.4 8.4 M15.8 5.6 Q15.4 8.2 13.6 8.4"}, "falda": {"o": "M7 4 H17 L20.4 20 H3.6 Z", "d": "M6.5 6.8 H17.5 M10 6.8 L8.8 20 M14 6.8 L15.2 20 M12 6.8 V20"}, "zapato": {"o": "M3.4 8.6 C4.4 10.6 6 12 8.4 12.6 C11 13.2 13.6 13 16 14 C18.4 15 20.6 15.8 21.5 17 C21.9 17.7 21.4 18.4 20.5 18.4 H10 C8.9 18.4 8.1 17.8 7.4 16.9 L6.6 15.9 L5.8 20.8 H4.4 L3.4 8.6 Z", "d": "M3.6 10.4 C5 13 6.4 15 7.4 16.9 M10.4 13 C11.4 14.4 13.4 14.8 15 14.2"}, "bolsa": {"o": "M4 9 H20 L18.8 20.6 H5.2 Z", "d": "M8.4 9 V7 A3.6 3.6 0 0 1 15.6 7 V9 M4.4 9.2 L12 14 L19.6 9.2 M12 14 V15.6"}, "inicio": {"o": "M3.5 11 L12 3.8 L20.5 11 V20.4 H14.4 V14.6 H9.6 V20.4 H3.5 Z", "d": ""}, "armar": {"o": "M12 9.2 L2.8 15.6 C2 16.2 2.4 17.4 3.4 17.4 H20.6 C21.6 17.4 22 16.2 21.2 15.6 Z", "d": "M10 5.6 A2 2 0 1 1 12 7.6 V9.2 M18.5 2.5 V5.5 M17 4 H20"}, "closet": {"o": "M4.5 3 H19.5 V19.6 H4.5 Z", "d": "M12 3 V19.6 M9.6 10 V12.4 M14.4 10 V12.4 M6 19.6 V21.4 M18 19.6 V21.4"}, "looks": {"o": "M11 21 C11 21 2.6 16 2.6 10.2 A4.3 4.3 0 0 1 11 8 A4.3 4.3 0 0 1 19.4 10.2 C19.4 16 11 21 11 21 Z", "d": "M21 0.8 L21.4 2.2 L22.8 2.6 L21.4 3 L21 4.4 L20.6 3 L19.2 2.6 L20.6 2.2 Z"}};
 const ic = (k, s = 22, w = 2.2, c = '#111', fill = 'none') => {
   const n = ICON2[k], body = n ? `<path d="${n.o}" fill="${fill}"/>${n.d ? `<path d="${n.d}"/>` : ''}` : `<path d="${ICON[k]}"/>`;
   return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 };
 
-const CATS = [
+const CATS_MUJER = [
   { id:'blusas', name:'Blusas', one:'blusa', g:'f', slot:'top', c:'#FF8FB1', icon:'blusa', clima:'todo' },
   { id:'sueteres', name:'Suéteres', one:'suéter', g:'m', slot:'top', c:'#B8A6F2', icon:'sueter', clima:'frio' },
   { id:'vestidos', name:'Vestidos', one:'vestido', g:'m', slot:'top', c:'#FFD84D', icon:'vestido', clima:'todo' },
@@ -39,7 +51,19 @@ const CATS = [
   { id:'zapatos', name:'Zapatos', one:'zapatos', g:'m', pl:true, slot:'shoes', c:'#F3DDBF', icon:'zapato', clima:'todo' },
   { id:'bolsas', name:'Bolsas', one:'bolsa', g:'f', slot:'bag', c:'#E2DAFA', icon:'bolsa', clima:'todo' }
 ];
-const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
+const CATS_HOMBRE = [
+  { id:'blusas', name:'Playeras', one:'playera', g:'f', slot:'top', c:'#A5D6F0', icon:'playera', clima:'todo' },
+  { id:'camisas', name:'Camisas', one:'camisa', g:'f', slot:'top', c:'#FFB066', icon:'blusa', clima:'todo' },
+  { id:'sueteres', name:'Sudaderas', one:'sudadera', g:'f', slot:'top', c:'#C9D3A0', icon:'sueter', clima:'frio' },
+  { id:'abrigos', name:'Chamarras', one:'chamarra', g:'f', slot:'coat', c:'#9CCBB0', icon:'abrigo', clima:'frio' },
+  { id:'pantalones', name:'Pantalones', one:'pantalón', g:'m', slot:'bottom', c:'#8FB4DE', icon:'pantalon', clima:'todo' },
+  { id:'shorts', name:'Shorts', one:'short', g:'m', slot:'bottom', c:'#FFD27A', icon:'short', clima:'calor' },
+  { id:'tenis', name:'Tenis', one:'tenis', g:'m', pl:true, slot:'shoes', c:'#EDEDED', icon:'tenis', clima:'todo' },
+  { id:'zapatos', name:'Zapatos', one:'zapatos', g:'m', pl:true, slot:'shoes', c:'#E4D3AC', icon:'zapatoh', clima:'todo' },
+  { id:'bolsas', name:'Mochilas', one:'mochila', g:'f', slot:'bag', c:'#D9C2E6', icon:'bolsa', clima:'todo' }
+];
+const CATS = g(CATS_MUJER, CATS_HOMBRE);
+const CAT = Object.fromEntries([...CATS_MUJER, ...CATS_HOMBRE, ...CATS].map(c => [c.id, c]));
 const COLORS = [
   ['Blanco','#F7F7F5',1],['Crema','#F1E6CF',1],['Beige','#E1CBA6',1],['Camel','#C9955E',1],['Café','#7A4E2D',1],['Negro','#1E1E22',1],
   ['Gris','#9C9CA1',1],['Marino','#24395A',1],['Mezclilla','#6F8FB8',1],['Azul','#3E6FB0',0],['Azul cielo','#A9CBEB',0],['Verde','#4F7A55',0],
@@ -47,7 +71,7 @@ const COLORS = [
 ].map(([name, hex, n]) => ({ name, hex, neutral: !!n }));
 const COLOR = Object.fromEntries(COLORS.map(c => [c.name, c]));
 const CLIMAS = [['todo','Todo el año'],['frio','Para frío'],['templado','Templado'],['calor','Para calor']];
-const OCCS = [['casual','Casual','#9CC3EC'],['cita','Cita','#FF8FB1'],['trabajo','Trabajo','#B8A6F2'],['evento','Evento','#FFD84D'],['deporte','Deporte','#A8E6C1']];
+const OCCS = [['casual','Casual','#9CC3EC'],['cita','Cita',g('#FF8FB1','#FFB066')],['trabajo','Trabajo','#B8A6F2'],['evento','Evento','#FFD84D'],['deporte','Deporte','#A8E6C1']];
 
 /* ====== Petunia ====== */
 /* Dirección del Worker de Petunia IA que viene de fábrica (la clave de Gemini NO va aquí, vive en Cloudflare) */
@@ -62,7 +86,9 @@ function petSeason(d = new Date()) {
   if (m === 10 || (m === 11 && day <= 2)) return 'halloween';
   return '';
 }
-const petSrc = (exp = 'feliz') => { const t = petSeason(); return `petunia/${t ? t + '/' : ''}${PET_FILE[exp] || exp}.png`; };
+/* el perrito tiene 5 caras; las demás usan la más parecida */
+const CARA_PERRO = { guino: 'guino', picara: 'guino', traviesa: 'guino', saludo: 'guino', pensando: 'pensando', confundida: 'pensando', nerviosa: 'pensando', triste: 'pensando', enojada: 'pensando', emocionada: 'emocionado', sorprendida: 'emocionado', wow: 'emocionado', enamorada: 'emocionado', dormida: 'dormido' };
+const petSrc = (exp = 'feliz') => { if (HOMBRE) return `mascotas/perro/${CARA_PERRO[exp] || 'feliz'}.png`; const t = petSeason(); return `petunia/${t ? t + '/' : ''}${PET_FILE[exp] || exp}.png`; };
 let petunia = (exp = 'feliz', s = 64) => `<img src="${petSrc(exp)}" width="${s}" height="${s}" alt="" style="flex-shrink:0;object-fit:contain">`;
 
 /* ====== Avatar de Fery ====== */
@@ -120,10 +146,10 @@ const DB = (() => {
 })();
 
 /* ====== Estado ====== */
-const LS = { get: (k, d) => { try { const v = localStorage.getItem('ferys.' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('ferys.' + k, JSON.stringify(v)); } catch {} } };
 const S = {
+  perfil: PERFIL,
   view: 'inicio', cat: null, items: [], looks: [], wears: [], weather: null,
-  settings: Object.assign({ name: 'Fery', glasses: false, hideInstall: false }, LS.get('settings', {})),
+  settings: Object.assign({ name: PERFIL ? 'Fery' : '', glasses: false, hideInstall: false }, LS.get('settings', {})),
   q: '', fColor: null, fBrand: null, occ: 'casual', look: null, add: null, sheet: null
 };
 const app = document.getElementById('app');
@@ -151,8 +177,8 @@ const desc = it => { if (!it) return ''; const c = CAT[it.cat]; return `${c.pl ?
 /* ====== Clima ====== */
 function season() { const m = new Date().getMonth(); return m === 11 || m < 2 ? 'invierno' : m < 5 ? 'primavera' : m < 8 ? 'verano' : 'otoño'; }
 function band(t) {
-  const w = S.weather, temp = typeof t === 'number' ? t : w && typeof w.t === 'number' ? w.t : null;
-  if (temp !== null) return temp < 16 ? 'frio' : temp <= 24 ? 'templado' : 'calor';
+  const w = S.weather, real = typeof t === 'number' ? t : w && typeof w.t === 'number' ? w.t : null;
+  if (real !== null) { const temp = real - (S.perfil?.termo || 0); return temp < 16 ? 'frio' : temp <= 24 ? 'templado' : 'calor'; }
   const s = season(); return s === 'invierno' ? 'frio' : s === 'verano' ? 'calor' : 'templado';
 }
 const rainy = () => S.weather && [51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99].includes(S.weather.code);
@@ -202,12 +228,20 @@ function learn(lookIds, v) {
   }
   LS.set('prefs', S.prefs);
 }
-const OCC_BOOST = { cita: { vestidos: 1.4, faldas: 1.3 }, evento: { vestidos: 1.6, faldas: 1.3 }, trabajo: { pantalones: 1.3, blusas: 1.2, sueteres: 1.1 }, casual: { sueteres: 1.2, pantalones: 1.1 }, deporte: { pantalones: 1.4, blusas: 1.3, faldas: 0.3 } };
+const OCC_BOOST = { cita: { vestidos: 1.4, faldas: 1.3, camisas: 1.4, zapatos: g(1, 1.2), shorts: 0.5 }, evento: { vestidos: 1.6, faldas: 1.3, camisas: 1.7, zapatos: g(1, 1.5), shorts: 0.1 }, trabajo: { pantalones: 1.3, blusas: 1.2, sueteres: 1.1, camisas: 1.6, zapatos: g(1, 1.4), shorts: 0.1 }, casual: { sueteres: 1.2, pantalones: 1.1 }, deporte: { pantalones: 1.4, blusas: 1.3, faldas: 0.3, shorts: 1.8, tenis: 1.5, camisas: 0.1, zapatos: g(1, 0.1) } };
+/* lo que la persona contestó al empezar */
+const ESTILO_CATS = { comodo: ['blusas', 'sueteres', 'tenis', 'shorts'], arreglado: ['camisas', 'zapatos', 'abrigos', 'vestidos', 'faldas'] };
+function gusto(c) {
+  const { ama = [], evita = [], estilo = [] } = S.perfil || {};
+  let s = ama.includes(c.color) ? 1.3 : evita.includes(c.color) ? 0.3 : 1;
+  for (const e of estilo) if (ESTILO_CATS[e] ? ESTILO_CATS[e].includes(c.cat) : (e === 'neutros') === !!isNeutral(c)) s *= 1.15;
+  return s;
+}
 function score(c, refs, occ) {
-  let s = 1;
+  let s = gusto(c);
   for (const r of refs) {
     s *= 0.4 + harmony(c, r);
-    s *= 1 + 0.25 * (S.prefs.pairs[pairKey(c.id, r.id)] || 0) + 0.1 * (S.prefs.colors[pairKey(c.color, r.color)] || 0);
+    s *= Math.max(0, 1 + 0.25 * (S.prefs.pairs[pairKey(c.id, r.id)] || 0) + 0.1 * (S.prefs.colors[pairKey(c.color, r.color)] || 0));
   }
   if (occ && c.occ && c.occ.length && !c.occ.includes(occ)) s *= 0.25;
   s *= (OCC_BOOST[occ] || {})[c.cat] || 1;
@@ -248,12 +282,12 @@ function tip(lookIds, occ) {
   if (rainy()) parts.push('Puede llover, lleva paraguas.');
   const main = l.top ? desc(l.top) + (l.bottom && l.top.cat !== 'vestidos' ? ' con ' + desc(l.bottom) : '') : null;
   if (main) parts.push(`Hoy va ${main}${l.coat ? ' y ' + desc(l.coat) + ' encima' : ''}.`);
-  if (b === 'frio' && !l.coat && S.items.some(i => i.cat === 'abrigos')) parts.push('No olvides un abrigo.');
+  if (b === 'frio' && !l.coat && S.items.some(i => i.cat === 'abrigos')) parts.push(g('No olvides un abrigo.', 'No olvides una chamarra.'));
   const harmonyOk = l.top && l.bottom ? harmony(l.top, l.bottom) >= 0.75 : true;
   if (l.top && !l.bottom && l.top.cat !== 'vestidos') parts.push('Te falta algo para abajo.');
-  else if (!harmonyOk) parts.push('Esos dos colores chocan un poquito… atrevida, me gusta.');
+  else if (!harmonyOk) parts.push(g('Esos dos colores chocan un poquito… atrevida, me gusta.', 'Esos dos colores chocan un poco… atrevido, me gusta.'));
   else if (l.top && l.bottom && !isNeutral(l.top) && !isNeutral(l.bottom)) parts.push(harmony(l.top, l.bottom) >= 0.9 ? 'Tonos de la misma familia, muy armonioso.' : 'Colores complementarios: combinación de revista.');
-  const occTxt = { cita: 'Ideal para tu cita.', trabajo: 'Profesional y cómoda.', evento: 'Lista para brillar.', deporte: 'Cómoda para moverte.', casual: '' }[occ || 'casual'];
+  const occTxt = { cita: 'Ideal para tu cita.', trabajo: g('Profesional y cómoda.', 'Profesional y cómodo.'), evento: g('Lista para brillar.', 'Listo para la ocasión.'), deporte: g('Cómoda para moverte.', 'Cómodo para moverte.'), casual: '' }[occ || 'casual'];
   if (occTxt) parts.push(occTxt);
   const h = new Date().getHours();
   const exp = h >= 23 || h < 5 ? 'dormida' : !l.top ? 'pensando' : !harmonyOk ? 'picara' : occ === 'evento' ? 'emocionada' : occ === 'cita' ? 'enamorada' : rainy() ? 'nerviosa' : b === 'frio' ? 'tarareando' : ['feliz', 'enamorada', 'normal', 'guino'][new Date().getDate() % 4];
@@ -264,13 +298,13 @@ function tip(lookIds, occ) {
 function ask(msg, ok = 'Sí, borrar', exp = 'triste') {
   return new Promise(res => {
     const d = document.createElement('div'); d.className = 'sheet';
-    d.innerHTML = `<div class="in"><div class="row" style="gap:12px">${petunia(exp, 64)}<b style="font-size:17px;line-height:1.3">${esc(msg)}</b></div><div class="row" style="margin-top:18px;gap:10px"><button class="btn" data-k="0" style="flex:1">Cancelar</button><button class="btn p" data-k="1" style="flex:1">${esc(ok)}</button></div></div>`;
+    d.innerHTML = `<div class="in"><div class="row" style="gap:12px">${petunia(exp, 64)}<b style="font-size:17px;line-height:1.3">${esc(voz(msg))}</b></div><div class="row" style="margin-top:18px;gap:10px"><button class="btn" data-k="0" style="flex:1">Cancelar</button><button class="btn p" data-k="1" style="flex:1">${esc(ok)}</button></div></div>`;
     d.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b || e.target === d) { d.remove(); res(!!(b && b.dataset.k === '1')); } });
     document.body.appendChild(d);
   });
 }
 let toastT;
-function toast(msg) { document.querySelector('.toast')?.remove(); const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2400); }
+function toast(msg) { document.querySelector('.toast')?.remove(); const t = document.createElement('div'); t.className = 'toast'; t.textContent = voz(msg); document.body.appendChild(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2400); }
 const thumb = (it, size = 42) => it ? `<img src="${imgUrl(it)}" alt="" style="max-width:${size - 4}px;max-height:${size - 4}px">` : '';
 const nav = () => `<nav class="nav box">${[['inicio', 'inicio', 'Inicio'], ['armar', 'armar', 'Armar'], ['chat', 'chat', 'Petunia'], ['closet', 'closet', 'Closet'], ['looks', 'looks', 'Looks']].map(([v, i, t]) => { const on = S.view === v || (v === 'closet' && S.view === 'cat'); return `<button data-a="go" data-v="${v}" class="${on ? 'on' : ''}" aria-label="${t}">${ic(i, 24, 2, '#111', on ? '#fff' : 'none')}<span>${t}</span></button>`; }).join('')}</nav>`;
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'; };

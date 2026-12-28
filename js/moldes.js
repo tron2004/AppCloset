@@ -1,11 +1,15 @@
 'use strict';
 /* ====== Prenda digital: el molde (moldes/*.png, en grises) se tiñe con el color de la foto y recibe su estampado ====== */
-const TORSO = [55, 228, 88, 133]; /* x, y, ancho y alto del torso en el molde de 200x550 */
+const TORSO = g([55, 228, 88, 133], [52, 233, 94, 137]); /* x, y, ancho y alto del torso en el molde de 200x550 */
 const TONOS = [0, 90, 130, 180, 255]; /* contorno, pliegue, sombra, tela y brillo */
 const mediana = a => a.sort((x, y) => x - y)[a.length >> 1];
 const rampa = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a)));
 const lienzo = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-const puedeMolde = o => ['blusas', 'sueteres'].includes(o.cat) && (o.img || o.cut)?.type === 'image/png';
+/* molde de cada categoría; las que no tienen se ven como foto recortada */
+const MOLDE = HOMBRE ? { blusas: m => `playera-${m.manga}-${m.cuello}`, camisas: () => 'camisa', sueteres: () => 'sudadera', abrigos: () => 'chamarra', pantalones: () => 'pantalon', shorts: () => 'short', tenis: () => 'tenis', zapatos: () => 'zapatos' }
+  : { blusas: m => `${m.manga}-${m.cuello}`, sueteres: m => `sueter-${m.cuello}` };
+const CON_DIBUJO = ['blusas', 'sueteres', 'camisas'];
+const puedeMolde = o => !!MOLDE[o.cat] && (o.img || o.cut)?.type === 'image/png';
 
 /* o: prenda guardada o la que se está agregando. Llena o.molde (manga, cuello, liso, foto) y o.dig (imagen lista para el avatar) */
 async function vestir(o) {
@@ -17,7 +21,7 @@ async function vestir(o) {
   const abajo = filas.slice(y0 + (y1 - y0) * 0.55 | 0, y0 + (y1 - y0) * 0.85 | 0), lleno = filas.slice(y0, y1);
   let a = mediana(abajo.map(f => f[1])), b = mediana(abajo.map(f => f[2]));
   const izq = Math.min(...lleno.map(f => f[1])), der = Math.max(...lleno.map(f => f[2])), pegadas = (b - a) / (der - izq) > 0.86; /* mangas largas colgando a los lados */
-  if (!o.molde) o.molde = { manga: pegadas || (der - izq) / (y1 - y0) > 1.4 ? 'larga' : 'corta', cuello: 'redondo' };
+  if (!o.molde) o.molde = { manga: pegadas || (der - izq) / (y1 - y0) > 1.4 ? 'larga' : 'corta', cuello: 'redondo', liso: o.cat === 'camisas' ? '1' : '' }; /* en las camisas los botones parecen dibujo */
   const m = o.molde; if (m.foto) { o.dig = null; return; }
   if (pegadas) { const q = (b - a) * 0.13; a += q; b -= q; }
   const tw = b - a, th = y1 - y0;
@@ -49,16 +53,16 @@ async function vestir(o) {
   for (let y = y0 + th * 0.4 | 0; y < y0 + th * 0.8; y += 2) for (let i = a + tw * 0.15 | 0; i < b - tw * 0.15; i += 2) { const q = (y * w + i) * 4; if (!d[q + 3]) { suma += Math.abs(p[q] - s[q]); n++; } }
   const jaspe = o.cat === 'blusas' && claro < 172 && suma / n > 5;
   /* molde teñido */
-  const mol = await loadImg(`moldes/${o.cat === 'sueteres' ? 'sueter' : m.manga}-${m.cuello}.png`), t = lienzo(200, 550), tx = t.getContext('2d');
-  tx.drawImage(mol, 0, 0); const T = tx.getImageData(0, 0, 200, 550), g = T.data;
-  for (let k = 0; k < g.length; k += 4) if (g[k + 3]) {
-    const n = Math.max(1, TONOS.findIndex(q => q >= g[k])), f = (g[k] - TONOS[n - 1]) / (TONOS[n] - TONOS[n - 1]), i = k / 4 % 200, y = k / 800 | 0;
+  const mol = await loadImg(`moldes/${g('', 'hombre/')}${MOLDE[o.cat](m)}.png`), t = lienzo(200, 550), tx = t.getContext('2d');
+  tx.drawImage(mol, 0, 0); const T = tx.getImageData(0, 0, 200, 550), q0 = T.data;
+  for (let k = 0; k < q0.length; k += 4) if (q0[k + 3] && q0[k] === q0[k + 2]) { /* lo que no es gris (suelas, agujetas) conserva su color */
+    const n = Math.max(1, TONOS.findIndex(q => q >= q0[k])), f = (q0[k] - TONOS[n - 1]) / (TONOS[n] - TONOS[n - 1]), i = k / 4 % 200, y = k / 800 | 0;
     const q = ((y0 + th * 0.4 + y * tw / TORSO[2] % (th * 0.4) | 0) * w + (a + tw * 0.15 + i * tw / TORSO[2] % (tw * 0.7) | 0)) * 4;
-    const hilo = jaspe && g[k] > 100 && !d[q + 3] ? Math.max(-22, Math.min(22, (p[q] - s[q]) * 1.6)) : 0;
-    for (let j = 0; j < 3; j++) g[k + j] = pal[n - 1][j] + (pal[n][j] - pal[n - 1][j]) * f + hilo;
+    const hilo = jaspe && q0[k] > 100 && !d[q + 3] ? Math.max(-22, Math.min(22, (p[q] - s[q]) * 1.6)) : 0;
+    for (let j = 0; j < 3; j++) q0[k + j] = pal[n - 1][j] + (pal[n][j] - pal[n - 1][j]) * f + hilo;
   }
   tx.putImageData(T, 0, 0);
-  if (!m.liso) { const ex = TORSO[2] / tw, ey = Math.min(TORSO[3] / th, ex * 1.2); tx.globalCompositeOperation = 'source-atop'; tx.imageSmoothingQuality = 'high'; tx.drawImage(dib, a, y0, tw, th, TORSO[0], TORSO[1] + (TORSO[3] - th * ey) * 0.3, TORSO[2], th * ey); }
+  if (!m.liso && CON_DIBUJO.includes(o.cat)) { const ex = TORSO[2] / tw, ey = Math.min(TORSO[3] / th, ex * 1.2); tx.globalCompositeOperation = 'source-atop'; tx.imageSmoothingQuality = 'high'; tx.drawImage(dib, a, y0, tw, th, TORSO[0], TORSO[1] + (TORSO[3] - th * ey) * 0.3, TORSO[2], th * ey); }
   o.dig = t.toDataURL();
 }
 /* vista previa y ajustes, al agregar o editar */
@@ -66,11 +70,11 @@ function moldeUI(o) {
   if (!o.molde || !puedeMolde(o)) return '';
   const m = o.molde, id = o.id || '', chip = (k, v, t) => `<button class="chip ${(m[k] || '') === v ? 'on' : ''}" style="--c:var(--mint)" data-a="molde" data-id="${id}" data-k="${k}" data-v="${v}">${t}</button>`;
   urls.delete('nueva');
-  return `<span class="label">EN TU AVATAR</span><div class="box row" style="padding:10px;gap:12px;align-items:stretch"><div style="background:var(--blue);border:2px solid #111;border-radius:10px;padding:4px 6px 0">${avatar({ top: { ...o, img: o.img || o.cut, id: id || 'nueva' } }, 0, 230)}</div>
+  return `<span class="label">EN TU AVATAR</span><div class="box row" style="padding:10px;gap:12px;align-items:stretch"><div style="background:var(--blue);border:2px solid #111;border-radius:10px;padding:4px 6px 0">${avatar({ [slotOf(o)]: { ...o, img: o.img || o.cut, id: id || 'nueva' } }, 0, 230)}</div>
   <div style="flex:1;min-width:0"><div class="chips">${chip('foto', '', 'Digital')}${chip('foto', '1', 'Foto')}</div>${m.foto ? '' : `
-  ${o.cat === 'sueteres' ? '' : `<div class="chips" style="margin-top:10px">${chip('manga', 'corta', 'Manga corta')}${chip('manga', 'larga', 'Manga larga')}</div>`}
-  <div class="chips" style="margin-top:10px">${chip('cuello', 'redondo', 'Redondo')}${chip('cuello', 'v', 'Cuello V')}</div>
-  <div class="chips" style="margin-top:10px">${chip('liso', '', 'Con dibujo')}${chip('liso', '1', 'Lisa')}</div>`}</div></div>`;
+  ${o.cat !== 'blusas' ? '' : `<div class="chips" style="margin-top:10px">${chip('manga', 'corta', 'Manga corta')}${chip('manga', 'larga', 'Manga larga')}</div>`}
+  ${o.cat === 'blusas' || (o.cat === 'sueteres' && !HOMBRE) ? `<div class="chips" style="margin-top:10px">${chip('cuello', 'redondo', 'Redondo')}${chip('cuello', 'v', 'Cuello V')}</div>` : ''}
+  ${CON_DIBUJO.includes(o.cat) ? `<div class="chips" style="margin-top:10px">${chip('liso', '', 'Con dibujo')}${chip('liso', '1', 'Lisa')}</div>` : ''}`}</div></div>`;
 }
 /* prendas que ya estaban guardadas antes de los moldes */
 async function vestirPendientes() {

@@ -43,7 +43,7 @@ async function removeBg(blob) {
   const fn = mod.default || mod.removeBackground;
   return fn(blob, { model: 'isnet_quint8', output: { format: 'image/png' }, progress: (k, cur, tot) => { if (S.add && tot) { S.add.prog = cur / tot; S.add.msg = 'Descargando a Petunia (solo la primera vez)…'; updateBar(); } } });
 }
-function updateBar() { const i = document.querySelector('.bar i'), b = document.querySelector('.bar')?.parentElement?.querySelector('b'); if (i) i.style.width = Math.round((S.add.prog || 0) * 100) + '%'; if (b) b.textContent = S.add.msg; }
+function updateBar() { const i = document.querySelector('.bar i'), b = document.querySelector('.bar')?.parentElement?.querySelector('b'); if (i) i.style.width = Math.round((S.add.prog || 0) * 100) + '%'; if (b) b.textContent = voz(S.add.msg); }
 async function startCut() {
   const a = S.add; a.busy = true; a.err = ''; a.prog = 0.05; a.msg = 'Petunia está quitando el fondo…'; render();
   try {
@@ -85,7 +85,7 @@ async function exportAll() {
   const wears = await Promise.all(S.wears.map(async w => ({ ...w, photo: w.photo ? await blobToData(w.photo) : null })));
   const conv = async arr => Promise.all((arr || []).map(async e => ({ ...e, img: e.img ? await blobToData(e.img) : null })));
   const extra = { inspo: await conv(S.inspo), wish: await conv(S.wish) };
-  const data = JSON.stringify({ app: 'ferys', v: 2, at: Date.now(), settings: S.settings, items, looks: S.looks, wears, prefs: S.prefs, game: S.game || null, extra });
+  const data = JSON.stringify({ app: 'ferys', v: 2, at: Date.now(), settings: S.settings, perfil: S.perfil, items, looks: S.looks, wears, prefs: S.prefs, game: S.game || null, extra });
   const name = `ferys-respaldo-${todayStr()}.json`, file = new File([data], name, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: "Respaldo de Fery's" }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); a.remove();
@@ -100,6 +100,8 @@ async function importAll(file) {
     if (j.game) { S.game = j.game; LS.set('game', j.game); }
     for (const e of [...((j.extra || {}).inspo || []), ...((j.extra || {}).wish || [])]) await DB.put('extra', { ...e, img: e.img ? await dataToBlob(e.img) : null });
     if (j.settings) { S.settings = { ...S.settings, ...j.settings }; LS.set('settings', S.settings); }
+    const p = j.perfil || FER;  /* los respaldos viejos son de Fer */
+    LS.set('perfil', p); if (JSON.stringify(p) !== JSON.stringify(S.perfil)) return location.reload();
     await loadAll(); toast('Respaldo restaurado'); go('inicio');
   } catch (e) { toast('Ese archivo no es un respaldo de Fery\'s'); }
 }

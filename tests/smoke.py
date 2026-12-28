@@ -24,6 +24,7 @@ async def main():
         async with async_playwright() as p:
             b = await p.chromium.launch(**({'executable_path': CHROME} if CHROME else {}), args=['--no-sandbox'])
             ctx = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
+            await ctx.add_init_script("localStorage.getItem('ferys.perfil') || localStorage.setItem('ferys.perfil', JSON.stringify({ closet: 'mujer', regalo: true }))")
             pg = await ctx.new_page()
             pg.on('pageerror', lambda e: errs.append(str(e)))
             await pg.route('https://esm.sh/**', lambda r: r.fulfill(status=200, content_type='application/javascript', headers={'Access-Control-Allow-Origin': '*'}, body=FAKE_BG))
@@ -170,6 +171,46 @@ async def main():
             check(await pg2.locator('.surp').count() == 1, 'sorpresa del 23 aparece')
             t = await pg2.locator('.surp h1').inner_text(); check('17 meses' in t, f'conteo de meses: {t}')
             await shot(pg2, '05-sorpresa')
+            # persona nueva: cuestionario, versión de hombre, y nada de Fer
+            c3 = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2); p3 = await c3.new_page(); p3.on('pageerror', lambda e: errs.append(str(e)))
+            await p3.route('https://esm.sh/**', lambda r: r.fulfill(status=200, content_type='application/javascript', headers={'Access-Control-Allow-Origin': '*'}, body=FAKE_BG))
+            await p3.route('https://*.workers.dev/**', lambda r: r.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body='{"texto":"Hola Fery","animo":"feliz"}'))
+            await p3.add_locator_handler(p3.locator('[data-a="celebrated"]'), lambda l: l.click(), no_wait_after=True)
+            await p3.clock.install(time=datetime.datetime(2027, 1, 23, 9, 0, 0)); await p3.goto(f'http://localhost:{PORT}/'); sigue = '[data-a="pfSigue"]'
+            check(await p3.locator('.nav').count() == 0 and await p3.is_disabled(sigue), 'persona nueva: primero contesta quién es')
+            await shot(p3, '20-perfil'); await p3.click('[data-a="pf"][data-v="hombre"]'); await p3.click(sigue)
+            await p3.fill('[data-in="pfNombre"]', 'Luis'); check(await p3.is_disabled(sigue), 'la edad es obligatoria'); await p3.fill('[data-in="pfEdad"]', '25'); await shot(p3, '21-perfil'); await p3.click(sigue)
+            for v in ['neutros', 'comodo', 'color']: await p3.click(f'[data-a="pf"][data-v="{v}"]')
+            check(await p3.evaluate('S.nuevo.estilo.join()') == 'neutros,comodo', 'máximo dos estilos'); await shot(p3, '22-perfil'); await p3.click(sigue)
+            await p3.click('[data-a="pf"][data-v="Azul"]'); await shot(p3, '23-perfil'); await p3.click(sigue); await p3.click('[data-a="pf"][data-v="Rosa"]'); await p3.click(sigue)
+            await p3.click('[data-a="pf"][data-v="escuela"]'); await p3.click(sigue); await p3.click('[data-a="pf"][data-v="3"]'); await shot(p3, '26-perfil'); await p3.click(sigue); await p3.wait_for_selector('.nav')
+            for f, cat in [('blusa.jpg', 'blusas'), ('pantalon.jpg', 'pantalones'), ('zapatos.jpg', 'tenis'), ('abrigo.jpg', 'abrigos'), ('blusa.jpg', 'camisas')]:
+                await p3.click('.nav [data-v="inicio"]'); await p3.click('[data-a="add"] >> nth=0'); await p3.set_input_files('input[data-in="photo"]', os.path.join(FIX, f)); await p3.clock.run_for(3000); await p3.wait_for_function('S.add.cut && !S.add.busy')
+                await p3.click(f'[data-a="aCat"][data-v="{cat}"]'); await p3.wait_for_timeout(300)
+                if cat == 'tenis' and SHOTS: await p3.screenshot(path=os.path.join(SHOTS, '27-agregar-hombre.png'), full_page=True)
+                await p3.click('[data-a="saveItem"]'); await p3.wait_for_function('!S.add')
+            check(await p3.evaluate("S.items.length === 5 && S.items.every(i => i.dig)"), 'hombre: prenda digital en playera, pantalón, tenis, chamarra y camisa')
+            fuga = []
+            for v in ['inicio', 'armar', 'chat', 'closet', 'looks', 'ajustes', 'logros', 'stats', 'compra', 'inspo']:
+                await p3.evaluate(f"S.celebrate=null; go('{v}')"); await p3.wait_for_timeout(250); await shot(p3, '30-' + v)
+                t = await p3.inner_text('#app'); fuga += [f'{v}: {w}' for w in ['Petunia', 'PETUNIA', 'iau', 'gatita', 'Fery ', 'amor', 'blusa', 'Blusa', 'vestido', 'falda', 'undefined'] if w in t]
+                if await p3.evaluate('document.documentElement.scrollWidth') > 390: fuga.append(v + ': se desborda')
+            check(not fuga, 'hombre: ninguna pantalla trae textos de Fer ' + '; '.join(fuga))
+            check(await p3.evaluate("!todaySurprise() && !S.surp && !ACH.some(a => a[0] === 'amor')"), 'hombre: el 23 no salen los mensajes de Mario')
+            r = await p3.evaluate("""(async () => {
+              const mk = (id, cat, color) => ({ id, cat, color, occ: [], brand: '', clima: 'todo' }), real = S.items, out = {};
+              S.items = [mk('a', 'blusas', 'Azul'), mk('r', 'blusas', 'Rosa'), mk('c', 'camisas', 'Azul'), mk('s', 'shorts', 'Negro'), mk('p', 'pantalones', 'Negro'), mk('t', 'tenis', 'Blanco'), mk('z', 'zapatos', 'Negro')];
+              const veces = (o, k, id) => Array.from({ length: 300 }, () => suggest(o)[k]).filter(x => x === id).length;
+              out.gustos = veces('casual', 'top', 'a') > 5 * veces('casual', 'top', 'r');
+              out.evento = veces('evento', 'top', 'c') > 150 && veces('evento', 'bottom', 's') < 30 && veces('evento', 'shoes', 'z') > 150;
+              out.deporte = veces('deporte', 'top', 'c') < 30 && veces('deporte', 'shoes', 't') > 250;
+              out.friolento = band(18) === 'frio';
+              out.semanaEscuela = (ensureWeek(true), S.week.days.every(d => d.occ === 'casual'));
+              S.items = real; out.workerViejo = !(await petAnswer('cuéntame algo')).ai;
+              S.perfil.edad = 17; out.workerViejoSeApaga = !iaOn(); S.iaFail = ''; out.menorSinIA = !iaOn(); S.perfil.edad = 25; out.adultoConIA = iaOn();
+              return out; })()""")
+            for k, v in r.items(): check(v, 'hombre: ' + k)
+            await p3.evaluate("S.look={...todayLook()}; openShare(S.look,'casual',{})"); await p3.wait_for_function('S.shareImg && S.shareImg.url'); await shot(p3, '40-compartir')
             await b.close()
     finally:
         srv.terminate()
