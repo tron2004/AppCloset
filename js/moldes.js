@@ -1,6 +1,6 @@
 'use strict';
 /* ====== Prenda digital: el molde (moldes/*.png, en grises) se tiñe con el color de la foto y recibe su estampado ====== */
-const TORSO = g([55, 228, 88, 133], [52, 233, 94, 137]); /* x, y, ancho y alto del torso en el molde de 200x550 */
+const TORSO = g([55, 228, 88, 133], [60, 172, 78, 156]); /* x, y, ancho y alto del torso en el molde de 200x550 */
 const TONOS = [0, 90, 130, 180, 255]; /* contorno, pliegue, sombra, tela y brillo */
 const mediana = a => a.sort((x, y) => x - y)[a.length >> 1];
 const rampa = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a)));
@@ -12,7 +12,9 @@ const CON_DIBUJO = ['blusas', 'sueteres', 'camisas'];
 const puedeMolde = o => !!MOLDE[o.cat] && (o.img || o.cut)?.type === 'image/png';
 
 /* o: prenda guardada o la que se está agregando. Llena o.molde (manga, cuello, liso, foto) y o.dig (imagen lista para el avatar) */
+const CUERPO = g(1, 2); /* al cambiar el dibujo del avatar se sube, y lo guardado se vuelve a vestir */
 async function vestir(o) {
+  o.cuerpo = CUERPO;
   if (!puedeMolde(o)) { o.dig = null; return; }
   const cv = await loadBitmap(o.img || o.cut, 700), { width: w, height: h } = cv, x = cv.getContext('2d'), p = x.getImageData(0, 0, w, h).data;
   /* dónde está la prenda: se ignoran las filas casi vacías (gancho, restos del fondo) */
@@ -78,7 +80,7 @@ function moldeUI(o) {
 }
 /* prendas que ya estaban guardadas antes de los moldes */
 async function vestirPendientes() {
-  const faltan = S.items.filter(i => !i.molde && puedeMolde(i));
+  const faltan = S.items.filter(i => (!i.molde || (i.cuerpo || 1) !== CUERPO) && puedeMolde(i));
   for (const it of faltan) { await vestir(it); await DB.put('items', it); }
   if (faltan.length && ['inicio', 'armar'].includes(S.view)) { S.keepScroll = true; render(); }
 }

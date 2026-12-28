@@ -5,9 +5,9 @@ function rrect(x, ctx, a, b, w, h, r) { x.beginPath(); x.roundRect ? x.roundRect
 function neoBox(x, a, b, w, h, fill, r = 26, sh = 10) { x.fillStyle = '#111'; rrect(x, 0, a + sh, b + sh, w, h, r); x.fill(); x.fillStyle = fill; rrect(x, 0, a, b, w, h, r); x.fill(); x.lineWidth = 6; x.strokeStyle = '#111'; x.stroke(); }
 function fitRect(kind, iw, ih, W, H) {
   const ar = iw / ih; let w, h, left, top;
-  const byW = { top: [0.92, 0.30, 0.42], dress: [0.84, 0.30, 0.64], coat: [1.0, 0.295, 0.52], skirt: [0.60, 0.55, 0.38] };
+  const byW = { top: g([0.92, 0.30, 0.42], [0.84, 0.18, 0.42]), dress: [0.84, 0.30, 0.64], coat: g([1.0, 0.295, 0.52], [0.88, 0.175, 0.52]), skirt: [0.60, 0.55, 0.38] };
   if (byW[kind]) { const [pw, pt, mh] = byW[kind]; w = pw * W; h = w / ar; if (h > mh * H) { h = mh * H; w = h * ar; } left = (W - w) / 2; top = pt * H; }
-  else if (kind === 'pants') { h = 0.41 * H; w = h * ar; if (w > 0.7 * W) { w = 0.7 * W; h = w / ar; } left = (W - w) / 2; top = 0.55 * H; }
+  else if (kind === 'pants') { h = g(0.41, 0.47) * H; w = h * ar; if (w > 0.7 * W) { w = 0.7 * W; h = w / ar; } left = (W - w) / 2; top = g(0.55, 0.48) * H; }
   else if (kind === 'shoes') { w = 0.54 * W; h = w / ar; if (h > 0.12 * H) { h = 0.12 * H; w = h * ar; } left = (W - w) / 2; top = H - 0.005 * H - h; }
   else { h = 0.15 * H; w = h * ar; if (w > 0.28 * W) { w = 0.28 * W; h = w / ar; } left = 0.78 * W; top = 0.58 * H; }
   return [left, top, w, h];

@@ -190,6 +190,7 @@ async def main():
                 if cat == 'tenis' and SHOTS: await p3.screenshot(path=os.path.join(SHOTS, '27-agregar-hombre.png'), full_page=True)
                 await p3.click('[data-a="saveItem"]'); await p3.wait_for_function('!S.add')
             check(await p3.evaluate("S.items.length === 5 && S.items.every(i => i.dig)"), 'hombre: prenda digital en playera, pantalón, tenis, chamarra y camisa')
+            check(await p3.evaluate("(async () => { const i = S.items[0], bien = i.dig; i.dig = 'viejo'; delete i.cuerpo; await vestirPendientes(); return i.dig === bien && i.cuerpo === 2; })()"), 'hombre: la ropa guardada se ajusta al avatar nuevo')
             fuga = await p3.evaluate("Promise.all([...Object.keys(CARA_PERRO), 'feliz'].map(e => fetch(petSrc(e)).then(r => r.ok ? '' : 'sin imagen ' + e))).then(a => a.filter(Boolean))")
             for v in ['inicio', 'armar', 'chat', 'closet', 'looks', 'ajustes', 'logros', 'stats', 'compra', 'inspo']:
                 await p3.evaluate(f"S.celebrate=null; go('{v}')"); await p3.wait_for_timeout(250); await shot(p3, '30-' + v)

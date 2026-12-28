@@ -113,6 +113,11 @@ const FIT = {
   shoes: 'left:50%;transform:translateX(-50%);bottom:0.5%;width:54%;height:auto;max-height:12%;object-fit:contain;object-position:50% 100%',
   bag: 'left:78%;top:58%;height:15%;width:auto;max-width:28%;object-fit:contain'
 };
+/* el cuerpo de hombre tiene la cabeza más chica: hombros, cintura y zapatos caen en otra altura */
+if (HOMBRE) {
+  FIT.top = FIT.top.replace('30%', '18%').replace('92%', '84%'); FIT.coat = FIT.coat.replace('29.5%', '17.5%').replace('100%', '88%'); FIT.pants = FIT.pants.replace('55%', '48%').replace('41%', '47%');
+  Object.assign(BOX, { top: [17, 18.5, 66, 35, '0%'], coat: [15, 18, 70, 48, '0%'], pants: [28, 48.8, 44, 46, '0%'] });
+}
 const hasCut = it => !!(it && it.img && it.img.type === 'image/png');
 function layer(kind, it) {
   const [l, t, w, h, pos] = BOX[kind], st = `position:absolute;left:${l}%;top:${t}%;width:${w}%;height:${h}%;`;
