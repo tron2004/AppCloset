@@ -6,7 +6,7 @@ const FER = { closet: 'mujer', regalo: true };
 const PERFIL = LS.get('perfil', null) || (localStorage.getItem('ferys.game') ? FER : null);
 const HOMBRE = PERFIL?.closet === 'hombre', REGALO = !!PERFIL?.regalo;
 const g = (f, m) => HOMBRE ? m : f;
-const MASCOTA = g('Petunia', 'Taco');
+const MASCOTA = g('Petunia', 'Togo');
 /* los textos están escritos para Petunia; aquí toman el nombre y la voz del perrito */
 const voz = t => HOMBRE ? t.replace(/\bPetunia\b/g, MASCOTA).replace(/\bPETUNIA\b/g, MASCOTA.toUpperCase()).replace(/\bgatita\b/g, 'perrito').replace(/\bMiau\b/g, 'Guau').replace(/\bmiau\b/g, 'guau') : t;
 document.documentElement.classList.toggle('hombre', HOMBRE);
@@ -87,8 +87,8 @@ function petSeason(d = new Date()) {
   return '';
 }
 /* el perrito tiene 5 caras; las demás usan la más parecida */
-const CARA_PERRO = { guino: 'guino', picara: 'guino', traviesa: 'guino', saludo: 'guino', pensando: 'pensando', confundida: 'pensando', nerviosa: 'pensando', triste: 'pensando', enojada: 'pensando', emocionada: 'emocionado', sorprendida: 'emocionado', wow: 'emocionado', enamorada: 'emocionado', dormida: 'dormido' };
-const petSrc = (exp = 'feliz') => { if (HOMBRE) return `mascotas/perro/${CARA_PERRO[exp] || 'feliz'}.png`; const t = petSeason(); return `petunia/${t ? t + '/' : ''}${PET_FILE[exp] || exp}.png`; };
+const CARA_PERRO = { guino: 'guino', picara: 'guino', traviesa: 'guino', saludo: 'saludo', pensando: 'pensando', confundida: 'pensando', nerviosa: 'triste', triste: 'triste', enojada: 'triste', emocionada: 'emocionado', sorprendida: 'sorprendido', wow: 'sorprendido', enamorada: 'enamorado', dormida: 'dormido' };
+const petSrc = (exp = 'feliz') => { if (HOMBRE) return `mascotas/togo/${CARA_PERRO[exp] || 'feliz'}.png`; const t = petSeason(); return `petunia/${t ? t + '/' : ''}${PET_FILE[exp] || exp}.png`; };
 let petunia = (exp = 'feliz', s = 64) => `<img src="${petSrc(exp)}" width="${s}" height="${s}" alt="" style="flex-shrink:0;object-fit:contain">`;
 
 /* ====== Avatar de Fery ====== */

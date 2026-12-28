@@ -56,7 +56,7 @@ Las demás prendas **sin fondo** se ponen encima del sprite como recorte (estilo
 ## Perfiles (hombre y mujer)
 
 La primera vez, la app pregunta qué closet es, nombre, edad, estilo, colores y rutina (`js/perfil.js`). Con eso cambian el avatar, las categorías, la mascota y las sugerencias.
-- **Hombre:** avatar y moldes en `avatar/hombre/` y `moldes/hombre/`; la mascota (Taco, provisional) está en `mascotas/perro/`. Para cambiarla: reemplaza las imágenes y ajusta `MASCOTA` y `CARA_PERRO` en `js/base.js`.
+- **Hombre:** avatar y moldes en `avatar/hombre/` y `moldes/hombre/`; la mascota (Togo) está en `mascotas/togo/`. Para cambiarla: reemplaza las imágenes y ajusta `MASCOTA` y `CARA_PERRO` en `js/base.js`.
 - **Fer:** quien ya usaba la app, o restaura un respaldo anterior, entra directo como Fer con Petunia y sus sorpresas. A nadie más le aparecen.
 - **IA:** solo con 18 años o más, porque los términos de Gemini no permiten menores. Para perfiles que no son de Fer necesita el `worker/petunia-ia.js` actualizado; mientras tanto contesta lo programado.
 - Para pasar el celular a otra persona: **Ajustes → Empezar de cero con otra persona**.
