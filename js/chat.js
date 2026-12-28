@@ -18,12 +18,14 @@ const COLOR_WORDS = {
   'Lila': ['lila', 'morad', 'lavanda', 'violeta'], 'Amarillo': ['amarill', 'mostaza'], 'Naranja': ['naranja', 'coral']
 };
 const OCC_WORDS = {
+  deporte: ['gym', 'gimnasio', 'deport', 'entren', 'ejercicio', 'correr', 'yoga', 'pilates', 'futbol', 'padel', 'voleibol', 'basquet'],
   cita: ['cita', 'cena', 'date', 'novio', 'aniversario', 'romant', 'mario'],
-  trabajo: ['trabajo', 'oficina', 'junta', 'escuela', 'uni', 'clase', 'entrevista', 'chamba', 'examen', 'exposicion'],
+  trabajo: ['trabajo', 'oficina', 'junta', 'escuela', 'uni\\b', 'universidad', 'reunion', 'clase', 'entrevista', 'chamba', 'examen', 'exposicion'],
   evento: ['fiesta', 'boda', 'evento', 'xv', 'graduacion', 'antro', 'cumple', 'posada', 'bautizo', 'concierto', 'gala', 'brunch'],
   casual: ['casual', 'salir', 'cafe', 'plaza', 'cine', 'paseo', 'comida', 'super', 'amigas', 'domingo', 'comoda']
 };
-const hasAny = (t, ws) => ws.some(w => t.includes(w));
+/* cada palabra vale como inicio de palabra ("blanc" → blanca); con \\b al final tiene que ser la palabra completa */
+const hasAny = (t, ws) => ws.some(w => new RegExp('\\b' + w).test(t));
 const occOf = t => (Object.entries(OCC_WORDS).find(([, ws]) => hasAny(t, ws)) || ['casual'])[0];
 function findItem(t) {
   let best = null, bs = 0;
@@ -78,7 +80,7 @@ function petReply(raw) {
   if (hasAny(t, ['maleta', 'viaje', 'vacacion', 'empacar', 'llevar a'])) {
     if (empty) return noClothes;
     const m = t.match(/(\d+)\s*(dia|noche)/), days = m ? Math.min(14, Math.max(1, +m[1])) : hasAny(t, ['fin de semana', 'finde']) ? 3 : 4;
-    const b = hasAny(t, ['playa', 'calor', 'cancun', 'vallarta', 'mar']) ? 'calor' : hasAny(t, ['frio', 'nieve', 'montana', 'bosque', 'mazamitla']) ? 'frio' : band();
+    const b = hasAny(t, ['playa', 'calor', 'cancun', 'vallarta', 'mar\\b']) ? 'calor' : hasAny(t, ['frio', 'nieve', 'montana', 'bosque', 'mazamitla']) ? 'frio' : band();
     const by = (s, k) => { const a = S.items.filter(i => slotOf(i) === s && compat(i, b)).sort(() => Math.random() - 0.5); return a.slice(0, k); };
     const sel = [...by('top', Math.ceil(days * 0.8)), ...by('bottom', Math.ceil(days / 2)), ...(b === 'frio' ? by('coat', 1) : []), ...by('shoes', 2), ...by('bag', 1)];
     bump('maleta'); setTimeout(checkGame, 1200);
@@ -107,10 +109,10 @@ function petReply(raw) {
     const l = lookWith(it);
     return { exp: 'enamorada', text: combineText(it, l), look: l, againItem: it.id };
   }
-  if (hasAny(t, ['pongo', 'poner', 'outfit', 'look', 'vestir', 'visto', 'ropa', 'hoy', 'manana', 'atuendo', 'combinacion', 'sugier', 'recomiend'])) {
+  if (hasAny(t, ['pongo', 'poner', 'outfit', 'look', 'vestir', 'visto', 'ropa', 'hoy', 'manana', 'atuendo', 'combinacion', 'sugier', 'recomiend']) || occOf(t) !== 'casual') {
     if (empty) return noClothes;
     const occ = occOf(t), l = suggest(occ), tp = tip(l, occ);
-    const intro = { cita: rnd(['¡Uy, una cita! ', '¿Cita con Mario? ']), trabajo: 'Para verte profesional: ', evento: '¡A brillar! ', casual: '' }[occ];
+    const intro = { cita: rnd(['¡Uy, una cita! ', '¿Cita con Mario? ']), trabajo: 'Para verte profesional: ', evento: '¡A brillar! ', deporte: '¡A moverse! ', casual: '' }[occ];
     return { exp: tp.exp === 'dormida' ? 'feliz' : tp.exp, text: intro + tp.text.replace(/^Miau\. /, ''), look: l, occ, again: raw };
   }
   if (empty) return noClothes;

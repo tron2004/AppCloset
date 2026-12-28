@@ -1,8 +1,7 @@
 'use strict';
 /* ====== Vistas ====== */
 function vInicio() {
-  if (!S.today) { const wp = typeof todayPlan === 'function' && todayPlan(); S.today = wp ? { ...wp.look } : suggest(); }
-  const l = resolve(S.today), t = tip(S.today, 'casual'), n = esc(S.settings.name);
+  const look = todayLook(), l = resolve(look), t = tip(look, 'casual'), n = esc(S.settings.name);
   if (todaySurprise()) { t.exp = 'aniversario'; t.text = 'Hoy es un día especial, miau. ' + cap(t.text.replace(/^Miau[.,] /, '')); }
   const counts = c => S.items.filter(i => i.cat === c).length;
   const has = l.top || l.bottom;
@@ -78,7 +77,7 @@ function slotLists() {
   return { top: by('top'), coat: [null, ...by('coat')], bottom: by('bottom'), shoes: by('shoes'), bag: [null, ...by('bag')] };
 }
 function vArmar() {
-  if (!S.look) S.look = S.today ? { ...S.today } : suggest(S.occ);
+  if (!S.look) S.look = { ...todayLook() };
   const l = resolve(S.look), t = tip(S.look, S.occ), lists = slotLists(), dress = l.top && l.top.cat === 'vestidos';
   const rows = [['top', 'ARRIBA'], ['bottom', 'ABAJO'], ['coat', 'ABRIGO'], ['shoes', 'ZAPATOS'], ['bag', 'BOLSA']].map(([k, lab]) => {
     const it = l[k], off = k === 'bottom' && dress, empty = !lists[k].filter(Boolean).length;
@@ -87,7 +86,7 @@ function vArmar() {
   }).join('');
   return `<div class="screen">
   <div class="row between"><button class="ibtn" data-a="go" data-v="inicio" aria-label="Regresar">${ic('back', 20, 2.4)}</button><h1 style="margin:0;font-size:28px;font-weight:900;letter-spacing:-.5px">Arma tu look</h1><button class="ibtn" data-a="saveLook" style="background:var(--pink)" aria-label="Guardar look">${ic('looks', 22, 2, '#111', '#fff')}</button></div>
-  <div class="row" style="margin-top:14px;gap:8px;justify-content:center;flex-wrap:wrap">${OCCS.map(([id, n, c]) => `<button class="chip ${S.occ === id ? 'on' : ''}" style="--c:${c}" data-a="occ" data-v="${id}">${n}</button>`).join('')}</div>
+  <div class="row" style="margin-top:14px;gap:6px;justify-content:center;flex-wrap:wrap">${OCCS.map(([id, n, c]) => `<button class="chip ${S.occ === id ? 'on' : ''}" style="--c:${c};padding:0 7px;font-size:13px" data-a="occ" data-v="${id}">${n}</button>`).join('')}</div>
   ${(() => { const sc = sceneBg(); return `<div class="stage" style="position:relative;background:${sc.bg}">${sc.svg}<div style="position:relative;display:flex;align-items:flex-end;gap:6px;width:100%;height:100%">${avatar(l, 132, 254, S.lookAcc)}<div style="flex:1;align-self:stretch;display:flex;flex-direction:column;gap:8px;padding-top:16px">`; })()}${petunia(t.exp, 72)}<div class="bubble" style="font-size:13px">${esc(t.text)}</div></div></div></div>
   <div class="scrollx" style="margin-top:12px"><span style="font-size:11px;font-weight:800;letter-spacing:1px;align-self:center;flex-shrink:0">PEINADO</span>${HAIRS.map(([k, n]) => `<button class="chip ${hairNow() === k ? 'on' : ''}" style="--c:var(--lila);height:34px;font-size:12px;flex-shrink:0" data-a="hair" data-v="${k}">${n}</button>`).join('')}</div>
   <div class="scrollx" style="margin-top:12px"><span style="font-size:11px;font-weight:800;letter-spacing:1px;align-self:center;flex-shrink:0">ACCESORIOS</span>${AV_ACC.map(a => `<button class="chip ${(S.lookAcc || []).includes(a.id) ? 'on' : ''}" style="--c:var(--yellow);height:34px;font-size:12px;flex-shrink:0" data-a="avAcc" data-v="${a.id}">${a.name}</button>`).join('')}</div>
@@ -167,8 +166,6 @@ function vAdd() {
   <datalist id="brands">${[...new Set(S.items.map(i => i.brand).filter(Boolean))].map(b => `<option value="${esc(b)}">`).join('')}</datalist>
   <span class="label">OCASIONES <span class="muted" style="letter-spacing:0">· opcional, vacío = todas</span></span>
   <div class="chips">${OCCS.map(([id, n, c]) => `<button class="chip ${(a.occ || []).includes(id) ? 'on' : ''}" style="--c:${c}" data-a="aOcc" data-v="${id}">${n}</button>`).join('')}</div>
-  <label class="label" for="pr">PRECIO <span class="muted" style="letter-spacing:0">· opcional, para el costo por uso</span></label>
-  <input id="pr" class="field" type="number" inputmode="decimal" data-in="price" value="${a.price || ''}" placeholder="$">
   <span class="label">CLIMA</span>
   <div class="chips">${CLIMAS.map(([id, n]) => `<button class="chip ${a.clima === id ? 'on' : ''}" style="--c:var(--blue)" data-a="aClima" data-v="${id}">${n}</button>`).join('')}</div>
   <button class="btn y" data-a="saveItem" style="width:100%;margin-top:24px;height:58px;font-size:16px" ${a.busy ? 'disabled' : ''}>Guardar en mi closet</button>
@@ -186,7 +183,6 @@ function sheetItem(it) {
   <label class="label" for="eb">MARCA</label><input id="eb" class="field" data-in="eBrand" data-id="${it.id}" value="${esc(it.brand)}">
   <span class="label">CLIMA</span><div class="chips">${CLIMAS.map(([id, n]) => `<button class="chip ${it.clima === id ? 'on' : ''}" data-a="eClima" data-id="${it.id}" data-v="${id}">${n}</button>`).join('')}</div>
   <span class="label">OCASIONES <span class="muted" style="letter-spacing:0">· vacío = todas</span></span><div class="chips">${OCCS.map(([id, n, c]) => `<button class="chip ${(it.occ || []).includes(id) ? 'on' : ''}" style="--c:${c}" data-a="eOcc" data-id="${it.id}" data-v="${id}">${n}</button>`).join('')}</div>
-  <label class="label" for="ep">PRECIO</label><input id="ep" class="field" type="number" inputmode="decimal" data-in="ePrice" data-id="${it.id}" value="${it.price || ''}" placeholder="$ (opcional)">
   <span class="label">ESTADO</span><button class="chip ${it.laundry ? 'on' : ''}" data-a="eLaundry" data-id="${it.id}">${it.laundry ? 'En lavandería: Petunia no la sugiere' : 'Disponible · marcar como en lavandería'}</button>
   <div class="row" style="margin-top:22px;gap:10px"><button class="btn y" data-a="useItem" data-id="${it.id}" style="flex:1">Armar con esta</button><button class="btn" data-a="delItem" data-id="${it.id}" style="color:#B00020">${ic('trash', 18, 2, '#B00020')}Borrar</button></div>
   </div></div>`;

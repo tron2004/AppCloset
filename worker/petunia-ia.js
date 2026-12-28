@@ -1,21 +1,28 @@
 // Petunia IA — Cloudflare Worker gratuito que conecta la app con Gemini.
 // La clave de Gemini vive aquí como secreto (GEMINI_KEY), nunca en la app.
-// Variables opcionales: GEMINI_MODEL (modelo preferido), ALLOWED_ORIGIN (p. ej. https://tron2004.github.io)
+// Variable opcional: GEMINI_MODEL (modelo preferido)
+
+const ORIGEN = 'https://tron2004.github.io';  // única página que puede usar el Worker; sin ruta ni diagonal final
+const MAX_CUERPO = 64 * 1024;  // un clóset de 160 prendas con historial pesa menos de la mitad
+const MAX_POR_HORA = 40;  // mensajes por IP
+
+// Cuenta en memoria: es aproximada (cada copia del Worker lleva la suya y se borra si Cloudflare la reinicia).
+const conteo = new Map();
+let inicioHora = 0;
+function pasoLimite(ip) {
+  if (Date.now() - inicioHora > 3600e3) { conteo.clear(); inicioHora = Date.now(); }
+  const n = (conteo.get(ip) || 0) + 1;
+  conteo.set(ip, n);
+  return n > MAX_POR_HORA;
+}
 
 // Primero el más rápido y estable (contesta en ~1 s); los otros solo si ese falla.
 const MODELOS = ['gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.5-flash'];
 const ANIMOS = ['feliz', 'enamorada', 'emocionada', 'guino', 'pensando', 'picara', 'tarareando', 'saludo', 'triste', 'sorprendida', 'nerviosa', 'confundida', 'normal'];
 
-function cors(env, req) {
-  // ALLOWED_ORIGIN se compara sin ruta ni diagonal final (https://tron2004.github.io/AppCloset/ cuenta como https://tron2004.github.io)
-  let permitido = '*';
-  if (env.ALLOWED_ORIGIN) {
-    const base = (() => { try { return new URL(env.ALLOWED_ORIGIN.trim()).origin; } catch { return env.ALLOWED_ORIGIN.trim().replace(/\/+$/, ''); } })();
-    const o = req && req.headers.get('Origin');
-    permitido = o && o === base ? o : base;
-  }
+function cors() {
   return {
-    'Access-Control-Allow-Origin': permitido,
+    'Access-Control-Allow-Origin': ORIGEN,
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Content-Type': 'application/json; charset=utf-8'
@@ -37,7 +44,7 @@ REGLAS:
 - Si te preguntan algo fuera de moda (tareas, noticias, datos), contesta breve y con cariño, y regresa a lo tuyo.
 - No des consejos médicos ni comentes su cuerpo o su peso; habla de la ropa, no de ella.
 SU CLOSET (id: prenda):
-${(d.closet || []).map(i => `- ${i.id}: ${i.tipo} ${i.color}${i.marca ? ' de ' + i.marca : ''} (clima ${i.clima}${i.lavanderia ? ', EN LAVANDERÍA: no usar' : ''})`).join('\n') || '(vacío: invítala a subir fotos de sus prendas)'}
+${(d.closet || []).map(i => `- ${i.id}: ${i.tipo} ${i.color}${i.marca ? ' de ' + i.marca : ''} (clima ${i.clima}${i.ocasiones ? ', para ' + i.ocasiones : ''}${i.lavanderia ? ', EN LAVANDERÍA: no usar' : ''})`).join('\n') || '(vacío: invítala a subir fotos de sus prendas)'}
 Responde SIEMPRE en JSON con esta forma exacta:
 {"texto": "tu respuesta", "animo": "uno de: ${ANIMOS.join(', ')}", "outfit": null o {"top": id|null, "bottom": id|null, "coat": id|null, "shoes": id|null, "bag": id|null}}
 Pon "outfit" solo si propones qué ponerse. "top" puede ser blusa, suéter o vestido; si es vestido, "bottom" va en null. Elige el "animo" que vaya con lo que dices.`;
@@ -61,29 +68,23 @@ export default {
   // Cualquier error se devuelve como JSON con CORS, para que la app pueda mostrar qué pasó
   async fetch(req, env) {
     try { return await atender(req, env); }
-    catch (e) { return new Response(JSON.stringify({ error: 'worker', detalle: String(e && e.message || e).slice(0, 200) }), { status: 500, headers: cors(env, req) }); }
+    catch (e) { return new Response(JSON.stringify({ error: 'worker', detalle: String(e && e.message || e).slice(0, 200) }), { status: 500, headers: cors() }); }
   }
 };
 
 async function atender(req, env) {
   {
-    const h = cors(env, req);
+    const h = cors();
     if (req.method === 'OPTIONS') return new Response(null, { headers: h });
-    if (req.method !== 'POST') {
-      // Diagnóstico: abre la dirección del Worker con ?probar=1 para ver qué modelo contesta y cuánto tarda
-      if (new URL(req.url).searchParams.get('probar') && env.GEMINI_KEY) {
-        const out = [];
-        for (const m of [env.GEMINI_MODEL, ...MODELOS].filter((m, i, a) => m && a.indexOf(m) === i)) {
-          const t0 = Date.now();
-          try { const r = await llamar(m, env, { contents: [{ role: 'user', parts: [{ text: 'Di hola en JSON {"texto": "..."}' }] }] }); out.push({ modelo: m, estado: r.status, ms: Date.now() - t0, detalle: r.ok ? 'ok' : (await r.text()).slice(0, 160) }); }
-          catch (e) { out.push({ modelo: m, estado: 'sin respuesta', ms: Date.now() - t0 }); }
-        }
-        return new Response(JSON.stringify({ ok: true, clave: true, modelos: out }, null, 1), { headers: h });
-      }
-      return new Response(JSON.stringify({ ok: true, petunia: 'miau', clave: !!env.GEMINI_KEY }), { headers: h });
-    }
+    if (req.method !== 'POST') return new Response(JSON.stringify({ ok: true, petunia: 'miau', clave: !!env.GEMINI_KEY }), { headers: h });
+    // Todo esto va antes de llamar a Gemini, para no gastar cuota. El Origin se puede falsificar fuera de un navegador.
+    const no = (status, error) => new Response(JSON.stringify({ error }), { status, headers: h });
+    if (req.headers.get('Origin') !== ORIGEN) return no(403, 'origen no permitido');
+    if (pasoLimite(req.headers.get('CF-Connecting-IP'))) return no(429, 'demasiados mensajes');
+    const cuerpo = await req.text();
+    if (cuerpo.length > MAX_CUERPO) return no(413, 'mensaje demasiado grande');
     let d;
-    try { d = await req.json(); } catch { return new Response(JSON.stringify({ error: 'json' }), { status: 400, headers: h }); }
+    try { d = JSON.parse(cuerpo); } catch { return new Response(JSON.stringify({ error: 'json' }), { status: 400, headers: h }); }
     if (!env.GEMINI_KEY) return new Response(JSON.stringify({ error: 'falta GEMINI_KEY' }), { status: 500, headers: h });
     const contents = [...(d.historial || []).slice(-8).map(m => ({ role: m.de === 'yo' ? 'user' : 'model', parts: [{ text: String(m.texto).slice(0, 600) }] })),
       { role: 'user', parts: [{ text: String(d.mensaje || '').slice(0, 800) }] }];

@@ -6,10 +6,10 @@ App web instalable para iPhone. Todo se guarda en el celular de Fery (IndexedDB)
 
 | Sección | Qué incluye |
 |---|---|
-| **Inicio** | Outfit del día según clima y plan de la semana, consejo de Petunia, recuerdos ("hace un mes usaste…"), carpetas del closet, nivel de Petunia |
+| **Inicio** | Outfit del día según clima y plan de la semana (se queda fijo hasta *Otra idea*), consejo de Petunia, recuerdos ("hace un mes usaste…"), carpetas del closet, nivel de Petunia |
 | **Armar** | Avatar de Fery vestido con sus prendas, 3 peinados (suelto, coleta, chongo), escenas ilustradas según clima/hora/ocasión, accesorios (lentes de sol, sombrero, boina, gorro, diadema, aretes, collar, bufanda, paraguas), *Me encanta / No me convence*, compartir como imagen |
 | **Petunia** | Chat programado (sin internet) + IA opcional con Gemini gratis (`worker/LEEME-IA.md`), voz, preguntas rápidas |
-| **Closet** | Carpetas, filtros, lavandería, ocasiones y precio por prenda, *Números* (paleta, marcas, costo por uso, olvidadas), *¿Me lo compro?* con lista de deseos, *Inspiración* (recrea looks con su ropa) |
+| **Closet** | Carpetas, filtros, lavandería y ocasiones por prenda (casual, cita, trabajo, evento, deporte), *Números* (paleta, marcas, olvidadas), *¿Me lo compro?* con lista de deseos, *Inspiración* (recrea looks con su ropa) |
 | **Looks** | Favoritos, *Mi semana* (7 días con pronóstico sin repetir prendas) y *Diario* (calendario con fotos de cada outfit) |
 | **Logros** | XP, niveles que desbloquean accesorios de Petunia, 19 stickers y 3 retos nuevos cada semana |
 | **Sorpresas** | Mensaje de Mario cada 23 de mes y en fechas especiales (`sorpresas.json`) |
@@ -45,7 +45,7 @@ Tiene que ser una dirección **https**: sin eso no funcionan la ubicación para 
 - **Quitar fondo:** corre en el mismo celular. La primera vez descarga el modelo (~40 MB), así que conviene hacerlo con wifi. Después funciona más rápido. Si falla, se puede guardar la prenda con la foto original.
 - **Respaldo:** Ajustes → Hacer respaldo. Genera un archivo para guardar en Archivos o iCloud. Si se borran los datos de Safari o cambia de celular, se recupera con Restaurar.
 - **Clima:** usa Open-Meteo (gratis, sin clave).
-- **Actualizar la app:** sube el `index.html` nuevo a GitHub y, al cambiar algo importante, sube también `sw.js` con la versión cambiada (`ferys-v2` → `ferys-v2`).
+- **Actualizar la app:** sube el `index.html` nuevo a GitHub y, al cambiar algo importante, sube también `sw.js` con la versión cambiada (por ejemplo `ferys-v27` → `ferys-v28`).
 
 ## Cómo se viste el avatar
 
@@ -55,6 +55,7 @@ Cada prenda guardada **sin fondo** se pone encima del sprite como recorte (estil
 
 - Separa el clima en frío (<16°), templado (16–24°) y calor (>24°), y usa solo prendas marcadas para ese clima o "Todo el año".
 - Con frío agrega un abrigo.
+- En **Deporte** usa primero lo marcado como deporte; lo que es *solo* de deporte no sale en citas, trabajo ni eventos.
 - Si la prenda de arriba es de un color fuerte, prefiere neutros (blanco, negro, beige, camel, café, gris, marino, mezclilla) para lo demás.
 - Evita prendas que se puso en los últimos 3 días ("Me lo pongo" las registra).
 
@@ -82,6 +83,4 @@ Pestaña **Petunia** en la barra de abajo. Funciona sin internet y sin costo: en
 
 Cada look trae *Verme así* (lo abre en el avatar) y *Otra opción*.
 
-## Siguiente fase
-
-Conectar IA real (Gemini, nivel gratuito) a través de un Cloudflare Worker gratuito; si no hay internet o se acaba el límite, Petunia sigue contestando con lo programado.
+Con internet contesta la IA (Gemini, a través del Worker de `worker/`); si no hay internet o se acaba el límite, Petunia sigue contestando con lo programado.

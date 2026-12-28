@@ -1,6 +1,5 @@
 'use strict';
 /* ====== Closet consciente: números, ¿Me lo compro?, inspiración ====== */
-const money = n => '$' + Math.round(n).toLocaleString('es-MX');
 const nearestColor = (r, g, b) => { let bn = 'Blanco', bd = 1e9; COLORS.forEach(c => { const R = parseInt(c.hex.slice(1, 3), 16), G = parseInt(c.hex.slice(3, 5), 16), B = parseInt(c.hex.slice(5, 7), 16), rm = (r + R) / 2, dd = (2 + rm / 256) * (r - R) ** 2 + 4 * (g - G) ** 2 + (2 + (255 - rm) / 256) * (b - B) ** 2; if (dd < bd) { bd = dd; bn = c.name; } }); return bn; };
 function detectPalette(cv) {
   const s = document.createElement('canvas'); s.width = s.height = 64; const x = s.getContext('2d'); x.drawImage(cv, 0, 0, 64, 64);
@@ -10,10 +9,7 @@ function detectPalette(cv) {
 }
 /* ---- Mi closet en números ---- */
 function vStats() {
-  const its = S.items, uses = id => S.wears.filter(w => w.ids.includes(id)).length;
-  const priced = its.filter(i => i.price > 0), total = priced.reduce((s, i) => s + i.price, 0);
-  const cpu = priced.map(i => ({ it: i, u: uses(i.id), c: i.price / Math.max(1, uses(i.id)) }));
-  const best = [...cpu].filter(x => x.u > 0).sort((a, b) => a.c - b.c).slice(0, 3), worst = [...cpu].sort((a, b) => b.c - a.c).slice(0, 3);
+  const its = S.items;
   const colorCnt = Object.entries(its.reduce((a, i) => (a[i.color] = (a[i.color] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]);
   const brands = Object.entries(its.filter(i => i.brand).reduce((a, i) => (a[i.brand] = (a[i.brand] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const lastUse = i => Math.max(i.created || 0, ...S.wears.filter(w => w.ids.includes(i.id)).map(w => w.at));
@@ -26,8 +22,6 @@ function vStats() {
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px">
     <div class="box" style="padding:12px;background:var(--blue)"><span class="label" style="margin:0">PRENDAS</span><b style="font-size:30px">${its.length}</b></div>
     <div class="box" style="padding:12px;background:var(--pink)"><span class="label" style="margin:0">DÍAS REGISTRADOS</span><b style="font-size:30px">${new Set(S.wears.map(w => w.date)).size}</b></div>
-    <div class="box" style="padding:12px;background:var(--yellow)"><span class="label" style="margin:0">VALOR (con precio)</span><b style="font-size:24px">${priced.length ? money(total) : '—'}</b></div>
-    <div class="box" style="padding:12px;background:var(--mint)"><span class="label" style="margin:0">COSTO POR USO</span><b style="font-size:24px">${cpu.length ? money(cpu.reduce((s, x) => s + x.c, 0) / cpu.length) : '—'}</b></div>
   </div>
   <span class="label">TU PALETA</span>
   <div class="box" style="display:flex;height:40px;overflow:hidden;padding:0">${colorCnt.map(([c, n]) => `<i title="${c}" style="flex:${n};background:${COLOR[c].hex};border-right:2px solid #111"></i>`).join('')}</div>
@@ -35,10 +29,6 @@ function vStats() {
   <span class="label">POR CATEGORÍA</span>
   <div class="box" style="padding:4px 12px 12px">${CATS.map(c => [c, its.filter(i => i.cat === c.id).length]).filter(x => x[1]).map(([c, n]) => bar(c.name, n, its.length, c.c)).join('')}</div>
   ${brands.length ? `<span class="label">MARCAS FAVORITAS</span><div class="box" style="padding:4px 12px 12px">${brands.map(([b, n]) => bar(b, n, brands[0][1], 'var(--lila)')).join('')}</div>` : ''}
-  <span class="label">COSTO POR USO</span>
-  ${priced.length ? `<p style="margin:0 0 8px;font-size:13px;font-weight:600">Mejor inversión (lo que más aprovechas):</p><div style="display:flex;flex-direction:column;gap:8px">${best.map(x => itemRow(x.it, money(x.c) + '/uso')).join('') || '<p class="muted">Úsalas y aquí aparecen.</p>'}</div>
-  <p style="margin:14px 0 8px;font-size:13px;font-weight:600">Las que más te cuestan por uso:</p><div style="display:flex;flex-direction:column;gap:8px">${worst.map(x => itemRow(x.it, money(x.c) + '/uso')).join('')}</div>`
-    : `<div class="box row" style="padding:12px;gap:10px">${petunia('guino', 56)}<p style="margin:0;font-size:14px;font-weight:600">Ponle precio a tus prendas (al tocarlas) y te digo cuáles valieron la pena.</p></div>`}
   <span class="label">OLVIDADAS (MÁS DE 90 DÍAS)</span>
   ${forgotten.length ? `<div class="box row" style="padding:12px;gap:10px;margin-bottom:10px;background:var(--lila)">${petunia('picara', 56)}<p style="margin:0;font-size:14px;font-weight:600;line-height:1.35">Dales una oportunidad esta semana. Si de plano ya no te gustan, dónalas o véndelas y haz espacio para algo que ames.</p></div><div style="display:flex;flex-direction:column;gap:8px">${forgotten.slice(0, 8).map(i => itemRow(i, Math.floor((Date.now() - lastUse(i)) / 864e5) + ' días')).join('')}</div>` : `<p class="muted" style="margin:0">Ninguna. Usas todo tu closet, ¡bien!</p>`}`}
   </div>`;

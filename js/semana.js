@@ -19,6 +19,7 @@ const fday = ds => S.forecast && S.forecast.days ? S.forecast.days.find(x => x.d
 const dayBand = ds => { const f = fday(ds); return f ? band(Math.round(f.min + (f.max - f.min) * 0.65)) : undefined; };
 const usedIn = (days, skip) => { const u = new Set(); days.forEach(x => { if (x.date !== skip && x.look) [x.look.top, x.look.bottom].forEach(id => id && u.add(id)); }); return u; };
 function ensureWeek(regen) {
+  if (!regen) todayLook();
   const old = (S.week && S.week.days) || [], out = [];
   for (let i = 0; i < 7; i++) {
     const t = new Date(), d = new Date(t.getFullYear(), t.getMonth(), t.getDate() + i), ds = dstr(d), prev = old.find(x => x.date === ds);
@@ -33,7 +34,26 @@ function regenDay(ds) {
   const d = S.week.days.find(x => x.date === ds); if (!d) return;
   d.look = suggest(d.occ, { band: dayBand(ds), avoid: usedIn(S.week.days, ds) }); LS.set('week', S.week);
 }
-const todayPlan = () => S.week && S.week.days ? S.week.days.find(x => x.date === todayStr() && x.look && byId(x.look.top)) : null;
+/* ¿el look sigue sirviendo? sus prendas están en el closet, limpias y en su lugar, y no le falta algo que ya se podría poner */
+function lookOk(l, b, occ) {
+  const dress = l.top && byId(l.top)?.cat === 'vestidos';
+  return ORDER.every(k => {
+    if (k === 'bottom' && dress) return !l.bottom;
+    if (l[k]) { const it = byId(l[k]); return it && !it.laundry && slotOf(it) === k; }
+    return k === 'coat' || k === 'bag' || !poolFor(k, b, occ).length;
+  });
+}
+/* El outfit de hoy vive en el plan de la semana. Si se eligió antes de conocer el clima, "band" guarda el supuesto y se corrige una sola vez */
+function todayLook() {
+  const ds = todayStr(), days = S.week ? S.week.days : [];
+  let d = days.find(x => x.date === ds);
+  if (!d) { d = { date: ds, occ: 'casual', band: S.weather ? null : band(), look: {} }; S.week = { days: [d, ...days.filter(x => x.date > ds)] }; }
+  if (!S.items.length) return d.look;  /* closet vacío o todavía cargando */
+  const cambio = d.band && S.weather && d.band !== band();
+  if (d.band && S.weather) { d.band = null; LS.set('week', S.week); }
+  if (cambio || !lookOk(d.look, dayBand(ds) || band(), d.occ)) regenDay(ds);
+  return d.look;
+}
 function vSemana() {
   if (!S.items.length) return `<div class="screen">${looksTabs()}<div class="empty">${petunia('pensando', 100)}<p style="font-weight:700">Agrega prendas y Petunia te arma la semana completa.</p></div></div>`;
   ensureWeek(false); loadForecast();

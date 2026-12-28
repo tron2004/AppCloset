@@ -47,7 +47,7 @@ const COLORS = [
 ].map(([name, hex, n]) => ({ name, hex, neutral: !!n }));
 const COLOR = Object.fromEntries(COLORS.map(c => [c.name, c]));
 const CLIMAS = [['todo','Todo el año'],['frio','Para frío'],['templado','Templado'],['calor','Para calor']];
-const OCCS = [['casual','Casual','#9CC3EC'],['cita','Cita','#FF8FB1'],['trabajo','Trabajo','#B8A6F2'],['evento','Evento','#FFD84D']];
+const OCCS = [['casual','Casual','#9CC3EC'],['cita','Cita','#FF8FB1'],['trabajo','Trabajo','#B8A6F2'],['evento','Evento','#FFD84D'],['deporte','Deporte','#A8E6C1']];
 
 /* ====== Petunia ====== */
 /* Dirección del Worker de Petunia IA que viene de fábrica (la clave de Gemini NO va aquí, vive en Cloudflare) */
@@ -123,7 +123,7 @@ const LS = { get: (k, d) => { try { const v = localStorage.getItem('ferys.' + k)
 const S = {
   view: 'inicio', cat: null, items: [], looks: [], wears: [], weather: null,
   settings: Object.assign({ name: 'Fery', glasses: false, hideInstall: false }, LS.get('settings', {})),
-  q: '', fColor: null, fBrand: null, occ: 'casual', today: null, look: null, add: null, sheet: null
+  q: '', fColor: null, fBrand: null, occ: 'casual', look: null, add: null, sheet: null
 };
 const app = document.getElementById('app');
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -168,7 +168,7 @@ async function loadWeather() {
       const j = await r.json();
       S.weather = { t: Math.round(j.current.temperature_2m), code: j.current.weather_code, at: Date.now() };
       LS.set('weather', S.weather);
-      if (S.view === 'inicio') { S.today = null; render(); }
+      if (S.view === 'inicio') render();
     } catch (e) { /* sin clima */ }
   }, () => {}, { timeout: 10000, maximumAge: 3600e3 });
 }
@@ -201,7 +201,7 @@ function learn(lookIds, v) {
   }
   LS.set('prefs', S.prefs);
 }
-const OCC_BOOST = { cita: { vestidos: 1.4, faldas: 1.3 }, evento: { vestidos: 1.6, faldas: 1.3 }, trabajo: { pantalones: 1.3, blusas: 1.2, sueteres: 1.1 }, casual: { sueteres: 1.2, pantalones: 1.1 } };
+const OCC_BOOST = { cita: { vestidos: 1.4, faldas: 1.3 }, evento: { vestidos: 1.6, faldas: 1.3 }, trabajo: { pantalones: 1.3, blusas: 1.2, sueteres: 1.1 }, casual: { sueteres: 1.2, pantalones: 1.1 }, deporte: { pantalones: 1.4, blusas: 1.3, faldas: 0.3 } };
 function score(c, refs, occ) {
   let s = 1;
   for (const r of refs) {
@@ -220,10 +220,16 @@ function pick(arr, ref, preferNeutral, occ, avoid) {
   for (let i = 0; i < a.length; i++) { r -= w[i]; if (r <= 0) return a[i]; }
   return a[a.length - 1];
 }
+/* prendas limpias para ese lugar, clima y ocasión: en Deporte ganan las marcadas para eso, y las que son solo de deporte no van a citas, trabajo ni eventos */
+function poolFor(s, b, occ) {
+  const a = S.items.filter(i => slotOf(i) === s && compat(i, b) && !i.laundry), dep = i => (i.occ || []).includes('deporte');
+  if (occ === 'deporte') return a.some(dep) ? a.filter(dep) : a;
+  return occ === 'casual' ? a : a.filter(i => !(dep(i) && i.occ.length === 1));
+}
 function suggest(occ = 'casual', opt = {}) {
-  const b = opt.band || band(), avoid = opt.avoid, pool = s => S.items.filter(i => slotOf(i) === s && compat(i, b) && !i.laundry);
+  const b = opt.band || band(), avoid = opt.avoid, pool = s => poolFor(s, b, occ);
   const tops = pool('top'), dresses = tops.filter(i => i.cat === 'vestidos'), plain = tops.filter(i => i.cat !== 'vestidos');
-  const dressP = { evento: 0.6, cita: 0.45, trabajo: 0.15, casual: 0.25 }[occ] || 0.25;
+  const dressP = { evento: 0.6, cita: 0.45, trabajo: 0.15, casual: 0.25, deporte: 0 }[occ];
   const top = (dresses.length && (Math.random() < dressP || !plain.length)) ? pick(dresses, null, false, occ, avoid) : pick(plain, null, false, occ, avoid);
   const bottom = top && top.cat === 'vestidos' ? null : pick(pool('bottom'), [top], true, occ, avoid);
   const coat = b === 'frio' || (b === 'templado' && Math.random() < 0.3) ? pick(pool('coat'), [top, bottom], true, occ) : null;
@@ -246,7 +252,7 @@ function tip(lookIds, occ) {
   if (l.top && !l.bottom && l.top.cat !== 'vestidos') parts.push('Te falta algo para abajo.');
   else if (!harmonyOk) parts.push('Esos dos colores chocan un poquito… atrevida, me gusta.');
   else if (l.top && l.bottom && !isNeutral(l.top) && !isNeutral(l.bottom)) parts.push(harmony(l.top, l.bottom) >= 0.9 ? 'Tonos de la misma familia, muy armonioso.' : 'Colores complementarios: combinación de revista.');
-  const occTxt = { cita: 'Ideal para tu cita.', trabajo: 'Profesional y cómoda.', evento: 'Lista para brillar.', casual: '' }[occ || 'casual'];
+  const occTxt = { cita: 'Ideal para tu cita.', trabajo: 'Profesional y cómoda.', evento: 'Lista para brillar.', deporte: 'Cómoda para moverte.', casual: '' }[occ || 'casual'];
   if (occTxt) parts.push(occTxt);
   const h = new Date().getHours();
   const exp = h >= 23 || h < 5 ? 'dormida' : !l.top ? 'pensando' : !harmonyOk ? 'picara' : occ === 'evento' ? 'emocionada' : occ === 'cita' ? 'enamorada' : rainy() ? 'nerviosa' : b === 'frio' ? 'tarareando' : ['feliz', 'enamorada', 'normal', 'guino'][new Date().getDate() % 4];

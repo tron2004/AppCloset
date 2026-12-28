@@ -19,7 +19,7 @@ document.addEventListener('click', async e => {
     case 'chatLike': { const m = S.chat[+d.i]; if (m && m.look && !m.liked) { learn(m.look, 1); m.liked = true; saveChat(); renderChat(); toast('Petunia lo recordará'); } break; }
     case 'aOcc': { const o = S.add.occ || (S.add.occ = []); const k = o.indexOf(d.v); k < 0 ? o.push(d.v) : o.splice(k, 1); S.keepScroll = true; render(); break; }
     case 'eOcc': { const it = byId(d.id), o = it.occ || (it.occ = []); const k = o.indexOf(d.v); k < 0 ? o.push(d.v) : o.splice(k, 1); await DB.put('items', it); S.keepScroll = true; render(); break; }
-    case 'eLaundry': { const it = byId(d.id); it.laundry = !it.laundry; await DB.put('items', it); S.today = null; S.keepScroll = true; render(); break; }
+    case 'eLaundry': { const it = byId(d.id); it.laundry = !it.laundry; await DB.put('items', it); S.keepScroll = true; render(); break; }
     case 'laundryAll': { for (const it of S.items.filter(i => i.laundry)) { it.laundry = false; await DB.put('items', it); } toast('Todo limpio y listo para usarse'); render(); break; }
     case 'ltab': S.ltab = d.v; if (d.v === 'semana') bump('semana'); render(); setTimeout(checkGame, 50); break;
     case 'wOcc': { const x = S.week.days.find(y => y.date === d.d); x.occ = d.v; regenDay(d.d); S.keepScroll = true; render(); break; }
@@ -44,11 +44,9 @@ document.addEventListener('click', async e => {
     case 'compraWish': { const c = S.compra; const e = { id: uid(), type: 'wish', cat: c.cat, color: c.color, img: c.cut || c.small, created: Date.now() }; await DB.put('extra', e); S.wish.push(e); S.compra = null; toast('Guardada en tu lista de deseos'); render(); break; }
     case 'delExtra': if (await ask('¿Quitar esta imagen?', 'Sí, quitar')) { await DB.del('extra', d.id); S.inspo = S.inspo.filter(x => x.id !== d.id); S.wish = S.wish.filter(x => x.id !== d.id); render(); } break;
     case 'recrear': { const e = S.inspo.find(x => x.id === d.id); if (!e) break; if (!S.items.length) { toast('Primero agrega prendas'); break; } S.look = recreate(e.pal || []); toast('Así lo recrearía con tu ropa'); go('armar'); break; }
-    case 'ePrice': break;
     case 'avAcc': { toggleAcc(S.lookAcc || (S.lookAcc = []), d.v); if (S.lookAcc.some(id => (AV_ACC.find(a => a.id === id) || {}).soloSuelto) && hairNow() !== 'suelto') { S.settings.hair = 'suelto'; LS.set('settings', S.settings); toast('Los sombreros van con el cabello suelto'); } S.keepScroll = true; render(); break; }
     case 'disfraz': S.settings.disfraz = S.settings.disfraz === false; LS.set('settings', S.settings); S.keepScroll = true; render(); break;
     case 'hair': S.settings.hair = d.v; if (d.v !== 'suelto' && S.lookAcc) S.lookAcc = S.lookAcc.filter(id => !(AV_ACC.find(a => a.id === id) || {}).soloSuelto); LS.set('settings', S.settings); S.keepScroll = true; render(); break;
-    case 'iaTest': iaTest(); break;
     case 'quick': sendChat(d.q); break;
     case 'chatSend': { const i = document.getElementById('msg'); const v = i.value; i.value = ''; sendChat(v); i.focus(); break; }
     case 'pickCombine': if (!S.items.length) { toast('Primero agrega prendas'); break; } S.pick = true; S.keepScroll = true; render(); break;
@@ -74,8 +72,8 @@ document.addEventListener('click', async e => {
     case 'retryCut': startCut(); break;
     case 'saveItem': saveItem(); break;
     case 'hideInstall': S.settings.hideInstall = true; LS.set('settings', S.settings); render(); break;
-    case 'otra': S.today = suggest(); S.keepScroll = true; render(); break;
-    case 'verArmar': S.look = { ...S.today }; go('armar'); break;
+    case 'otra': regenDay(todayStr()); S.keepScroll = true; render(); break;
+    case 'verArmar': S.look = { ...todayLook() }; go('armar'); break;
     case 'occ': S.occ = d.v; S.keepScroll = true; render(); break;
     case 'cyc': {
       const lists = slotLists(), k = d.k, list = lists[k]; if (!list.filter(Boolean).length) break;
@@ -105,12 +103,12 @@ document.addEventListener('click', async e => {
     case 'item': S.sheet = d.id; S.keepScroll = true; render(); break;
     case 'closeSheet': S.sheet = null; S.keepScroll = true; render(); break;
     case 'eCat': case 'eColor': case 'eClima': {
-      const it = byId(d.id); it[{ eCat: 'cat', eColor: 'color', eClima: 'clima' }[a]] = d.v; await DB.put('items', it); S.today = null; S.keepScroll = true; render(); break;
+      const it = byId(d.id); it[{ eCat: 'cat', eColor: 'color', eClima: 'clima' }[a]] = d.v; await DB.put('items', it); S.keepScroll = true; render(); break;
     }
     case 'useItem': { const it = byId(d.id); S.look = S.look || suggest(); S.look[slotOf(it)] = it.id; if (it.cat === 'vestidos') S.look.bottom = null; go('armar'); break; }
     case 'delItem': if (await ask('¿Borrar esta prenda de tu closet?')) {
       await DB.del('items', d.id); S.items = S.items.filter(x => x.id !== d.id); if (urls.has(d.id)) { URL.revokeObjectURL(urls.get(d.id)); urls.delete(d.id); }
-      S.sheet = null; S.today = null; if (S.look) ORDER.forEach(k => { if (S.look[k] === d.id) S.look[k] = null; }); render();
+      S.sheet = null; if (S.look) ORDER.forEach(k => { if (S.look[k] === d.id) S.look[k] = null; }); render();
     } break;
     case 'glasses': S.settings.glasses = !S.settings.glasses; LS.set('settings', S.settings); render(); break;
     case 'export': exportAll(); break;
@@ -121,9 +119,6 @@ document.addEventListener('input', async e => {
   const k = e.target.dataset.in; if (!k) return;
   if (k === 'q') { S.q = e.target.value; const r = document.getElementById('res'); if (r) r.innerHTML = S.q ? results(searchItems()) : `<div class="folders" style="margin-top:20px">${CATS.map(c => folder(c, S.items.filter(i => i.cat === c.id).length)).join('')}</div>`; }
   if (k === 'brand') S.add.brand = e.target.value;
-  if (k === 'price') S.add.price = parseFloat(e.target.value) || null;
-  if (k === 'ePrice') { const it = byId(e.target.dataset.id); it.price = parseFloat(e.target.value) || null; clearTimeout(it._t); it._t = setTimeout(() => { const { _t, ...clean } = it; DB.put('items', clean); }, 400); }
-  if (k === 'iaUrl') { let u = e.target.value.trim(); if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u; S.settings.iaUrl = u.split('?')[0]; LS.set('settings', S.settings); }
   if (k === 'name') { S.settings.name = e.target.value || 'Fery'; LS.set('settings', S.settings); }
   if (k === 'eBrand') { const it = byId(e.target.dataset.id); it.brand = e.target.value.trim(); clearTimeout(it._t); it._t = setTimeout(() => { const { _t, ...clean } = it; DB.put('items', clean); }, 400); }
 });
@@ -151,10 +146,16 @@ async function loadAll() {
   try { [S.items, S.looks, S.wears, extra] = await Promise.all(['items', 'looks', 'wears', 'extra'].map(DB.all)); }
   catch (e) { S.items = []; S.looks = []; S.wears = []; console.warn('IndexedDB', e); }
   S.inspo = (extra || []).filter(e => e.type === 'inspo').sort((a, b) => b.created - a.created); S.wish = (extra || []).filter(e => e.type === 'wish');
-  S.items = S.items.map(({ _t, ...i }) => i); S.today = null; S.look = null;
+  S.items = S.items.map(({ _t, ...i }) => i); S.look = null;
 }
+/* iOS deja la app en memoria: si amaneció, se piden clima y outfit nuevos */
+let dia = todayStr();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || dia === todayStr()) return;
+  dia = todayStr(); S.weather = null; loadWeather(); if (S.view === 'inicio') render();
+});
 (async () => {
-  await loadAll(); render(); loadWeather(); setTimeout(checkGame, 1500);
+  await loadAll(); loadWeather(); render(); setTimeout(checkGame, 1500);
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
   try {
     if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window.self) {

@@ -66,6 +66,7 @@ async def main():
             await pg.click('button[data-a="closeSheet"]')
             sug = await pg.evaluate("Array.from({length:20},()=>suggest().top).filter(x=>x===S.items.find(i=>i.cat==='blusas').id).length")
             check(sug == 0, 'prenda en lavandería no se sugiere')
+            check(not await pg.evaluate("Object.values(todayLook()).some(id=>id && byId(id).laundry)"), 'el outfit de hoy no trae ropa en lavandería')
             await pg.click('[data-a="go"][data-v="closet"]'); await pg.click('[data-a="laundryAll"]'); await pg.wait_for_timeout(200)
             await pg.click('.nav [data-v="looks"]'); await pg.click('[data-a="ltab"][data-v="diario"]'); await pg.wait_for_timeout(300)
             check(await pg.locator('[data-a="dDay"] img').count() >= 1, 'diario muestra la foto en el calendario')
@@ -73,6 +74,7 @@ async def main():
             await pg.click('.nav [data-v="looks"]'); await pg.click('[data-a="ltab"][data-v="semana"]'); await pg.wait_for_timeout(300)
             check(await pg.locator('[data-a="wOpen"]').count() == 7, 'plan de 7 días')
             await shot(pg, '06-semana')
+            check(await pg.evaluate("(()=>{ S.items.forEach(i=>i.laundry=i.cat==='blusas'); ensureWeek(false); const [h,...f]=S.week.days, bl=S.items.find(i=>i.laundry).id, ok=h.look.top!==bl && f.every(d=>d.look.top===bl); S.items.forEach(i=>i.laundry=false); return ok })()"), 'plan: hoy evita la lavandería y los demás días no cambian')
             for extra in os.environ.get('EXTRA_STEPS', '').split(';'):
                 if extra: await pg.evaluate(extra)
             await pg.click('.nav [data-v="closet"]'); await pg.click('[data-a="go"][data-v="stats"]'); await pg.wait_for_timeout(300)
@@ -113,6 +115,46 @@ async def main():
             await pg.click('.nav [data-v="looks"]'); await pg.wait_for_timeout(300); await shot(pg, '04-looks')
             await pg.reload(); await pg.clock.run_for(1500); await pg.wait_for_timeout(1000)
             check(await pg.evaluate("S.items.length") == 5, 'datos persisten al recargar')
+            # ocasión Deporte y palabras del chat (prendas de mentira, solo en memoria)
+            r = await pg.evaluate("""(() => {
+              const real = S.items, semana = S.week, mk = (id, cat, occ) => ({ id, cat, occ, color: 'Negro', brand: '', clima: 'todo' }), out = {};
+              S.items = [...Array.from({ length: 10 }, (_, i) => mk('b' + i, 'blusas', [])), mk('v', 'vestidos', []), mk('p', 'pantalones', []), mk('gt', 'blusas', ['deporte']), mk('gp', 'pantalones', ['deporte'])];
+              const veces = occ => Array.from({ length: 60 }, () => suggest(occ));
+              out.deporte = veces('deporte').every(l => l.top === 'gt' && l.bottom === 'gp');
+              out.otras = ['cita', 'trabajo', 'evento'].every(o => veces(o).every(l => l.top !== 'gt' && l.bottom !== 'gp'));
+              S.items = S.items.filter(i => !i.occ.length); out.sinVestido = veces('deporte').every(l => l.top !== 'v');
+              S.weather = { t: 20, code: 0, at: Date.now() };
+              const calor = t => petReply(t).text.includes('con calor');
+              out.maleta = !calor('Armar maleta para 3 días') && !calor('maleta para viaje con Mario') && calor('maleta para el mar');
+              out.occ = [['voy a entrenar', 'deporte'], ['outfit para el gimnasio', 'deporte'], ['look unico para la boda', 'evento'], ['ropa para la uni', 'trabajo'], ['una cita', 'cita']].every(([t, o]) => occOf(norm(t)) === o);
+              out.intro = petReply('que me pongo para el gym').text.startsWith('¡A moverse!');
+              // outfit del día
+              S.week = null; const j = () => JSON.stringify(todayLook()), a = j();
+              S.items.push(mk('nueva', 'blusas', [])); out.guardar = j() === a;
+              S.weather.t = 31; out.calentoAlMediodia = j() === a;
+              // elegido sin conocer el clima (invierno = frío): al llegar 30° deja la ropa de frío, una sola vez
+              S.items.push({ ...mk('frio', 'blusas', []), clima: 'frio' });
+              out.llegaElClima = Array.from({ length: 30 }, () => { S.weather = null; S.week = null; todayLook(); S.week.days[0].look.top = 'frio'; S.weather = { t: 30, code: 0, at: Date.now() }; const x = j(); S.weather.t = 12; S.week = LS.get('week', null); return !x.includes('"frio"') && j() === x; }).every(Boolean);
+              out.trabajoChip = !!petReply('Para el trabajo').look && !!petReply('voy al gym').look;
+              const top = todayLook().top; S.items = S.items.filter(i => i.id !== top); out.borrada = todayLook().top !== top;
+              S.items = real; S.week = semana; LS.set('week', semana); S.weather = LS.get('weather', null);
+              return out; })()""")
+            for k, v in r.items(): check(v, 'reglas: ' + k)
+            hoy = "JSON.stringify(todayLook())"
+            antes = await pg.evaluate(hoy); iguales = True
+            for _ in range(3):
+                await pg.reload(); await pg.clock.run_for(1500); await pg.wait_for_timeout(500); iguales = iguales and await pg.evaluate(hoy) == antes
+            check(iguales, 'el outfit del día no cambia al recargar')
+            for _ in range(12):
+                await pg.click('[data-a="otra"]')
+                if await pg.evaluate(hoy) != antes: break
+            otra = await pg.evaluate(hoy); await pg.reload(); await pg.clock.run_for(1500); await pg.wait_for_timeout(500)
+            check(otra != antes and await pg.evaluate(hoy) == otra, 'Otra idea le gana al plan y se queda')
+            await pg.clock.set_system_time(datetime.datetime(2027, 1, 24, 8, 0, 0)); await pg.evaluate("S.week.days=S.week.days.slice(0,1); document.dispatchEvent(new Event('visibilitychange'))")
+            check(await pg.evaluate("S.week.days[0].date") == '2027-01-24' and await pg.evaluate("S.weather") is None, 'al amanecer se renuevan outfit y clima')
+            await pg.click('[data-a="add"] >> nth=0'); await pg.set_input_files('input[data-in="photo"]', os.path.join(FIX, 'blusa.jpg')); await pg.clock.run_for(3000); await pg.wait_for_timeout(1500)
+            check(await pg.locator('text=PRECIO').count() == 0 and await pg.locator('[data-a="aOcc"]').count() == 5, 'agregar prenda: sin precio y con 5 ocasiones')
+            if SHOTS: await pg.screenshot(path=os.path.join(SHOTS, '12-agregar.png'), full_page=True)
             pg2 = await ctx.new_page(); pg2.on('pageerror', lambda e: errs.append(str(e)))
             await pg2.clock.install(time=datetime.datetime(2027, 1, 23, 9, 0, 0))
             await pg2.goto(f'http://localhost:{PORT}/'); await pg2.clock.run_for(2000); await pg2.wait_for_timeout(500)

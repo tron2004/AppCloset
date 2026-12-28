@@ -77,14 +77,14 @@ function sceneKind() {
   const h = new Date().getHours();
   if (rainy()) return 'lluvia';
   if (h >= 19 || h < 6) return 'noche';
-  const o = { evento: 'fiesta', cita: 'cita', trabajo: 'ciudad' }[S.occ];
+  const o = { evento: 'fiesta', cita: 'cita', trabajo: 'ciudad', deporte: 'gym' }[S.occ];
   if (o) return o;
   const b = band();
   return b === 'frio' ? 'otono' : b === 'calor' ? 'playa' : 'cielo';
 }
 /* [color de fondo, imagen o null] — las que no tienen imagen quedan en color liso */
 const SCENES = {
-  cielo: ['#9CC3EC', null], playa: ['#FFE9A8', null], lluvia: ['#B9C6D6', null], noche: ['#2B3A67', null], fiesta: ['#E6DAF5', 'escenas/fiesta.jpg'],
+  cielo: ['#9CC3EC', null], playa: ['#FFE9A8', null], lluvia: ['#B9C6D6', null], noche: ['#2B3A67', null], gym: ['#A8E6C1', null], fiesta: ['#E6DAF5', 'escenas/fiesta.jpg'],
   cita: ['#FFD9E4', 'escenas/cita.jpg'], ciudad: ['#CFE7DA', 'escenas/ciudad.jpg'], otono: ['#E9C58F', 'escenas/otono.jpg']
 };
 const sceneBg = () => {
