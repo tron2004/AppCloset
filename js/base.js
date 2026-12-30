@@ -4,7 +4,7 @@ const LS = { get: (k, d) => { try { const v = localStorage.getItem('ferys.' + k)
 /* Quien ya usaba la app antes de los perfiles es Fer; "regalo" enciende los mensajes de Mario */
 const FER = { closet: 'mujer', regalo: true };
 const PERFIL = LS.get('perfil', null) || (localStorage.getItem('ferys.game') ? FER : null);
-const HOMBRE = PERFIL?.closet === 'hombre', REGALO = !!PERFIL?.regalo;
+const HOMBRE = PERFIL?.closet === 'hombre', REGALO = !!PERFIL?.regalo && !HOMBRE; /* la marca se conserva: si regresa al closet de mujer, vuelven sus mensajes */
 const g = (f, m) => HOMBRE ? m : f;
 const MASCOTA = g('Petunia', 'Togo');
 /* los textos están escritos para Petunia; aquí toman el nombre y la voz del perrito */

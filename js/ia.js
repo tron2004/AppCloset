@@ -7,7 +7,7 @@ const iaOn = () => !!(iaUrl() && S.iaFail !== VIEJO && navigator.onLine !== fals
 function iaPayload(mensaje) {
   const w = S.weather;
   return {
-    mensaje, nombre: S.settings.name, perfil: { ...S.perfil, mascota: MASCOTA }, fecha: new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }),
+    mensaje, nombre: S.settings.name, perfil: { ...S.perfil, regalo: REGALO, mascota: MASCOTA }, fecha: new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }),
     clima: w ? `${w.t}°${rainy() ? ', puede llover' : ''} (${band()})` : `${season()} (${band()})`,
     closet: S.items.slice(0, 160).map(i => ({ id: i.id, tipo: CAT[i.cat].one, color: i.color.toLowerCase(), marca: i.brand || '', clima: i.clima, ocasiones: (i.occ || []).join(', '), lavanderia: !!i.laundry })),
     disfraz: { navidad: 'tu disfraz de Navidad: gorrito de Santa y capita roja con cascabel', halloween: 'tu disfraz de Halloween: sombrero de bruja y capa morada con calabacita' }[petSeason()] || '',

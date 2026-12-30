@@ -173,6 +173,15 @@ async def main():
             check(await pg2.locator('.surp').count() == 1, 'sorpresa del 23 aparece')
             t = await pg2.locator('.surp h1').inner_text(); check('17 meses' in t, f'conteo de meses: {t}')
             await shot(pg2, '05-sorpresa')
+            # el perfil de Fer cambiado a hombre no hereda sus mensajes, y al regresar a mujer sí vuelven
+            for closet, espera in [('hombre', False), ('mujer', True)]:
+                c5 = await b.new_context(); p5 = await c5.new_page(); p5.on('pageerror', lambda e: errs.append(str(e))); env = []
+                async def ia5(r, env=env): env.append(r.request.post_data_json); await r.fulfill(status=200, content_type='application/json', headers={'Access-Control-Allow-Origin': '*'}, body='{"texto":"Hola","animo":"feliz","perfil":true}')
+                await p5.route(lambda u: 'localhost' not in u, lambda r: r.abort()); await p5.route('https://*.workers.dev/**', lambda r: ia5(r) if r.request.method == 'POST' else r.fulfill(status=204, headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'}))
+                await p5.add_init_script("localStorage.setItem('ferys.perfil', JSON.stringify({ closet: '%s', regalo: true, edad: 25 }))" % closet)
+                await p5.clock.install(time=datetime.datetime(2027, 1, 23, 9, 0, 0)); await p5.goto(f'http://localhost:{PORT}/'); await p5.wait_for_selector('.nav')
+                await p5.evaluate("petAnswer('cuéntame algo de moda').then(() => 1)")
+                check(await p5.evaluate("!!todaySurprise()") == espera and bool(env) and env[-1]['perfil']['regalo'] == espera and ('meses' in env[-1]) == espera, f'marca de Fer con closet de {closet}: ' + ('conserva sus mensajes' if espera else 'sin mensajes ni Petunia')); await c5.close()
             # preguntas de una en una y "Lo que sé de ti"
             c4 = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2); p4 = await c4.new_page(); p4.on('pageerror', lambda e: errs.append(str(e)))
             await p4.add_init_script("localStorage.getItem('ferys.perfil') || localStorage.setItem('ferys.perfil', JSON.stringify({ closet: 'mujer', edad: 25, estilo: ['neutros'], ama: ['Azul', 'Beige'], evita: ['Lila'], semana: 'escuela', termo: 3 }))")
